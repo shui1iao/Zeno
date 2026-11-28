@@ -10,7 +10,26 @@
 
 [在线演示](https://siaoz.si/) · [快速开始](#快速开始) · [部署文档](docs/SELF_HOSTING.md) · [English](README.en.md)
 
-![Zeno 服务器监控面板](docs/assets/zeno-dashboard.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shui1iao/Zeno/ab30652ad6636995855c7ae1d7de1ea900c2d8ab/v1.0.34/home-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/shui1iao/Zeno/ab30652ad6636995855c7ae1d7de1ea900c2d8ab/v1.0.34/home-light.png" />
+    <img alt="Zeno 服务器监控面板" src="https://raw.githubusercontent.com/shui1iao/Zeno/ab30652ad6636995855c7ae1d7de1ea900c2d8ab/v1.0.34/home-light.png" width="100%" />
+  </picture>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://raw.githubusercontent.com/shui1iao/Zeno/ab30652ad6636995855c7ae1d7de1ea900c2d8ab/v1.0.34/home-dark.png"><img src="https://raw.githubusercontent.com/shui1iao/Zeno/ab30652ad6636995855c7ae1d7de1ea900c2d8ab/v1.0.34/home-dark.png" alt="深色主题服务器卡片视图" width="100%" /></a>
+      <sub><b>深色主题 · 服务器总览</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://raw.githubusercontent.com/shui1iao/Zeno/ab30652ad6636995855c7ae1d7de1ea900c2d8ab/v1.0.34/detail-dark.png"><img src="https://raw.githubusercontent.com/shui1iao/Zeno/ab30652ad6636995855c7ae1d7de1ea900c2d8ab/v1.0.34/detail-dark.png" alt="节点网络延迟与丢包详情" width="100%" /></a>
+      <sub><b>节点详情 · 多点延迟与丢包曲线</b></sub>
+    </td>
+  </tr>
+</table>
 
 Zeno 面向管理自有 VPS 和服务器的个人与小团队。Controller 提供 Web 面板、API、SQLite 数据库和通知，Agent 从各台服务器主动上报指标；数据和凭据留在你自己的基础设施中。
 
