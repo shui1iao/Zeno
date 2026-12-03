@@ -332,10 +332,9 @@ type ResourceTone = 'cpu' | 'memory' | 'disk' | 'traffic'
 /** Usage progress bar shared by the home card rows and the list meters. */
 export function UsageTrack({ label, percent }: { label: string; percent: number | null | undefined }) {
   const value = clampPercent(percent)
-  const fillPercent = value > 0 && value < 2.8 ? 2.8 : value
   return (
     <div className="usage-track" role="progressbar" aria-label={`${label} usage`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
-      <div className={`usage-fill is-${barTone(percent)}`} style={{ transform: `translateX(-${100 - fillPercent}%)` }} />
+      <div className={`usage-fill is-${barTone(percent)}`} style={{ transform: `translateX(-${100 - value}%)` }} />
     </div>
   )
 }

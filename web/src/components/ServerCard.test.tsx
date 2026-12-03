@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { HomeCardNode, HourlyLatencyPoint } from '../types'
-import { ServerCard } from './ServerCard'
+import { ServerCard, UsageTrack } from './ServerCard'
 
 const hourlyHistory: HourlyLatencyPoint[] = [0, 50, 99.99, 100, 150, 199.99, 200, 250, -1, null, 75, 175].map((latencyMs, index) => ({
   startedAt: new Date(2026, 6, 29, index).toISOString(),
@@ -46,6 +46,14 @@ const baseNode: HomeCardNode = {
     hourlyHistory,
   },
 }
+
+describe('UsageTrack', () => {
+  it.each([0, 0.25, 1, 2.8, 50, 100])('renders the actual fill at %s%%', percent => {
+    const html = renderToStaticMarkup(<UsageTrack label="CPU" percent={percent} />)
+    expect(html).toContain(`aria-valuenow="${percent}"`)
+    expect(html).toContain(`translateX(-${100 - percent}%)`)
+  })
+})
 
 describe('ServerCard', () => {
   it('keeps warning cards active without the offline watermark', () => {
