@@ -77,3 +77,11 @@
   /* Existing 32px buttons shrink their 16px glyph to 14px; retain that size. */
   .nav-actions .nav-icon-button svg { width: 14px; height: 14px; }
 }
+
+/* iOS Safari zooms the whole page when a focused text field is under 16px.
+   Touch devices get 16px in every editable field (login, admin forms, the
+   custom-code editor); desktop sizes are unchanged and pinch zoom stays on. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+  select, textarea, textarea.admin-code-field { font-size: 16px !important; }
+}

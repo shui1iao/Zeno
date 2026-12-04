@@ -69,3 +69,18 @@ it.each([
     { media: '(pointer: coarse) and (min-width: 768px)', value: '16px' },
   ])
 })
+
+it('keeps every touch text field at 16px so iOS Safari does not zoom on focus', () => {
+  const touch = postcss.parse(readFileSync(new URL('./touch.css', import.meta.url), 'utf8'))
+  const sized: string[] = []
+  touch.walkAtRules('media', (media) => {
+    if (media.params.trim() !== '(pointer: coarse)') return
+    media.walkRules((rule) => {
+      rule.walkDecls('font-size', (declaration) => {
+        if (declaration.value === '16px' && declaration.important) sized.push(...rule.selectors)
+      })
+    })
+  })
+  expect(sized).toEqual(expect.arrayContaining(['select', 'textarea', 'textarea.admin-code-field']))
+  expect(sized.some((selector) => selector.startsWith('input:not([type="checkbox"])') && selector.includes(':not([type="range"])'))).toBe(true)
+})
