@@ -132,6 +132,13 @@ export function shellStyleForSettings(settings: AdminSettings): CSSProperties | 
   const border = resolved === 'dark'
     ? `rgba(148, 163, 184, ${(appearance.borderStrength > 0 ? Math.min(0.6, 0.14 + appearance.borderStrength * 0.4) : 0).toFixed(3)})`
     : gaussian ? `rgba(15, 23, 42, ${appearance.borderStrength.toFixed(3)})` : rgbaFromHex(themeColor, appearance.borderStrength)
+  // Anchor the slider at the approved preset appearance; 0 removes the ring,
+  // 1 reaches full strength, including above the much lighter Gaussian preset.
+  const presetStrength = appearancePresets[appearance.appearancePreset].borderStrength
+  const ringBase = resolved === 'dark' ? 0.14 : 0.055
+  const ringOpacity = appearance.borderStrength <= presetStrength
+    ? ringBase * appearance.borderStrength / presetStrength
+    : ringBase + (1 - ringBase) * (appearance.borderStrength - presetStrength) / (1 - presetStrength)
   const backgroundOverlayBase = resolved === 'dark' ? '0, 0, 0' : '255, 255, 255'
   const pageSurface = hasBackgroundImage ? `rgba(${surfaceBase}, ${cardOpacity.toFixed(3)})` : `rgb(${surfaceBase})`
   const gaussianOverlay = appearance.appearancePreset === 'gaussian_blur'
@@ -145,6 +152,7 @@ export function shellStyleForSettings(settings: AdminSettings): CSSProperties | 
     '--foreground': foreground,
     '--muted': muted,
     '--border': border,
+    '--z-card-ring': rgbaFromHex(resolved === 'dark' ? '#94a3b8' : '#0f172a', ringOpacity),
     '--page-surface': pageSurface,
     '--admin-secondary-surface': `rgb(${surfaceBase})`,
     '--surface-strong': 'transparent',
@@ -164,9 +172,8 @@ export function shellStyleForSettings(settings: AdminSettings): CSSProperties | 
     '--z-shadow-k': shadowScale.toFixed(3),
     // Keep default CSS fallbacks intact; mirror opt-in tokens to body portals below.
     // Cards and overlays blur the wallpaper behind them through this one filter.
-    ...(!gaussian && appearance.cardBlur > 0 ? { '--zeno-card-filter': gaussianFilter } : {}),
+    ...(gaussian || appearance.cardBlur > 0 ? { '--zeno-card-filter': gaussianFilter } : {}),
     ...(gaussian ? {
-      '--zeno-card-filter': gaussianFilter,
       '--zeno-modal-filter': 'none',
       '--zeno-modal-backdrop-filter': gaussianFilter,
     } : {}),
@@ -185,6 +192,7 @@ const documentThemeVariableNames = [
   '--foreground',
   '--muted',
   '--border',
+  '--z-card-ring',
   '--page-surface',
   '--admin-secondary-surface',
   '--surface-strong',

@@ -30,10 +30,8 @@
   /* Plain accent icons beside readouts (no badge), and the gap to their text. */
   --z-badge: 18px;
   --z-badge-lg: 22px;
-  --z-badge-radius: 0;
   --z-badge-gap: 12px;
   --z-badge-gap-lg: 16px;
-  --z-badge-fill: transparent;
   /* Controls nested in a card bar keep concentric corners: outer radius minus inset. */
   --z-bar-inset: 7px;
   --z-bar-inner-radius: max(6px, calc(var(--radius-panel) - var(--z-bar-inset)));
@@ -48,12 +46,7 @@
   --z-fs-num-lg: 22px;
 
   /* Elevation. --z-shadow-k comes from the admin shadow slider. */
-  --z-shadow-rgb: 15, 23, 42;
   --z-shadow-k: 1;
-  --z-elev-1:
-    0 1px 2px rgba(var(--z-shadow-rgb), calc(.045 * var(--z-shadow-k))),
-    0 4px 10px -4px rgba(var(--z-shadow-rgb), calc(.06 * var(--z-shadow-k))),
-    0 16px 34px -18px rgba(var(--z-shadow-rgb), calc(.2 * var(--z-shadow-k)));
   --z-elev-2:
     0 2px 4px rgba(var(--z-shadow-rgb), calc(.05 * var(--z-shadow-k))),
     0 10px 22px -10px rgba(var(--z-shadow-rgb), calc(.1 * var(--z-shadow-k))),
@@ -67,8 +60,6 @@
   --z-card-top-edge: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, .05));
   /* Groups inside a card are separated by hairlines and spacing only: no
      fill, no box (fills picked up the wallpaper and looked muddy). */
-  --z-well-bg: transparent;
-  --z-well-ring: transparent;
   --z-hairline: light-dark(rgba(15, 23, 42, .075), rgba(148, 163, 184, .13));
 
   /* Accent ramp from the theme colour. */
@@ -93,7 +84,6 @@
 
 :root[data-zeno-theme='dark'],
 .kulin-shell[data-theme='dark'] {
-  --z-shadow-rgb: 0, 0, 0;
   --z-shadow-k: 2.4;
   --z-accent-ink: color-mix(in srgb, var(--blue) 46%, #b9d6ff);
   --z-accent-soft: color-mix(in srgb, var(--blue) 22%, transparent);
@@ -102,6 +92,16 @@
   --z-accent-hover: color-mix(in srgb, var(--blue) 84%, #ffffff);
   --z-focus-ring: 0 0 0 3px color-mix(in srgb, var(--blue) 40%, transparent);
 }
+
+/* Resolve the formula where preview slider values live, not on an ancestor. */
+:root, .admin-appearance-preview {
+  --z-shadow-rgb: 15, 23, 42;
+  --z-elev-1:
+    0 1px 2px rgba(var(--z-shadow-rgb), calc(.045 * var(--z-shadow-k))),
+    0 4px 10px -4px rgba(var(--z-shadow-rgb), calc(.06 * var(--z-shadow-k))),
+    0 16px 34px -18px rgba(var(--z-shadow-rgb), calc(.2 * var(--z-shadow-k)));
+}
+:root[data-zeno-theme='dark'], .admin-appearance-preview.is-dark { --z-shadow-rgb: 0, 0, 0; }
 
 /* ---------------------------------------------------------------- Surface
    The one outer card material: translucent surface over a blurred copy of the
@@ -257,6 +257,7 @@
 /* ---------------------------------------------------------------- Segmented
    The sliding selector: transparent track with a hairline, raised accent thumb. */
 .sliding-selector {
+  --selector-inner-radius: max(0px, calc(var(--selector-radius) - var(--selector-border-width)));
   --slider-columns: 4;
   --slider-grid-columns: var(--slider-columns);
   --slider-width: calc(100% / var(--slider-grid-columns));
@@ -579,4 +580,3 @@
 .region-filter-buttons > button[aria-pressed='true'] { color: #fff; }
 /* Before the first measurement (or without JS layout) the selected chip paints itself. */
 .region-filter-buttons:not([data-thumb='on']) > button[aria-pressed='true'] { background: var(--z-accent-fill); }
-

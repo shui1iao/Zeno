@@ -6,10 +6,11 @@
  * actually changes.
  */
 export function pinWallpaperHeight(): () => void {
-  if (typeof window === 'undefined') return () => {}
+  if (typeof document === 'undefined' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {}
   const root = document.documentElement
   const portrait = window.matchMedia('(orientation: portrait)')
   let lastPortrait: boolean | null = null
+  let settleTimer: number | undefined
 
   const apply = (force = false) => {
     const isPortrait = portrait.matches
@@ -24,10 +25,12 @@ export function pinWallpaperHeight(): () => void {
   apply(true)
   const onOrientation = () => {
     // Let the browser settle on the new orientation before measuring.
-    window.setTimeout(() => apply(), 250)
+    window.clearTimeout(settleTimer)
+    settleTimer = window.setTimeout(() => apply(), 250)
   }
   portrait.addEventListener('change', onOrientation)
   return () => {
+    window.clearTimeout(settleTimer)
     portrait.removeEventListener('change', onOrientation)
     root.style.removeProperty('--zeno-wall-h')
   }

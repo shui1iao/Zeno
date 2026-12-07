@@ -129,10 +129,10 @@ interface HomeRegionFilterProps {
 
 export const HomeRegionFilter = memo(function HomeRegionFilter({ regions, activeRegion, onChange, counts, view, onViewChange }: HomeRegionFilterProps) {
   const options = ['ALL', ...regions]
-  const thumb = useRegionThumb(activeRegion, options.length)
+  const listRef = useRegionThumb(activeRegion, regions.join(','))
   return (
     <nav className="region-filter-bar" aria-label="服务器地区筛选">
-      <div ref={thumb.listRef} className="region-filter-buttons" aria-label="服务器地区" style={thumb.style} data-thumb={thumb.style ? 'on' : undefined}>
+      <div ref={listRef} className="region-filter-buttons" aria-label="服务器地区">
         {options.map((region) => (
           <button
             key={region}
@@ -157,31 +157,29 @@ export const HomeRegionFilter = memo(function HomeRegionFilter({ regions, active
 })
 
 /** Measures the selected region chip so one accent thumb can slide (and wrap) to it. */
-function useRegionThumb(activeRegion: string, count: number) {
+function useRegionThumb(activeRegion: string, regionOrder: string) {
   const listRef = useRef<HTMLDivElement | null>(null)
-  const [style, setStyle] = useState<CSSProperties | undefined>(undefined)
   useLayoutEffect(() => {
     const list = listRef.current
     if (!list) return undefined
-    let frame = 0
+    const active = list.querySelector<HTMLElement>('button[aria-pressed="true"]')
+    if (!active) { delete list.dataset.thumb; return undefined }
     const measure = () => {
-      const active = list.querySelector<HTMLElement>('button[aria-pressed="true"]')
-      if (!active) { setStyle(undefined); return }
-      setStyle({
-        '--region-thumb-x': `${active.offsetLeft}px`,
-        '--region-thumb-y': `${active.offsetTop}px`,
-        '--region-thumb-w': `${active.offsetWidth}px`,
-        '--region-thumb-h': `${active.offsetHeight}px`,
-      } as CSSProperties)
+      list.style.setProperty('--region-thumb-x', `${active.offsetLeft}px`)
+      list.style.setProperty('--region-thumb-y', `${active.offsetTop}px`)
+      list.style.setProperty('--region-thumb-w', `${active.offsetWidth}px`)
+      list.style.setProperty('--region-thumb-h', `${active.offsetHeight}px`)
+      list.dataset.thumb = 'on'
     }
-    const schedule = () => { window.cancelAnimationFrame(frame); frame = window.requestAnimationFrame(measure) }
     measure()
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
+    // A count changing width can shift later chips without resizing their container.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     observer?.observe(list)
-    window.addEventListener('resize', schedule)
-    return () => { window.cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize', schedule) }
-  }, [activeRegion, count])
-  return { listRef, style }
+    for (const button of list.children) observer?.observe(button)
+    window.addEventListener('resize', measure)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', measure) }
+  }, [activeRegion, regionOrder])
+  return listRef
 }
 
 function ViewGridIcon() {

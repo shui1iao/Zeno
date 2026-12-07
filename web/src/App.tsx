@@ -33,7 +33,10 @@ const loadAdminDashboard = () => loadAdminDashboardModule().then((module) => ({ 
 const loadNodeDetailRouteModule = () => import('./components/NodeDetailRoute')
 const LazyAdminDashboard = lazy(loadAdminDashboard)
 const loadServerListModule = () => import('./components/ServerList')
-const LazyServerListView = lazy(loadServerListModule)
+const LazyServerListView = lazy<typeof import('./components/ServerList').default>(() => loadServerListModule().catch(() => ({ default: ServerListLoadError })))
+function ServerListLoadError() {
+  return <div className="route-state-card is-error" role="alert">列表加载失败。<button className="z-btn z-btn--sm" type="button" onClick={() => window.location.reload()}>刷新重试</button></div>
+}
 const LazyNodeDetailRoute = lazy(() => loadNodeDetailRouteModule().then((module) => ({ default: module.NodeDetailRoute })))
 let preloadedAdminDashboard: ComponentType<AdminDashboardContainerProps> | null = null
 let preloadedNodeDetailRoute: ComponentType<NodeDetailRouteProps> | null = null
@@ -387,15 +390,15 @@ export function App() {
   }, [])
   // Fetch the list-view chunk while idle so the first switch is instant.
   useEffect(() => {
-    if (state.kind !== 'ready' || typeof window === 'undefined') return undefined
+    if (route.kind !== 'home' || state.kind !== 'ready' || homeView === 'list') return undefined
     const preload = () => { void loadServerListModule().catch(() => {}) }
-    if (typeof window.requestIdleCallback === 'function') {
+    if (typeof window.requestIdleCallback === 'function' && typeof window.cancelIdleCallback === 'function') {
       const id = window.requestIdleCallback(preload, { timeout: 3000 })
       return () => window.cancelIdleCallback(id)
     }
     const id = window.setTimeout(preload, 1500)
     return () => window.clearTimeout(id)
-  }, [state.kind])
+  }, [route.kind, state.kind, homeView])
   const preloadAdmin = useCallback(() => {
     return preloadAdminRoute()
       .then(() => {
@@ -526,7 +529,7 @@ export function App() {
 
           {/* One always-mounted boundary: switching views inside a transition keeps the
               current view on screen until the other one has loaded. */}
-          <Suspense fallback={null}>
+          <Suspense fallback={<div className="route-state-card" role="status">正在加载服务器列表…</div>}>
             {homeView === 'list' ? (
               <LazyServerListView nodes={visibleHomeNodes} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={navigateNode} onIntent={preloadNodeIntent} />
             ) : (

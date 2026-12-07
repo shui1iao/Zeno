@@ -44,6 +44,7 @@ describe('appearance presets', () => {
       '--admin-secondary-surface': `rgb(${base})`,
       '--zeno-card-filter': 'blur(20px) saturate(1.2)',
       '--z-shadow-k': shadowScale,
+      '--z-card-ring': theme === 'dark' ? 'rgba(148, 163, 184, 0.140)' : 'rgba(15, 23, 42, 0.055)',
       '--zeno-modal-filter': 'none',
       '--zeno-modal-backdrop-filter': 'blur(20px) saturate(1.2)',
       '--radius-panel': '20px',
@@ -59,6 +60,7 @@ describe('appearance presets', () => {
       '--page-surface': 'rgba(255, 255, 255, 0.600)',
       '--blue': '#aabbcc',
       '--border': 'rgba(15, 23, 42, 0.000)',
+      '--z-card-ring': 'rgba(15, 23, 42, 0.000)',
       '--zeno-card-filter': 'none',
       '--zeno-overlay-filter': 'none',
       '--zeno-modal-filter': 'none',
@@ -66,6 +68,17 @@ describe('appearance presets', () => {
       '--z-shadow-k': '0.000',
       '--zeno-background-overlay-color': 'rgba(255, 255, 255, 0.200)',
     })
+  })
+
+  it.each(['default', 'gaussian_blur'] as const)('scales surface borders across the whole %s slider', preset => {
+    const settings = { ...defaultSettings, ...appearancePresets[preset], theme: 'light' as const }
+    const ring = (strength: number) => (shellStyleForSettings({ ...settings, borderStrength: strength }) as Record<string, string>)['--z-card-ring']
+    expect(ring(settings.borderStrength)).toBe('rgba(15, 23, 42, 0.055)')
+    const alpha = (strength: number) => Number(/([\d.]+)\)$/.exec(ring(strength))?.[1])
+    const steps = [0, settings.borderStrength / 2, settings.borderStrength, 0.5, 0.9, 1].map(alpha)
+    expect(steps[0]).toBe(0)
+    expect(steps.at(-1)).toBe(1)
+    expect(steps.every((n, i) => i === 0 || n > steps[i - 1])).toBe(true)
   })
 
   it('restores the original dark accent without changing light or custom colors', () => {

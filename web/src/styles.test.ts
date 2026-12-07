@@ -7,12 +7,12 @@ import { describe, expect, it } from 'vitest'
 
 const stylesDirectory = dirname(fileURLToPath(import.meta.url))
 const baseStyles = readFileSync(join(stylesDirectory, 'styles.css'), 'utf8')
+const systemStyles = readFileSync(join(stylesDirectory, 'styles/system.css'), 'utf8')
 const detailStyles = readFileSync(join(stylesDirectory, 'styles/detail.css'), 'utf8')
 const adminShellStyles = readFileSync(join(stylesDirectory, 'styles/admin-shell.css'), 'utf8')
 const adminStyles = readFileSync(join(stylesDirectory, 'styles/admin.css'), 'utf8')
 const adminNotificationsSource = readFileSync(join(stylesDirectory, 'components/admin/AdminNotificationsWorkspace.tsx'), 'utf8')
 const styles = [baseStyles, detailStyles, adminShellStyles, adminStyles].join('\n')
-const nonPreviewStyles = [baseStyles, detailStyles, adminShellStyles].join('\n')
 
 function duplicateSelectors(source: string, from: string): string[] {
   const occurrences = new Map<string, number[]>()
@@ -32,25 +32,16 @@ function duplicateSelectors(source: string, from: string): string[] {
     .map(([selector, lines]) => `${from}:${lines.join(',')} ${selector}`)
 }
 
-function gradientSelectors(source: string, from: string): string[] {
-  const selectors = new Set<string>()
-  postcss.parse(source, { from }).walkDecls((declaration) => {
-    if (!/(?:linear|radial)-gradient\(/.test(declaration.value)) return
-    if (declaration.parent?.type === 'rule') selectors.add(declaration.parent.selector.replace(/\s+/g, ' ').trim())
-  })
-  return [...selectors].sort()
-}
-
 describe('stylesheet structure', () => {
   it('keeps selectors unique within the same at-rule scope', () => {
     expect([
       ...duplicateSelectors(baseStyles, 'styles.css'),
+      ...duplicateSelectors(systemStyles, 'styles/system.css'),
       ...duplicateSelectors(detailStyles, 'styles/detail.css'),
       ...duplicateSelectors(adminShellStyles, 'styles/admin-shell.css'),
       ...duplicateSelectors(adminStyles, 'styles/admin.css'),
     ]).toEqual([])
   })
-
 })
 
 describe('notification type modal visual contract', () => {

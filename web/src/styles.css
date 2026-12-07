@@ -46,7 +46,6 @@
   --selector-height: 30px;
   --selector-radius: var(--radius-field);
   --selector-border-width: 1px;
-  --selector-inner-radius: max(0px, calc(var(--selector-radius) - var(--selector-border-width)));
   --zeno-card-blur: 0px;
   --zeno-background-overlay-color: rgba(255, 255, 255, 0);
   --zeno-content-width: 1200px;
@@ -221,8 +220,6 @@ svg { display: block; }
   gap: 10px;
   padding: 18px 20px;
   border-radius: var(--radius-field);
-  background: var(--z-well-bg);
-  box-shadow: inset 0 0 0 1px var(--z-well-ring);
   color: var(--muted);
   font-weight: 500;
 }
@@ -333,31 +330,26 @@ svg { display: block; }
   line-height: 1;
   white-space: nowrap; display: contents;
 }
-.home-summary__status-dot {
-  width: 18px;
-  height: 18px;
-  flex: none;
+.home-summary__metric-icon,
+.home-summary__status-dot,
+.metric-icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.home-summary__metric-icon {
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--summary-accent) 14%, transparent);
-  color: var(--summary-accent, var(--orange));
-}
+.home-summary__metric-icon,
+.home-summary__status-dot { width: var(--z-badge-lg); height: var(--z-badge-lg); }
+.home-summary__metric-icon { color: var(--summary-accent, var(--orange)); }
 .home-summary__metric-icon svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linecap: round;
-  stroke-linejoin: round; width: 20px; height: 20px;
+  stroke-linejoin: round;
+  width: 20px;
+  height: 20px;
 }
 .home-summary__metric-value {
   min-width: 0;
@@ -601,8 +593,6 @@ svg { display: block; }
   --metric-accent: var(--blue);
   min-width: 0;
   min-height: var(--node-footer-item-height);
-  justify-content: space-between;
-  gap: 6px;
   color: var(--metric-accent);
   font-size: 11.5px;
   display: grid;
@@ -617,16 +607,10 @@ svg { display: block; }
 .node-metric:nth-child(n + 3) { box-shadow: inset 0 1px var(--z-hairline); }
 .node-metric:nth-child(even):nth-child(n + 3) { box-shadow: inset 1px 0 var(--z-hairline), inset 0 1px var(--z-hairline); }
 .metric-heading { min-width: 0; max-width: 100%; display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; }
-.metric-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  width: var(--z-badge);
-  height: var(--z-badge);
-  border-radius: var(--z-badge-radius);
-  background: var(--z-badge-fill); }
+.metric-icon { flex: none; width: var(--z-badge); height: var(--z-badge); line-height: 1; }
 .metric-icon svg { fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; }
 .metric-label { min-width: 0; overflow: hidden; color: var(--muted); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.node-metric strong { max-width: 100%; min-width: 0; flex: 1; overflow: hidden; color: var(--foreground); font-weight: var(--z-fw-strong); line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; grid-column: 2; grid-row: 2; align-self: start; text-align: left; font-size: 14px; }
+.node-metric strong { max-width: 100%; min-width: 0; overflow: hidden; color: var(--foreground); font-weight: var(--z-fw-strong); line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; grid-column: 2; grid-row: 2; align-self: start; text-align: left; font-size: 14px; }
 .metric-up { --metric-accent: var(--metric-blue); }
 .metric-down { --metric-accent: var(--metric-purple); }
 .metric-expiry { --metric-accent: var(--metric-red); }
@@ -673,8 +657,7 @@ svg { display: block; }
   padding: 10px;
   overflow: hidden;
   border-radius: var(--radius-field);
-  background: var(--z-well-bg);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--resource-accent) 16%, var(--z-well-ring));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--resource-accent) 16%, transparent);
 }
 .kulin-node-card.is-capsule .usage-row__meta { font-size: 11px; }
 .kulin-node-card.is-capsule .usage-track { height: 6px; }
@@ -887,7 +870,7 @@ svg { display: block; }
 .latency-target-grid span { color: var(--muted); font-size: 12px; line-height: 1.15; font-weight: 500; }
 .latency-target-grid .latency-target-name { display: flex; align-items: center; gap: 6px; }
 .latency-target-grid .latency-target-name > span { width: auto; flex: 1 1 auto; color: inherit; font: inherit; }
-.latency-target-grid .latency-target-color { width: 8px; height: 8px; flex: none; border-radius: var(--radius-pill); box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 0%, transparent); }
+.latency-target-grid .latency-target-color { width: 8px; height: 8px; flex: none; border-radius: var(--radius-pill); }
 .latency-target-grid strong { color: var(--foreground); font-size: var(--z-fs-num-lg); line-height: 1.05; font-weight: var(--z-fw-strong); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .latency-target-grid strong small { margin-left: 2px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; }
 .latency-target-grid em { color: var(--muted); font-size: 11.5px; line-height: 1.1; font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -904,10 +887,7 @@ svg { display: block; }
   width: 100%;
   min-height: 320px;
   border-radius: var(--radius-field);
-  background: linear-gradient(90deg, transparent, var(--z-well-bg), transparent) 0 0 / 200% 100%;
-  animation: z-shimmer 1.6s linear infinite;
 }
-@keyframes z-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .latency-panel__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .latency-panel__header .eyebrow { margin: 0 0 3px; color: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
 .latency-panel__header h2 { margin: 0; color: var(--foreground); font-size: 18px; font-weight: var(--z-fw-strong); }
@@ -1008,8 +988,8 @@ svg { display: block; }
     gap: 12px;
   }
   .kulin-shell :is(button, a, label, [role='button'], [role='link'], [role='option'], [role='menuitemradio']):focus:not(:focus-visible) { outline: none; }
-  /* Size to the large viewport so the wallpaper also fills the area under the
-     status bar and the collapsing browser toolbars, never leaving white bands. */
+  /* Fixed wallpaper fallback for browsers without overflow: clip. Size to the
+     large viewport so collapsing toolbars never expose a white band. */
   .kulin-shell[data-background='on']::before {
     inset: auto;
     top: 0;
@@ -1073,8 +1053,6 @@ svg { display: block; }
   .home-summary__metric { gap: 7px; padding: 10px 11px 11px; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; }
   .home-summary__metric:nth-child(odd) { padding-left: 2px; }
   .home-summary__metric-label { gap: 6px; font-size: 11px; }
-  .home-summary__metric-icon,
-  .home-summary__status-dot { width: 20px; height: 20px; }
   .home-summary__metric-icon svg { width: 18px; height: 18px; }
   .home-summary__metric-value strong { font-size: 17px; }
   .home-summary__metric-value > span { font-size: 10.5px; }
@@ -1178,21 +1156,10 @@ svg { display: block; }
    Every readout is a plain accent icon beside a small label over its value
    (home overview, card footer, latency/loss rows); groups keep hairlines. */
 .home-summary__metric-label > span:last-child { grid-column: 2; grid-row: 1; align-self: end; }
-.home-summary__metric-icon,
-.home-summary__status-dot {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  width: var(--z-badge-lg);
-  height: var(--z-badge-lg);
-  border-radius: var(--z-badge-radius);
-  background: var(--z-badge-fill);
-  color: var(--summary-accent, var(--orange));
-}
 .node-metric:nth-child(odd) { padding-left: 2px; }
 .node-metric .metric-heading { display: contents; }
 .node-metric .metric-label { grid-column: 2; grid-row: 1; align-self: end; font-size: 11px; }
 .node-health-metric .metric-heading { gap: var(--z-badge-gap); }
-.server-list-net .metric-icon { width: 12px; height: 12px; border-radius: 0; background: none; }
 
 @media (max-width: 767px) {
   .node-metric { padding: 10px 6px 10px 10px; }
