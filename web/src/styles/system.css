@@ -55,9 +55,10 @@
   /* Materials. */
   --z-card-ring: light-dark(rgba(15, 23, 42, .055), rgba(148, 163, 184, .14));
   --z-card-top-edge: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, .05));
-  /* Neutral grey wells (no blue cast). */
-  --z-well-bg: light-dark(rgba(110, 110, 118, .085), rgba(200, 200, 210, .06));
-  --z-well-ring: light-dark(rgba(0, 0, 0, .05), rgba(255, 255, 255, .06));
+  /* Grouping inside a card: a barely-there neutral tint with no outline, so
+     the group reads as part of the card rather than a box set into it. */
+  --z-well-bg: light-dark(rgba(0, 0, 0, .022), rgba(255, 255, 255, .025));
+  --z-well-ring: transparent;
   --z-hairline: light-dark(rgba(15, 23, 42, .075), rgba(148, 163, 184, .13));
 
   /* Accent ramp from the theme colour. */
