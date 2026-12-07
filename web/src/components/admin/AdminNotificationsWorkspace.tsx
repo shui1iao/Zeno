@@ -17,7 +17,7 @@ function AdminAlertRulesSection({ rules, nodes, onUpdate }: { rules: AdminAlertR
     <section className="admin-notification-group admin-alert-rule-section" aria-label="通知类型规则">
       <div className="admin-block-heading">
         <h4>通知类型</h4>
-        <button className="admin-primary-action" type="button" onClick={() => setAddingRule(true)}>添加通知类型</button>
+        <button className="z-btn z-btn--primary admin-primary-action" type="button" onClick={() => setAddingRule(true)}>添加通知类型</button>
       </div>
       {addedRules.length === 0 && <div className="admin-state-card">还没有添加通知类型。</div>}
       {addedRules.length > 0 && <AdminAlertRuleList rules={addedRules} onEdit={setEditingRule} onUpdate={onUpdate} />}
@@ -95,7 +95,7 @@ function AdminAlertRuleAddModal({ rules, nodes, onAdd, onClose }: { rules: Admin
                   <strong>{rule.name}</strong>
                   <small>{formatAlertRuleNote(rule) || formatAlertRuleScope(rule, nodes)}</small>
                 </div>
-                <button className="admin-primary-action" type="button" onClick={() => addRule(rule.id)} disabled={submittingRuleId !== null}>{submittingRuleId === rule.id ? '添加中…' : '添加'}</button>
+                <button className="z-btn z-btn--primary admin-primary-action" type="button" onClick={() => addRule(rule.id)} disabled={submittingRuleId !== null}>{submittingRuleId === rule.id ? '添加中…' : '添加'}</button>
               </div>
             ))}
           </div>
@@ -138,7 +138,7 @@ function AdminAlertRuleEditModal({ rule, nodes, onUpdate, onClose }: { rule: Adm
       error={formError}
       onClose={onClose}
       onSubmit={handleSubmit}
-      footer={<button type="submit" disabled={submitting}>{submitting ? '保存中…' : '保存通知类型'}</button>}
+      footer={<button className="z-btn z-btn--primary" type="submit" disabled={submitting}>{submitting ? '保存中…' : '保存通知类型'}</button>}
     >
           <AdminFormSection title="通知设置">
             <div className="admin-form-grid admin-alert-rule-settings-grid">
@@ -196,7 +196,7 @@ export function AdminNotificationsWorkspace({ channels, rules, nodes, onChannelC
     <section className="admin-notification-section admin-workspace-panel admin-workspace-panel--grouped" aria-label="admin notification settings">
       <AdminWorkspaceHeading
         title="通知渠道"
-        actions={<button className="admin-primary-action" type="button" onClick={() => setCreatingChannel(true)}>添加通知渠道</button>}
+        actions={<button className="z-btn z-btn--primary admin-primary-action" type="button" onClick={() => setCreatingChannel(true)}>添加通知渠道</button>}
       />
       <div className="admin-workspace-card-list">
         <section className="admin-workspace-card" aria-label="通知设置">
@@ -268,7 +268,7 @@ function AdminNotificationChannelList({ channels, onDelete, onEdit, onUpdate, on
               <AdminStatusBadge label={channel.enabled ? '启用中' : '已停用'} status={channel.enabled ? 'online' : 'disabled'} dataLabel="状态" />
             )}
             <div className="admin-node-row-actions">
-              {onTest && <button className="admin-row-action admin-row-text-action" type="button" onClick={() => onTest(channel.id)}>测试发送</button>}
+              {onTest && <button className="z-btn z-btn--sm admin-row-action admin-row-text-action" type="button" onClick={() => onTest(channel.id)}>测试发送</button>}
               <AdminRowActions
                 entityLabel="通知渠道"
                 actionEntityLabel="渠道"
@@ -287,7 +287,7 @@ function AdminNotificationChannelList({ channels, onDelete, onEdit, onUpdate, on
 }
 
 function AdminStatusBadge({ label, status, dataLabel }: { label: string; status: 'online' | 'disabled'; dataLabel?: string }) {
-  return <span data-label={dataLabel} className={`admin-node-status admin-status-indicator status-${status}`}><i className="admin-status-dot" aria-hidden="true" />{label}</span>
+  return <span data-label={dataLabel} className={`admin-node-status admin-status-indicator status-${status}`}><i className={`z-dot admin-status-dot is-${status}`} aria-hidden="true" />{label}</span>
 }
 
 type AdminNotificationChannelModalProps =
@@ -323,8 +323,8 @@ function AdminNotificationChannelModal(props: AdminNotificationChannelModalProps
       onSubmit={handleSubmit}
       footer={(
         <>
-          {props.mode === 'edit' && <button type="button" onClick={() => props.onTest(props.channel.id)}>测试发送</button>}
-          <button type="submit" disabled={submitting}>{submitting ? (editing ? '保存中…' : '添加中…') : (editing ? '保存通知渠道' : '添加通知渠道')}</button>
+          {props.mode === 'edit' && <button className="z-btn" type="button" onClick={() => props.onTest(props.channel.id)}>测试发送</button>}
+          <button className="z-btn z-btn--primary" type="submit" disabled={submitting}>{submitting ? (editing ? '保存中…' : '添加中…') : (editing ? '保存通知渠道' : '添加通知渠道')}</button>
         </>
       )}
     >

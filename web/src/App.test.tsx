@@ -191,12 +191,11 @@ describe('HomeTopPanel', () => {
       '--zeno-desktop-background-image': 'url("https://example.com/desktop-bg.webp")',
       '--zeno-mobile-background-image': 'url("https://example.com/mobile-bg.webp")',
       '--blue': '#6366f1',
-      '--foreground': '#f8fafc',
-      '--muted': '#cbd5e1',
-      '--border': 'rgba(99, 102, 241, 0.340)',
-      '--metric-shadow': 'rgba(99, 102, 241, 0.075)',
-      '--page-surface': 'rgba(15, 23, 42, 0.580)',
-      '--admin-secondary-surface': 'rgb(15, 23, 42)',
+      '--foreground': '#f1f5f9',
+      '--muted': '#b4c0d0',
+      '--border': 'rgba(148, 163, 184, 0.276)',
+      '--page-surface': 'rgba(17, 26, 44, 0.580)',
+      '--admin-secondary-surface': 'rgb(17, 26, 44)',
       '--surface-strong': 'transparent',
       '--surface': 'transparent',
       '--surface-soft': 'transparent',
@@ -204,18 +203,15 @@ describe('HomeTopPanel', () => {
       '--metric-bg': 'transparent',
       '--field-bg': 'transparent',
       '--control-bg': 'transparent',
-      '--usage-track-bg': 'rgba(226, 232, 240, 0.17)',
-      '--usage-track-border': 'rgba(203, 213, 225, 0.24)',
-      '--zeno-overlay-surface': 'rgba(15, 23, 42, 0.720)',
+      '--usage-track-bg': 'rgba(148, 163, 184, 0.16)',
+      '--zeno-overlay-surface': 'rgba(17, 26, 44, 0.720)',
       '--zeno-overlay-filter': 'blur(18px) saturate(1.08)',
       '--radius-panel': '24px',
       '--radius-card': '20px',
       '--radius-field': '16px',
       '--zeno-card-blur': '18px',
-      '--zeno-card-highlight': 'rgba(255, 255, 255, 0.081)',
-      '--zeno-card-shadow': '0 5px 30px rgba(0, 0, 0, 0.340)',
+      '--z-shadow-k': '2.970',
       '--zeno-card-filter': 'blur(18px) saturate(1.2)',
-      '--zeno-overlay-shadow': '0 5px 30px rgba(0, 0, 0, 0.340)',
       '--zeno-modal-filter': 'none',
       '--zeno-modal-backdrop-filter': 'blur(18px) saturate(1.2)',
       '--zeno-background-overlay-color': 'rgba(0, 0, 0, 0.080)',
@@ -226,9 +222,9 @@ describe('HomeTopPanel', () => {
     expect(shellStyleForSettings({ ...settings, backgroundUrl: '', desktopBackgroundUrl: '', mobileBackgroundUrl: '' })).toMatchObject({
       '--zeno-desktop-background-image': 'none',
       '--zeno-card-blur': '18px',
-      '--page-surface': 'rgb(15, 23, 42)',
-      '--admin-secondary-surface': 'rgb(15, 23, 42)',
-      '--zeno-overlay-surface': 'rgba(15, 23, 42, 0.720)',
+      '--page-surface': 'rgb(17, 26, 44)',
+      '--admin-secondary-surface': 'rgb(17, 26, 44)',
+      '--zeno-overlay-surface': 'rgba(17, 26, 44, 0.720)',
     })
     expect(shellStyleForSettings({ ...settings, mobileBackgroundUrl: '' })).toMatchObject({
       '--zeno-mobile-background-image': 'url("https://example.com/desktop-bg.webp")',
@@ -253,7 +249,7 @@ describe('HomeTopPanel', () => {
       '--surface-strong': 'transparent',
       '--surface': 'transparent',
     })
-    expect(shellStyleForSettings({ ...defaultAppearanceSettings, theme: 'dark' })).toMatchObject({ '--admin-secondary-surface': 'rgb(15, 23, 42)' })
+    expect(shellStyleForSettings({ ...defaultAppearanceSettings, theme: 'dark' })).toMatchObject({ '--admin-secondary-surface': 'rgb(17, 26, 44)' })
     expect(shellStyleForSettings({ ...defaultAppearanceSettings, cardOpacity: 0.8 })).toMatchObject({ '--admin-secondary-surface': 'rgb(255, 255, 255)' })
     expect(shellStyleForSettings({ ...defaultAppearanceSettings, backgroundUrl: '', desktopBackgroundUrl: '', mobileBackgroundUrl: '' })).toMatchObject({
       '--page-surface': 'rgb(255, 255, 255)',
@@ -300,7 +296,7 @@ describe('HomeTopPanel', () => {
     const currencyControl = html.indexOf('class="home-currency-menu"')
     const themeControl = html.indexOf('class="theme-menu"')
     const backgroundControl = html.indexOf('aria-pressed=')
-    const adminControl = html.indexOf('class="login-link"')
+    const adminControl = html.indexOf('login-link"')
     expect(currencyControl).toBeGreaterThan(-1)
     expect(currencyControl).toBeLessThan(themeControl)
     expect(themeControl).toBeLessThan(backgroundControl)
@@ -312,7 +308,7 @@ describe('HomeTopPanel', () => {
     expect(html).not.toContain('class="fi fi-cn"')
     expect(html).toContain('home-currency-select__value')
     expect(html).toContain('>CNY</span>')
-    expect(html).toMatch(/<button class="home-currency-select"[\s\S]*?<span class="home-currency-select__value">CNY<\/span><\/button>/)
+    expect(html).toMatch(/<button class="z-btn z-btn--pill home-currency-select"[\s\S]*?<span class="home-currency-select__value">CNY<\/span><\/button>/)
     expect(html).not.toContain('<select')
     expect(html).not.toContain('<option')
     expect(html).not.toContain('home-summary__status-meta')
@@ -331,7 +327,7 @@ describe('HomeTopPanel', () => {
     expect(html).not.toContain('上传速率')
     expect(html).not.toContain('下载速率')
     expect(html).toContain('home-summary__metric-icon')
-    expect(html).toMatch(/home-summary__status-dot[^>]*><\/span><span>在线节点<\/span>/)
+    expect(html).toMatch(/home-summary__status-dot[^>]*><i class="z-dot is-(?:online|offline)"><\/i><\/span><span>在线节点<\/span>/)
     expect(html).toMatch(/home-summary__metric-icon[\s\S]*?月均消费/)
     expect(html).toMatch(/aria-label="total sent"[\s\S]*?home-summary__metric-icon home-summary__metric-icon--total[\s\S]*?累计发送/)
     expect(html).toMatch(/aria-label="total received"[\s\S]*?home-summary__metric-icon home-summary__metric-icon--total[\s\S]*?累计接收/)

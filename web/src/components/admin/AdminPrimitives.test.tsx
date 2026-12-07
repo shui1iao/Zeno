@@ -16,7 +16,7 @@ describe('AdminRowActions', () => {
     expect(html).toContain('class="admin-row-actions admin-icon-actions"')
     expect(html).toContain('aria-label="编辑服务器 Alpha"')
     expect(html).toContain('title="编辑服务器"')
-    expect(html).toContain('class="admin-row-action is-icon is-danger"')
+    expect(html).toContain('admin-row-action is-icon is-danger"')
     expect(html).toContain('aria-label="删除服务器 Alpha"')
     expect(html).toContain('title="删除服务器"')
   })

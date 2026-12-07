@@ -76,7 +76,7 @@ export function AdminModal({ title, onClose, children, className, descriptionId,
             <div>
               <h3 id={titleId}>{title}</h3>
             </div>
-            <button className="admin-modal-close" type="button" onClick={onClose} aria-label="关闭弹窗" disabled={closeDisabled}>×</button>
+            <button className="z-btn z-btn--icon admin-modal-close" type="button" onClick={onClose} aria-label="关闭弹窗" disabled={closeDisabled}>×</button>
           </header>
           <OverlayOwnerContext value={active}><div className="admin-modal-body">{children}</div></OverlayOwnerContext>
         </section>
@@ -143,8 +143,8 @@ export function AdminDeleteConfirmModal({ title, subjectName, confirmLabel, hint
           </div>
         )}
         <AdminActionFooter>
-          <button type="button" disabled={submitting} onClick={onClose}>取消</button>
-          <button className="is-danger" type="submit" disabled={submitting}>{submitting ? '删除中…' : confirmLabel}</button>
+          <button className="z-btn" type="button" disabled={submitting} onClick={onClose}>取消</button>
+          <button className="z-btn z-btn--danger z-btn--solid is-danger" type="submit" disabled={submitting}>{submitting ? '删除中…' : confirmLabel}</button>
         </AdminActionFooter>
       </form>
     </AdminModal>
@@ -200,7 +200,7 @@ export function AdminListWorkspace<T extends { id: string }>({ className, ariaLa
     <section className={`${className} admin-workspace-panel`} aria-label={ariaLabel}>
       <AdminWorkspaceHeading
         title={title}
-        actions={<button className="admin-primary-action" type="button" onClick={() => setCreating(true)}>{addLabel}</button>}
+        actions={<button className="z-btn z-btn--primary admin-primary-action" type="button" onClick={() => setCreating(true)}>{addLabel}</button>}
       />
       {items.length === 0 && <div className="admin-state-card">{emptyText}</div>}
       {items.length > 0 && renderList(setEditingId)}
@@ -241,8 +241,8 @@ export function AdminRowActions({ entityLabel, actionEntityLabel = entityLabel, 
   const deleteLabel = `删除${actionEntityLabel}`
   return (
     <div className="admin-row-actions admin-icon-actions">
-      <button className="admin-row-action is-icon" type="button" aria-label={`编辑${entityLabel} ${name}`} title={editLabel} onClick={onEdit}><EditActionIcon /><span className="sr-only">{editLabel}</span></button>
-      <button className="admin-row-action is-icon is-danger" type="button" aria-label={`删除${entityLabel} ${name}`} title={deleteLabel} onClick={onDelete}><TrashActionIcon /><span className="sr-only">{deleteLabel}</span></button>
+      <button className="z-btn z-btn--icon z-btn--sm admin-row-action is-icon" type="button" aria-label={`编辑${entityLabel} ${name}`} title={editLabel} onClick={onEdit}><EditActionIcon /><span className="sr-only">{editLabel}</span></button>
+      <button className="z-btn z-btn--icon z-btn--sm z-btn--danger admin-row-action is-icon is-danger" type="button" aria-label={`删除${entityLabel} ${name}`} title={deleteLabel} onClick={onDelete}><TrashActionIcon /><span className="sr-only">{deleteLabel}</span></button>
     </div>
   )
 }

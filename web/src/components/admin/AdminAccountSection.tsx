@@ -73,8 +73,8 @@ export default function AdminAccountSection({ account, onUpdate, onLogout }: Adm
           </div>
           {message && <p className={`admin-install-error${message.kind === 'success' ? ' is-success' : ''}`}>{message.text}</p>}
           <AdminActionFooter>
-            {onLogout && <button className="admin-account-logout-button" type="button" onClick={onLogout}>退出登录</button>}
-            <button type="submit" disabled={submitting}>{submitting ? '保存中…' : '保存账户'}</button>
+            {onLogout && <button className="z-btn z-btn--danger admin-account-logout-button" type="button" onClick={onLogout}>退出登录</button>}
+            <button className="z-btn z-btn--primary" type="submit" disabled={submitting}>{submitting ? '保存中…' : '保存账户'}</button>
           </AdminActionFooter>
         </section>
       </form>

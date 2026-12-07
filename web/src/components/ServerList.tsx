@@ -52,7 +52,7 @@ const ServerListRow = memo(function ServerListRow({ node, displayCurrency = 'CNY
     <div className={`server-list-row${offline ? ' is-offline' : ''}`} aria-label={`${node.displayName} 详情`} {...openHandlers}>
       <div className="server-list-cell server-list-node">
         <div className="server-list-name">
-          <i className={`server-list-dot${visualStatus === 'online' ? '' : ` is-${visualStatus}`}`} aria-hidden="true" />
+          <i className={`z-dot server-list-dot is-${visualStatus}`} aria-hidden="true" />
           <ServerFlag countryCode={node.countryCode} className="node-flag" />
           <b>{node.displayName}</b>
           <img alt={node.os || 'linux'} className="node-os" data-os={osKindFor(node.os)} src={osAssetFor(node.os)} />

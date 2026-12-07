@@ -52,7 +52,7 @@ function AdminNodeList({ nodes, onEdit, onDelete, onReorder, onInstallCommand }:
             <>
               <div className="admin-list-main admin-inline-sort-main">
                 {dragHandle}
-                <span className={`admin-node-live-dot is-${live.tone}`} title={live.label} aria-label={live.label} />
+                <span className={`z-dot admin-node-live-dot is-${live.tone}`} title={live.label} aria-label={live.label} />
                 <ServerFlag countryCode={node.countryCode} className="admin-list-flag" />
                 <span className="admin-node-name-stack">
                   <strong className="admin-node-title"><span>{node.displayName}</span></strong>
@@ -169,7 +169,7 @@ function AdminNodeCreateModal({ onCreate, onInstallCommand, onClose }: { onCreat
       error={error}
       onClose={onClose}
       onSubmit={handleSubmit}
-      footer={<button type="submit" disabled={submitting || created}>{submitting ? '添加中…' : created ? '服务器已添加' : '添加服务器'}</button>}
+      footer={<button className="z-btn z-btn--primary" type="submit" disabled={submitting || created}>{submitting ? '添加中…' : created ? '服务器已添加' : '添加服务器'}</button>}
     >
       <AdminNodeNameSection disabled={created} />
       <AdminNodeBillingSection disabled={created} />
@@ -219,7 +219,7 @@ function AdminNodeEditModal({ node, targets, onUpdate, onInstallCommand, onClose
       error={error}
       onClose={onClose}
       onSubmit={handleSubmit}
-      footer={<button type="submit" disabled={submitting}>{submitting ? '保存中…' : '保存服务器'}</button>}
+      footer={<button className="z-btn z-btn--primary" type="submit" disabled={submitting}>{submitting ? '保存中…' : '保存服务器'}</button>}
     >
       <AdminNodeNameSection node={node} />
       <AdminFormSection title="关联延迟监控">

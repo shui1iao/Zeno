@@ -1,0 +1,568 @@
+/* Zeno design system: one set of tokens and primitives shared by home, detail
+   and admin. Page styles compose these; they do not redefine materials,
+   shadows, motion or control states. */
+
+:root {
+  --z-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --z-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Motion: four durations, two curves. Everything animates with these. */
+  --z-ease: cubic-bezier(.2, .8, .2, 1);
+  --z-ease-in: cubic-bezier(.4, 0, 1, 1);
+  --z-ease-spring: cubic-bezier(.3, 1.25, .5, 1);
+  --z-dur-1: 120ms;
+  --z-dur-2: 200ms;
+  --z-dur-3: 320ms;
+  --z-dur-4: 720ms;
+  --z-transition-control:
+    color var(--z-dur-2) var(--z-ease),
+    background-color var(--z-dur-2) var(--z-ease),
+    border-color var(--z-dur-2) var(--z-ease),
+    box-shadow var(--z-dur-2) var(--z-ease),
+    opacity var(--z-dur-2) var(--z-ease),
+    transform var(--z-dur-1) var(--z-ease);
+
+  /* Type scale. */
+  --z-fs-2xs: 10px;
+  --z-fs-xs: 11px;
+  --z-fs-sm: 12px;
+  --z-fs-md: 13px;
+  --z-fs-lg: 15px;
+  --z-fs-xl: 18px;
+  --z-fs-num: 14px;
+  --z-fs-num-lg: 22px;
+
+  /* Elevation. --z-shadow-k comes from the admin shadow slider. */
+  --z-shadow-rgb: 15, 23, 42;
+  --z-shadow-k: 1;
+  --z-elev-1:
+    0 1px 2px rgba(var(--z-shadow-rgb), calc(.045 * var(--z-shadow-k))),
+    0 4px 10px -4px rgba(var(--z-shadow-rgb), calc(.06 * var(--z-shadow-k))),
+    0 16px 34px -18px rgba(var(--z-shadow-rgb), calc(.2 * var(--z-shadow-k)));
+  --z-elev-2:
+    0 2px 4px rgba(var(--z-shadow-rgb), calc(.05 * var(--z-shadow-k))),
+    0 10px 22px -10px rgba(var(--z-shadow-rgb), calc(.1 * var(--z-shadow-k))),
+    0 28px 52px -22px rgba(var(--z-shadow-rgb), calc(.3 * var(--z-shadow-k)));
+  --z-elev-3:
+    0 4px 10px rgba(var(--z-shadow-rgb), calc(.06 * var(--z-shadow-k))),
+    0 24px 56px -18px rgba(var(--z-shadow-rgb), calc(.34 * var(--z-shadow-k)));
+
+  /* Materials. */
+  --z-card-ring: light-dark(rgba(15, 23, 42, .055), rgba(148, 163, 184, .14));
+  --z-card-sheen: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, .04));
+  --z-card-top-edge: light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .07));
+  --z-well-bg: light-dark(rgba(15, 23, 42, .034), rgba(2, 6, 23, .3));
+  --z-well-ring: light-dark(rgba(15, 23, 42, .045), rgba(148, 163, 184, .1));
+  --z-well-shade: light-dark(rgba(15, 23, 42, .035), rgba(0, 0, 0, .28));
+  --z-hairline: light-dark(rgba(15, 23, 42, .075), rgba(148, 163, 184, .13));
+
+  /* Accent ramp from the theme colour. */
+  --z-accent: var(--blue);
+  --z-accent-ink: var(--blue);
+  --z-accent-soft: color-mix(in srgb, var(--blue) 12%, transparent);
+  --z-accent-softer: color-mix(in srgb, var(--blue) 7%, transparent);
+  --z-accent-ring: color-mix(in srgb, var(--blue) 26%, transparent);
+  --z-accent-fill: linear-gradient(180deg, color-mix(in srgb, var(--blue) 80%, #ffffff), var(--blue) 92%);
+  --z-accent-shadow: 0 1px 1px color-mix(in srgb, var(--blue) 30%, transparent), 0 6px 14px -8px color-mix(in srgb, var(--blue) 80%, transparent);
+  --z-focus-ring: 0 0 0 3px color-mix(in srgb, var(--blue) 24%, transparent);
+
+  /* Semantic colours (status only). */
+  --z-good: #22c55e;
+  --z-warn: #f59e0b;
+  --z-bad: #ef4444;
+  --z-online: var(--metric-green, #10b981);
+  --z-offline: var(--metric-red, #ef4444);
+}
+
+:root[data-zeno-theme='dark'],
+.kulin-shell[data-theme='dark'] {
+  --z-shadow-rgb: 0, 0, 0;
+  --z-shadow-k: 2.4;
+  --z-accent-ink: color-mix(in srgb, var(--blue) 46%, #b9d6ff);
+  --z-accent-soft: color-mix(in srgb, var(--blue) 22%, transparent);
+  --z-accent-softer: color-mix(in srgb, var(--blue) 12%, transparent);
+  --z-accent-ring: color-mix(in srgb, var(--blue) 46%, transparent);
+  --z-accent-fill: linear-gradient(180deg, color-mix(in srgb, var(--blue) 84%, #ffffff), color-mix(in srgb, var(--blue) 92%, #000000));
+  --z-accent-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 6px 16px -8px color-mix(in srgb, var(--blue) 90%, transparent);
+  --z-focus-ring: 0 0 0 3px color-mix(in srgb, var(--blue) 40%, transparent);
+}
+
+/* ---------------------------------------------------------------- Surface
+   The one outer card material. Wallpaper blur sits in ::before, the tinted
+   surface with its sheen and ring in ::after; content stacks above both. */
+.z-surface,
+.home-top-card,
+.region-filter-bar,
+.state-panel,
+.kulin-node-card,
+.monitor-panel {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: var(--z-elev-1);
+}
+:is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before {
+  content: '';
+  position: absolute;
+  inset: -128px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--zeno-desktop-background-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);
+  -webkit-filter: var(--zeno-card-filter, blur(var(--zeno-card-blur)));
+  filter: var(--zeno-card-filter, blur(var(--zeno-card-blur)));
+  clip-path: inset(128px round var(--z-surface-radius, var(--radius-panel)));
+}
+:is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--z-card-sheen), transparent 140px), var(--page-surface);
+  box-shadow: inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
+}
+:is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) > * {
+  position: relative;
+  z-index: 1;
+}
+.kulin-shell[data-theme='dark'][data-background='on'] :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before {
+  box-shadow: inset 0 0 0 100vmax var(--zeno-dark-bg-veil);
+}
+
+/* Phones: no fixed-attachment wallpaper copy; the surface paints itself. */
+@media (max-width: 767px) {
+  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before { content: none; }
+  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) {
+    isolation: auto;
+    background: linear-gradient(180deg, var(--z-card-sheen), transparent 140px), var(--page-surface);
+    box-shadow: var(--z-elev-1), inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
+  }
+  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::after { content: none; }
+  .kulin-shell[data-appearance='gaussian_blur'] :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) {
+    -webkit-backdrop-filter: var(--zeno-card-filter);
+    backdrop-filter: var(--zeno-card-filter);
+  }
+}
+
+/* ---------------------------------------------------------------- Well
+   An inset group inside a card: faint sunken tint, hairline ring, a soft
+   inner shade along the top edge. Content inside is split by hairlines. */
+.z-well {
+  border-radius: var(--radius-field);
+  background: var(--z-well-bg);
+  box-shadow: inset 0 0 0 1px var(--z-well-ring), inset 0 1px 2px var(--z-well-shade);
+}
+
+/* ---------------------------------------------------------------- Buttons
+   .z-btn is the single button. Variants: (default) outline, --primary,
+   --danger, --quiet; shapes: --icon (round), --pill. Sizes: --sm 30, md 36, --lg 40. */
+.z-btn {
+  --z-btn-h: 36px;
+  position: relative;
+  height: var(--z-btn-h);
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--z-fs-md);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: none;
+  transition: var(--z-transition-control);
+}
+.z-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.z-btn--sm { --z-btn-h: 30px; padding: 0 10px; font-size: var(--z-fs-sm); }
+.z-btn--lg { --z-btn-h: 40px; padding: 0 16px; }
+.z-btn--pill { border-radius: var(--radius-pill); }
+.z-btn--icon { width: var(--z-btn-h); padding: 0; border-radius: var(--radius-pill); }
+.z-btn--quiet { border-color: transparent; }
+.z-btn--primary {
+  border-color: transparent;
+  background: var(--z-accent-fill);
+  color: #fff;
+  box-shadow: var(--z-accent-shadow), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.z-btn--danger { border-color: color-mix(in srgb, var(--z-bad) 34%, var(--border)); color: var(--z-bad); }
+.z-btn--danger.z-btn--solid {
+  border-color: transparent;
+  background: linear-gradient(180deg, #f87171, #e53e3e 92%);
+  color: #fff;
+  box-shadow: 0 1px 1px rgba(220, 38, 38, .3), 0 6px 14px -8px rgba(220, 38, 38, .8), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.z-btn.is-on,
+.z-btn[aria-pressed='true'],
+.z-btn[aria-expanded='true'] {
+  border-color: var(--z-accent-ring);
+  background: var(--z-accent-soft);
+  color: var(--z-accent-ink);
+}
+.z-btn:focus-visible { outline: none; box-shadow: var(--z-focus-ring); }
+.z-btn:disabled,
+.z-btn[aria-disabled='true'] { cursor: not-allowed; opacity: .5; }
+@media (hover: hover) and (pointer: fine) {
+  .z-btn:not(:disabled):hover { border-color: var(--z-accent-ring); color: var(--z-accent-ink); }
+  .z-btn--quiet:not(:disabled):hover { border-color: transparent; }
+  .z-btn--primary:not(:disabled):hover { color: #fff; filter: brightness(1.06); box-shadow: var(--z-accent-shadow), 0 10px 22px -12px var(--blue), inset 0 1px 0 rgba(255, 255, 255, .26); }
+  .z-btn--danger:not(:disabled):hover { border-color: color-mix(in srgb, var(--z-bad) 60%, var(--border)); color: var(--z-bad); }
+  .z-btn--danger.z-btn--solid:not(:disabled):hover { color: #fff; filter: brightness(1.06); }
+}
+.z-btn:not(:disabled):active { transform: scale(.96); }
+
+/* ---------------------------------------------------------------- Segmented
+   The sliding selector: transparent track with a hairline, raised accent thumb. */
+.sliding-selector {
+  --slider-columns: 4;
+  --slider-grid-columns: var(--slider-columns);
+  --slider-width: calc(100% / var(--slider-grid-columns));
+  --slider-shift: 0%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--slider-grid-columns), minmax(0, 1fr));
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--selector-border-width) solid var(--border);
+  border-radius: var(--selector-radius);
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.sliding-selector::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--slider-row) * var(--selector-height));
+  left: var(--slider-shift);
+  width: var(--slider-width);
+  height: var(--selector-height);
+  border-radius: var(--selector-inner-radius);
+  background: var(--z-accent-fill);
+  box-shadow: var(--z-accent-shadow), inset 0 1px 0 rgba(255, 255, 255, .22);
+  pointer-events: none;
+  transition: top var(--z-dur-3) var(--z-ease-spring), left var(--z-dur-3) var(--z-ease-spring), width var(--z-dur-3) var(--z-ease);
+}
+.sliding-selector > button {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  height: var(--selector-height);
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  color: color-mix(in srgb, var(--foreground) 68%, transparent);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--z-dur-2) var(--z-ease);
+}
+.sliding-selector > button.is-active,
+.sliding-selector > button[data-active='true'],
+.sliding-selector > button.is-active:hover,
+.sliding-selector > button[data-active='true']:hover { background: transparent; color: #fff; box-shadow: none; }
+.sliding-selector > button:hover:not(.is-active):not([data-active='true']) { background: transparent; color: var(--foreground); }
+.sliding-selector > button:focus-visible {
+  border-radius: var(--selector-inner-radius);
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--blue) 52%, transparent);
+}
+.sliding-selector--compact { --selector-height: 30px; }
+.sliding-selector--medium { --selector-height: 34px; }
+.sliding-selector--large { --selector-height: 58px; --selector-radius: var(--radius-card); }
+@media (max-width: 767px) {
+  .sliding-selector--compact { --selector-height: 26px; }
+  .sliding-selector--compact > button { padding: 0 7px; font-size: 10.5px; }
+  .sliding-selector--medium > button { padding: 0 8px; font-size: 11.5px; }
+}
+
+/* ---------------------------------------------------------------- Chips
+   Selectable chips (region filter, popover options): transparent at rest,
+   accent ring + soft fill when selected. */
+.z-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: var(--z-transition-control);
+}
+@media (hover: hover) and (pointer: fine) {
+  .z-chip:hover { background: var(--z-accent-softer); color: var(--z-accent-ink); }
+}
+.z-chip:active { transform: scale(.97); }
+.z-chip:focus-visible { outline: none; box-shadow: var(--z-focus-ring); }
+
+/* Selected state shared by every chip/option/menu item. */
+.z-chip:is([aria-pressed='true'], [aria-selected='true'], [data-active='true'], .is-selected) {
+  border-color: var(--z-accent-ring);
+  background: var(--z-accent-soft);
+  color: var(--z-accent-ink);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- Status
+   Status dot (online breathes) and status pill. */
+.z-dot {
+  --z-dot: var(--muted);
+  position: relative;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--z-dot);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--z-dot) 16%, transparent);
+}
+.z-dot.is-online { --z-dot: var(--z-good); }
+.z-dot.is-warning { --z-dot: var(--z-warn); }
+.z-dot.is-offline { --z-dot: var(--z-bad); }
+.z-dot.is-online::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--z-dot);
+  animation: z-breathe 2.6s var(--z-ease) infinite;
+}
+@keyframes z-breathe {
+  0% { opacity: .55; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.8); }
+}
+
+.z-pill {
+  --z-pill: var(--muted);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--z-pill) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--z-pill) 22%, transparent);
+  color: var(--z-pill);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.z-pill.is-online { --z-pill: var(--z-online); }
+.z-pill.is-offline { --z-pill: var(--z-offline); }
+.z-pill.is-warning { --z-pill: var(--metric-orange, #f97316); }
+
+/* ---------------------------------------------------------------- Meter
+   Resource bar: sunken track, rounded fill with a vertical sheen. The fill
+   colour follows usage (≤60 green, >60 orange, >90 red). */
+.usage-track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--usage-track-bg);
+  box-shadow: inset 0 1px 1.5px var(--z-well-shade);
+}
+.usage-fill {
+  --z-meter: color-mix(in srgb, var(--blue) 36%, transparent);
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--z-meter) 72%, #ffffff), var(--z-meter) 70%);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--z-meter) 70%, #000000 30%);
+  transition: transform var(--z-dur-4) var(--z-ease);
+  animation: z-meter-in var(--z-dur-4) var(--z-ease) both;
+}
+.usage-fill.is-good { --z-meter: var(--z-good); }
+.usage-fill.is-warning { --z-meter: var(--z-warn); }
+.usage-fill.is-danger { --z-meter: var(--z-bad); }
+.usage-fill.is-empty { --z-meter: color-mix(in srgb, var(--blue) 36%, transparent); box-shadow: none; }
+@keyframes z-meter-in { from { transform: translateX(-100%); } }
+
+/* ---------------------------------------------------------------- Live value
+   Live readings are keyed by their text, so a changed value remounts and
+   settles in; nothing else on the card moves. */
+:is(.z-num, .home-summary__metric-value strong, .usage-row__meta strong, .node-metric strong) { animation: z-num-in var(--z-dur-3) var(--z-ease); }
+@keyframes z-num-in { from { opacity: .5; } }
+
+/* ---------------------------------------------------------------- Overlays
+   Popovers, menus, dialogs: one material, one shadow, one entrance. */
+.admin-modal { position: relative; }
+.zeno-overlay-surface,
+.admin-modal {
+  border: 0;
+  background: var(--zeno-overlay-surface);
+  box-shadow: var(--z-elev-3), inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
+  -webkit-backdrop-filter: var(--zeno-overlay-filter);
+  backdrop-filter: var(--zeno-overlay-filter);
+}
+/* Dialogs stay opaque so forms read cleanly over the page. */
+.admin-modal { background: var(--admin-secondary-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Gaussian: sample the wallpaper once rather than stacking translucent layers. */
+:root[data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal) {
+  isolation: isolate;
+  background: var(--admin-secondary-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: var(--zeno-desktop-background-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);
+  -webkit-filter: var(--zeno-card-filter, none);
+  filter: var(--zeno-card-filter, none);
+  clip-path: inset(0 round var(--radius-card));
+}
+:root[data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--page-surface);
+  box-shadow: inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
+}
+:root[data-zeno-theme='dark'][data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)::before {
+  box-shadow: inset 0 0 0 100vmax var(--zeno-dark-bg-veil);
+}
+@media (max-width: 767px) {
+  :root[data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)::before {
+    background-image: var(--zeno-mobile-background-image, var(--zeno-desktop-background-image, none));
+  }
+}
+
+/* Menu items inside overlays share the chip look. */
+:is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-install-platforms) button {
+  min-width: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--z-transition-control);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-install-platforms) button:hover {
+    background: var(--z-accent-softer);
+    color: var(--z-accent-ink);
+  }
+}
+:is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-install-platforms) button:focus-visible {
+  outline: none;
+  background: var(--z-accent-softer);
+  color: var(--z-accent-ink);
+}
+:is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-install-platforms) button:is([data-active='true'], [aria-selected='true'], [aria-checked='true']) {
+  border-color: var(--z-accent-ring);
+  background: var(--z-accent-soft);
+  color: var(--z-accent-ink);
+}
+
+/* Entrance / exit. */
+:is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms) {
+  animation: z-pop-in var(--z-dur-2) var(--z-ease);
+  transform-origin: top center;
+}
+:is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms)[data-side='top'] { transform-origin: bottom center; }
+:is(.home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)[data-overlay-state='open'] {
+  animation: z-pop-in var(--z-dur-2) var(--z-ease);
+}
+:is(.home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)[data-overlay-state='closed'] {
+  animation: z-pop-out var(--z-dur-1) var(--z-ease-in) forwards;
+  pointer-events: none;
+}
+.admin-modal[data-overlay-state='open'] { animation: z-dialog-in var(--z-dur-3) var(--z-ease); }
+.admin-modal-backdrop[data-overlay-state='open'] { animation: z-fade-in var(--z-dur-2) var(--z-ease); }
+.admin-modal-backdrop[data-overlay-state='closed'] { animation: z-fade-out var(--z-dur-1) var(--z-ease-in) forwards; pointer-events: none; }
+@keyframes z-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes z-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-2px) scale(.98); } }
+@keyframes z-dialog-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes z-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes z-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------------------------------------------------------------- Fields */
+.z-field {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  box-shadow: inset 0 1px 1.5px var(--z-well-shade);
+  transition: var(--z-transition-control);
+}
+.z-field:focus-visible { outline: none; border-color: color-mix(in srgb, var(--blue) 60%, var(--border)); box-shadow: var(--z-focus-ring); }
+
+/* ---------------------------------------------------------------- Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .z-dot.is-online::after { display: none; }
+}

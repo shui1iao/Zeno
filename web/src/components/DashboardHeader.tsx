@@ -134,10 +134,10 @@ export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, o
       <nav className="nav-actions" aria-label="dashboard actions">
         {leadingAction}
         <div className="theme-menu" ref={themeMenuRef}>
-          <button ref={themeButtonRef} className="nav-icon-button" type="button" aria-label={`主题：${currentThemeLabel}`} aria-haspopup="menu" aria-expanded={themeMenuOpen} onClick={toggleThemeMenu}>{themeMode === 'system' ? <MonitorIcon /> : currentTheme === 'dark' ? <MoonIcon /> : <SunIcon />}<span className="sr-only">切换深浅色</span></button>
+          <button ref={themeButtonRef} className="z-btn z-btn--icon nav-icon-button" type="button" aria-label={`主题：${currentThemeLabel}`} aria-haspopup="menu" aria-expanded={themeMenuOpen} onClick={toggleThemeMenu}>{themeMode === 'system' ? <MonitorIcon /> : currentTheme === 'dark' ? <MoonIcon /> : <SunIcon />}<span className="sr-only">切换深浅色</span></button>
         </div>
-        <button className={`nav-icon-button${backgroundEnabled ? ' is-solid' : ''}`} type="button" aria-label={backgroundControlLabel} aria-pressed={backgroundEnabled} disabled={!onBackgroundToggle} onClick={onBackgroundToggle}><ImageMinusIcon /><span className="sr-only">开关背景图</span></button>
-        <button className="login-link" type="button" onPointerEnter={onAdminIntent} onPointerDown={onAdminIntent} onFocus={onAdminIntent} onClick={onAdmin}>{adminLabel}</button>
+        <button className={`z-btn z-btn--icon nav-icon-button${backgroundEnabled ? ' is-solid is-on' : ''}`} type="button" aria-label={backgroundControlLabel} aria-pressed={backgroundEnabled} disabled={!onBackgroundToggle} onClick={onBackgroundToggle}><ImageMinusIcon /><span className="sr-only">开关背景图</span></button>
+        <button className="z-btn z-btn--pill login-link" type="button" onPointerEnter={onAdminIntent} onPointerDown={onAdminIntent} onFocus={onAdminIntent} onClick={onAdmin}>{adminLabel}</button>
         {trailingAction}
       </nav>
       {themeMenuOpen && themeMenuPosition && typeof document !== 'undefined' && createPortal(

@@ -235,7 +235,7 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
       <div className="admin-install-copy-menu is-icon">
         <button
           ref={installCopyButtonRef}
-          className={`admin-row-action is-icon admin-install-icon-button${noteKind === 'ready' ? ' is-copied' : ''}${errorText || noteKind === 'error' ? ' is-error' : ''}`}
+          className={`z-btn z-btn--icon z-btn--sm admin-row-action is-icon admin-install-icon-button${noteKind === 'ready' ? ' is-copied' : ''}${errorText || noteKind === 'error' ? ' is-error' : ''}`}
           type="button"
           aria-haspopup="menu"
           aria-expanded={installPlatformPickerVisible}
@@ -265,7 +265,7 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
         <div className="admin-install-copy-menu">
           <button
             ref={installCopyButtonRef}
-            className="admin-install-copy-button"
+            className="z-btn admin-install-copy-button"
             type="button"
             aria-haspopup="menu"
             aria-expanded={installPlatformPickerVisible}

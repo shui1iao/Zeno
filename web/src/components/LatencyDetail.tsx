@@ -112,7 +112,7 @@ export function LatencyDetail({
               <span>{node.displayName}</span>
             </button>
             <div className="detail-hero__badges" aria-label="server live status">
-              <span className={`detail-status-pill status-${visualStatus}`}>{nodeStatusLabels[visualStatus]}</span>
+              <span className={`z-pill detail-status-pill status-${visualStatus} is-${visualStatus}`}>{nodeStatusLabels[visualStatus]}</span>
             </div>
           </div>
           {isOfflineNode && (
@@ -122,7 +122,7 @@ export function LatencyDetail({
               <em>{bootValue ? `上次启动 ${bootValue} · 以下为离线前的历史数据` : '以下为离线前的历史数据'}</em>
             </div>
           )}
-          <section className="detail-fact-strip detail-fact-strip--server" aria-label={`${node.displayName} server facts`}>
+          <section className="detail-fact-strip detail-fact-strip--server z-well" aria-label={`${node.displayName} server facts`}>
             <InfoFact label="系统" value={formatSystemSpec(node)} wide />
             <InfoFact label="CPU" value={formatCpuSpec(node)} wide />
             <InfoFact label="平台" value={formatPlatform(node.virtualization)} />
@@ -211,7 +211,7 @@ export function LatencyDetail({
           <div className="detail-state detail-state--empty-targets" data-state="empty" role="status" aria-live="polite">
             <span>暂无网络延迟历史</span>
             <small>这台服务器还没有关联延迟监控，或监控尚未产生数据。</small>
-            {onManageTargets && <button type="button" className="detail-empty-action" onClick={onManageTargets}>去后台分配延迟监控</button>}
+            {onManageTargets && <button type="button" className="z-btn z-btn--sm detail-empty-action" onClick={onManageTargets}>去后台分配延迟监控</button>}
           </div>
         )}
       </section>

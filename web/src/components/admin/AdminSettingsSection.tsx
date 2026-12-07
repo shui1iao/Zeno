@@ -201,7 +201,7 @@ export default function AdminSettingsSection({ settings, onUpdate }: AdminSettin
             </div>
             {serverConflict && <p className="admin-inline-note is-error" role="alert">检测到服务端设置已更新。<button type="button" onClick={loadLatestSettings}>载入最新设置</button></p>}
             {settingsError && <p className="admin-install-error">{settingsError}</p>}
-            <AdminActionFooter><button type="submit" disabled={submitting || serverConflict || !dirty}>{submitting ? '保存中…' : '保存设置'}</button></AdminActionFooter>
+            <AdminActionFooter><button className="z-btn z-btn--primary" type="submit" disabled={submitting || serverConflict || !dirty}>{submitting ? '保存中…' : '保存设置'}</button></AdminActionFooter>
           </AdminFormSection>
         </div>
       </form>
@@ -294,7 +294,7 @@ function AdminAppearancePreview({ appearance, draft, settings, theme }: { appear
     '--appearance-preview-radius': String(previewShellStyle?.['--radius-card'] ?? `${Math.max(10, appearance.cardRadius - 4)}px`),
     '--appearance-preview-surface': String(previewShellStyle?.['--page-surface'] ?? 'rgba(255, 255, 255, 0.7)'),
     '--appearance-preview-border': isDarkPreview && appearance.borderStrength > 0 ? `color-mix(in srgb, ${rawPreviewBorder} 36%, rgba(203, 213, 225, 0.52))` : rawPreviewBorder,
-    '--appearance-preview-shadow': String(previewShellStyle?.['--zeno-card-shadow'] ?? 'none'),
+    '--appearance-preview-shadow': previewElevation(isDarkPreview, Number(previewShellStyle?.['--z-shadow-k'] ?? 1)),
     '--appearance-preview-filter': String(previewShellStyle?.['--zeno-card-filter'] ?? (appearance.cardBlur > 0 ? `blur(${appearance.cardBlur}px) saturate(1.06)` : 'none')),
     '--appearance-preview-overlay': isDarkPreview ? `color-mix(in srgb, ${rawPreviewOverlay} 65%, rgba(4, 10, 20, 0.72))` : rawPreviewOverlay,
     '--appearance-preview-foreground': String(previewShellStyle?.['--foreground'] ?? 'var(--foreground)'),
@@ -340,4 +340,11 @@ function AdminStyleRangeField({ name, label, value, min, max, step, onChange, fo
       <input name={name} type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number.parseFloat(event.currentTarget.value))} />
     </label>
   )
+}
+
+/** The same layered card elevation as the live surfaces (system.css --z-elev-1). */
+function previewElevation(dark: boolean, scale: number): string {
+  const rgb = dark ? '0, 0, 0' : '15, 23, 42'
+  const alpha = (value: number) => (value * scale).toFixed(3)
+  return `0 1px 2px rgba(${rgb}, ${alpha(0.045)}), 0 4px 10px -4px rgba(${rgb}, ${alpha(0.06)}), 0 16px 34px -18px rgba(${rgb}, ${alpha(0.2)})`
 }

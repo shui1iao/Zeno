@@ -123,27 +123,28 @@ export function shellStyleForSettings(settings: AdminSettings): CSSProperties | 
     ? defaultAppearancePreset.themeColor : appearance.themeColor
   const themeRgb = hexToRgb(themeColor)
   const cardOpacity = appearance.cardOpacity
-  const highContrastGaussian = resolved === 'dark' && gaussian
-  const foreground = resolved === 'dark' ? '#f8fafc' : gaussian ? '#1d1d1f' : '#0f172a'
-  const muted = resolved === 'dark' ? (gaussian ? '#cbd5e1' : '#94a3b8') : gaussian ? '#48484a' : '#53657d'
-  const surfaceBase = resolved === 'dark' ? '15, 23, 42' : '255, 255, 255'
-  const shadowBase = resolved === 'dark' ? '0, 0, 0' : '15, 23, 42'
-  const shadowAlpha = 0.04 + appearance.shadowStrength * (resolved === 'dark' ? 0.44 : 0.22)
+  const foreground = resolved === 'dark' ? '#f1f5f9' : gaussian ? '#1d1d1f' : '#0f172a'
+  const muted = resolved === 'dark' ? (gaussian ? '#b4c0d0' : '#94a3b8') : gaussian ? '#5a5f6b' : '#5b6b82'
+  const surfaceBase = resolved === 'dark' ? '17, 26, 44' : '255, 255, 255'
+  // Layered elevation keeps a visible floor; the admin slider scales it.
+  // Zero on either slider still means none.
+  const shadowScale = appearance.shadowStrength > 0 ? (0.5 + appearance.shadowStrength * 2.5) * (resolved === 'dark' ? 2.2 : 1) : 0
+  const border = resolved === 'dark'
+    ? `rgba(148, 163, 184, ${(appearance.borderStrength > 0 ? Math.min(0.6, 0.14 + appearance.borderStrength * 0.4) : 0).toFixed(3)})`
+    : gaussian ? `rgba(15, 23, 42, ${appearance.borderStrength.toFixed(3)})` : rgbaFromHex(themeColor, appearance.borderStrength)
   const backgroundOverlayBase = resolved === 'dark' ? '0, 0, 0' : '255, 255, 255'
   const pageSurface = hasBackgroundImage ? `rgba(${surfaceBase}, ${cardOpacity.toFixed(3)})` : `rgb(${surfaceBase})`
   const gaussianOverlay = appearance.appearancePreset === 'gaussian_blur'
   const overlayOpacity = Math.min(0.84, Math.max(0.62, cardOpacity + (gaussianOverlay ? 0.14 : 0.1)))
   const overlayFilter = appearance.cardBlur > 0 ? `blur(${appearance.cardBlur}px) saturate(1.08)` : 'none'
   const gaussianFilter = appearance.cardBlur > 0 ? `blur(${appearance.cardBlur}px) saturate(1.2)` : 'none'
-  const gaussianShadow = appearance.shadowStrength > 0 ? `0 5px 30px rgba(0, 0, 0, ${appearance.shadowStrength.toFixed(3)})` : 'none'
   return {
     '--zeno-desktop-background-image': desktopBackgroundUrl === '' ? 'none' : backgroundImageValue(desktopBackgroundUrl),
     '--zeno-mobile-background-image': hasDedicatedMobileBackground ? backgroundImageValue(mobileBackgroundUrl) : (desktopBackgroundUrl === '' ? 'none' : backgroundImageValue(desktopBackgroundUrl)),
     '--blue': themeColor,
     '--foreground': foreground,
     '--muted': muted,
-    '--border': rgbaFromHex(gaussian && resolved === 'light' ? '#000000' : themeColor, appearance.borderStrength),
-    '--metric-shadow': rgbaFromHex(themeColor, Math.max(0.06, appearance.shadowStrength * 0.22)),
+    '--border': border,
     '--page-surface': pageSurface,
     '--admin-secondary-surface': `rgb(${surfaceBase})`,
     '--surface-strong': 'transparent',
@@ -153,20 +154,17 @@ export function shellStyleForSettings(settings: AdminSettings): CSSProperties | 
     '--metric-bg': 'transparent',
     '--field-bg': 'transparent',
     '--control-bg': 'transparent',
-    '--usage-track-bg': resolved === 'dark' ? 'rgba(226, 232, 240, 0.17)' : 'rgba(148, 163, 184, 0.12)',
-    '--usage-track-border': highContrastGaussian ? 'rgba(203, 213, 225, 0.24)' : resolved === 'dark' ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.12)',
+    '--usage-track-bg': resolved === 'dark' ? 'rgba(148, 163, 184, 0.16)' : 'rgba(100, 116, 139, 0.13)',
     '--zeno-overlay-surface': `rgba(${surfaceBase}, ${overlayOpacity.toFixed(3)})`,
     '--zeno-overlay-filter': overlayFilter,
     '--radius-panel': `${appearance.cardRadius}px`,
     '--radius-card': `${Math.max(10, appearance.cardRadius - 4)}px`,
     '--radius-field': `${Math.max(8, appearance.cardRadius - 8)}px`,
     '--zeno-card-blur': `${appearance.cardBlur}px`,
-    '--zeno-card-highlight': resolved === 'dark' ? `rgba(255, 255, 255, ${Math.min(0.18, 0.04 + appearance.shadowStrength * 0.12).toFixed(3)})` : `rgba(255, 255, 255, ${Math.min(0.9, 0.28 + cardOpacity * 0.42).toFixed(3)})`,
-    '--zeno-card-shadow': gaussian ? gaussianShadow : `0 10px 26px -24px rgba(${shadowBase}, ${shadowAlpha.toFixed(3)}), 0 1px 2px rgba(${shadowBase}, ${(0.02 + appearance.shadowStrength * 0.05).toFixed(3)})`,
+    '--z-shadow-k': shadowScale.toFixed(3),
     // Keep default CSS fallbacks intact; mirror opt-in tokens to body portals below.
     ...(gaussian ? {
       '--zeno-card-filter': gaussianFilter,
-      '--zeno-overlay-shadow': gaussianShadow,
       '--zeno-modal-filter': 'none',
       '--zeno-modal-backdrop-filter': gaussianFilter,
     } : {}),
@@ -185,7 +183,6 @@ const documentThemeVariableNames = [
   '--foreground',
   '--muted',
   '--border',
-  '--metric-shadow',
   '--page-surface',
   '--admin-secondary-surface',
   '--surface-strong',
@@ -196,7 +193,6 @@ const documentThemeVariableNames = [
   '--field-bg',
   '--control-bg',
   '--usage-track-bg',
-  '--usage-track-border',
   '--zeno-overlay-surface',
   '--zeno-overlay-filter',
   '--radius-panel',
@@ -204,11 +200,9 @@ const documentThemeVariableNames = [
   '--radius-field',
   '--zeno-card-blur',
   '--zeno-card-filter',
-  '--zeno-overlay-shadow',
   '--zeno-modal-filter',
   '--zeno-modal-backdrop-filter',
-  '--zeno-card-highlight',
-  '--zeno-card-shadow',
+  '--z-shadow-k',
   '--zeno-theme-rgb',
 ] as const
 

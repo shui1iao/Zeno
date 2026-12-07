@@ -32,19 +32,18 @@ describe('appearance presets', () => {
   })
 
   it.each([
-    ['light', '255, 255, 255', '#1d1d1f', '#48484a', '0, 0, 0'],
-    ['dark', '15, 23, 42', '#f8fafc', '#cbd5e1', '37, 99, 235'],
-  ] as const)('keeps light Gaussian colors and restores original slate tokens in %s mode', (theme, base, foreground, muted, border) => {
+    ['light', '255, 255, 255', '#1d1d1f', '#5a5f6b', 'rgba(15, 23, 42, 0.080)', '0.700'],
+    ['dark', '17, 26, 44', '#f1f5f9', '#b4c0d0', 'rgba(148, 163, 184, 0.172)', '1.540'],
+  ] as const)('derives Gaussian colors, hairlines and elevation in %s mode', (theme, base, foreground, muted, border, shadowScale) => {
     const settings = { ...defaultSettings, ...appearancePresets.gaussian_blur, theme, backgroundUrl: '/wallpaper.webp' }
     expect(shellStyleForSettings(settings)).toMatchObject({
       '--foreground': foreground,
       '--muted': muted,
-      '--border': `rgba(${border}, 0.080)`,
+      '--border': border,
       '--page-surface': `rgba(${base}, 0.800)`,
       '--admin-secondary-surface': `rgb(${base})`,
       '--zeno-card-filter': 'blur(20px) saturate(1.2)',
-      '--zeno-card-shadow': '0 5px 30px rgba(0, 0, 0, 0.080)',
-      '--zeno-overlay-shadow': '0 5px 30px rgba(0, 0, 0, 0.080)',
+      '--z-shadow-k': shadowScale,
       '--zeno-modal-filter': 'none',
       '--zeno-modal-backdrop-filter': 'blur(20px) saturate(1.2)',
       '--radius-panel': '20px',
@@ -59,12 +58,12 @@ describe('appearance presets', () => {
     expect(shellStyleForSettings(settings)).toMatchObject({
       '--page-surface': 'rgba(255, 255, 255, 0.600)',
       '--blue': '#aabbcc',
-      '--border': 'rgba(0, 0, 0, 0.000)',
+      '--border': 'rgba(15, 23, 42, 0.000)',
       '--zeno-card-filter': 'none',
       '--zeno-overlay-filter': 'none',
       '--zeno-modal-filter': 'none',
       '--zeno-modal-backdrop-filter': 'none',
-      '--zeno-card-shadow': 'none',
+      '--z-shadow-k': '0.000',
       '--zeno-background-overlay-color': 'rgba(255, 255, 255, 0.200)',
     })
   })
@@ -73,27 +72,28 @@ describe('appearance presets', () => {
     const settings = { ...defaultSettings, ...appearancePresets.gaussian_blur }
     expect(shellStyleForSettings({ ...settings, theme: 'dark' })).toMatchObject({ '--blue': '#2563eb' })
     expect(shellStyleForSettings({ ...settings, theme: 'light' })).toMatchObject({ '--blue': '#0071e3' })
-    expect(shellStyleForSettings({ ...settings, theme: 'dark', themeColor: '#aabbcc' })).toMatchObject({ '--blue': '#aabbcc', '--border': 'rgba(170, 187, 204, 0.080)' })
+    expect(shellStyleForSettings({ ...settings, theme: 'dark', themeColor: '#aabbcc' })).toMatchObject({ '--blue': '#aabbcc', '--border': 'rgba(148, 163, 184, 0.172)' })
   })
 
   it('does not add Gaussian material overrides to the default theme', () => {
     const style = shellStyleForSettings(defaultSettings) as Record<string, string>
-    for (const name of ['--zeno-card-filter', '--zeno-overlay-shadow', '--zeno-modal-filter', '--zeno-modal-backdrop-filter']) {
+    for (const name of ['--zeno-card-filter', '--zeno-modal-filter', '--zeno-modal-backdrop-filter']) {
       expect(style).not.toHaveProperty(name)
     }
   })
 
   it('uses one balanced unblurred overlay surface for the default appearance', () => {
     const style = shellStyleForSettings({ ...defaultSettings, theme: 'light', backgroundUrl: '/wallpaper.webp', desktopBackgroundUrl: '/wallpaper.webp' }) as unknown as Record<string, string>
-    expect(style['--usage-track-bg']).toBe('rgba(148, 163, 184, 0.12)')
+    expect(style['--usage-track-bg']).toBe('rgba(100, 116, 139, 0.13)')
+    expect(style['--z-shadow-k']).toBe('1.000')
     expect(style['--zeno-overlay-surface']).toBe('rgba(255, 255, 255, 0.800)')
     expect(style['--zeno-overlay-filter']).toBe('none')
   })
 
   it('uses the same balanced blurred overlay surface for the Gaussian appearance', () => {
     const style = shellStyleForSettings({ ...defaultSettings, theme: 'dark', appearancePreset: 'gaussian_blur', cardOpacity: 0.5, cardBlur: 15, backgroundUrl: '/wallpaper.webp', desktopBackgroundUrl: '/wallpaper.webp' }) as unknown as Record<string, string>
-    expect(style['--usage-track-bg']).toBe('rgba(226, 232, 240, 0.17)')
-    expect(style['--zeno-overlay-surface']).toBe('rgba(15, 23, 42, 0.640)')
+    expect(style['--usage-track-bg']).toBe('rgba(148, 163, 184, 0.16)')
+    expect(style['--zeno-overlay-surface']).toBe('rgba(17, 26, 44, 0.640)')
     expect(style['--zeno-overlay-filter']).toBe('blur(15px) saturate(1.08)')
   })
 })

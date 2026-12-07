@@ -1,60 +1,6 @@
 /* Lazy admin workspace extensions; shared shell/login/navigation rules live in admin-shell.css. */
-.admin-section-actions button,
-.admin-node-edit-form button,
-.admin-action-footer button,
-.admin-primary-action,
-.admin-row-action {
-  height: 38px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-field);
-  background: var(--surface-soft);
-  color: var(--foreground);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
-}
-.admin-primary-action,
-.admin-section-actions .admin-primary-action,
-.admin-node-edit-form button.admin-primary-action,
-.admin-action-footer button[type="submit"] {
-  background: var(--blue);
-  color: #fff;
-  border-color: var(--blue);
-  box-shadow: 0 8px 20px -16px var(--blue);
-}
-.admin-action-footer .admin-account-logout-button {
-  margin-right: auto;
-  border-color: color-mix(in srgb, var(--red) 42%, var(--border));
-  background: transparent;
-  color: var(--red);
-  box-shadow: none;
-}
-.admin-action-footer .admin-account-logout-button:hover {
-  border-color: var(--red);
-  background: transparent;
-  color: var(--red);
-  box-shadow: none;
-}
-.admin-primary-action:hover,
-.admin-section-actions .admin-primary-action:hover,
-.admin-action-footer button[type="submit"]:hover {
-  border-color: var(--blue);
-  background: color-mix(in srgb, var(--blue) 88%, #ffffff 12%);
-  color: #fff;
-  box-shadow: 0 10px 24px -16px var(--blue);
-}
-.admin-section-actions button:disabled,
-.admin-node-edit-form button:disabled,
-.admin-action-footer button:disabled,
-.admin-primary-action:disabled,
-.admin-row-action:disabled {
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
+/* Admin buttons are the shared .z-btn (styles/system.css); only layout lives here. */
+.admin-action-footer .admin-account-logout-button { margin-right: auto; }
 .admin-node-section,
 .admin-target-section,
 .admin-notification-section,
@@ -197,25 +143,15 @@
   text-overflow: clip;
 }
 .admin-status-indicator { white-space: nowrap; }
-.admin-status-dot {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--muted) 58%, transparent);
-}
-.admin-status-indicator.status-online .admin-status-dot {
-  background: var(--green);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 12%, transparent);
-}
 .admin-notification-list .admin-node-status.status-disabled,
 .admin-alert-rule-list .admin-node-status.status-disabled { color: var(--muted); }
 .admin-list {
   overflow: hidden;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  border-radius: var(--radius-card);
+  background: var(--z-well-bg);
+  box-shadow: inset 0 0 0 1px var(--z-well-ring), inset 0 1px 2px var(--z-well-shade);
 }
+.admin-list > :first-child { border-top: 0; }
 .admin-workspace-panel .admin-list {
   max-height: none;
   overflow: visible;
@@ -249,13 +185,14 @@
   font-weight: 400;
 }
 .admin-list-row {
+  position: relative;
   min-width: 0;
   min-height: 60px;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--z-hairline);
   color: var(--foreground);
   font-size: 12.5px;
   font-weight: 400;
-  transition: box-shadow 150ms ease;
+  transition: var(--z-transition-control);
 }
 .admin-list-row > span {
   min-width: 0;
@@ -266,30 +203,11 @@
 .admin-list-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .admin-list-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); font-size: 13.5px; line-height: 1.3; font-weight: 500; }
 .admin-list-main .admin-node-title { display: inline-flex; align-items: center; gap: 7px; }
-.admin-node-live-dot {
-  width: 8px;
-  height: 8px;
-  margin: 3px;
-  flex: none;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--muted) 58%, transparent);
-}
-.admin-node-live-dot.is-online {
-  background: var(--green);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 14%, transparent);
-}
-.admin-node-live-dot.is-warning {
-  background: var(--orange);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 14%, transparent);
-}
-.admin-node-live-dot.is-offline {
-  background: var(--red);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 14%, transparent);
-}
+.admin-node-live-dot { margin: 3px; }
 .admin-list-main .admin-node-title span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-list-flag { flex: none; font-size: 15px; }
 .admin-list-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; line-height: 1.3; font-weight: 400; }
-.admin-list-row:hover { position: relative; z-index: 1; box-shadow: inset 3px 0 0 color-mix(in srgb, var(--blue) 72%, transparent); }
+.admin-list-row:hover { z-index: 1; background: var(--z-accent-softer); box-shadow: inset 3px 0 0 var(--blue); }
 .admin-inline-sort-main {
   min-width: 0;
   display: flex;
@@ -358,7 +276,7 @@
 .admin-node-name-stack .admin-node-title,
 .admin-target-title { min-width: 0; display: inline-flex; align-items: center; gap: 6px; }
 .admin-list-mobile-meta { display: none; min-width: 0; overflow: hidden; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.admin-type-badge { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border: 1px solid var(--border); border-radius: 5px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
+.admin-type-badge { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--foreground) 7%, transparent); color: var(--muted); font-size: 10.5px; font-weight: 500; }
 .admin-ip-stack,
 .admin-target-endpoint { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
 .admin-ip-stack span + span { color: var(--muted); }
@@ -366,9 +284,8 @@
 .admin-node-version { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
 .admin-node-row-actions { min-width: 0; display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; justify-self: end; }
 .admin-install-copy-menu.is-icon { position: relative; display: inline-flex; }
-.admin-install-icon-button.is-copied { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, var(--border)); }
+.admin-install-icon-button.is-copied { color: var(--z-good); border-color: color-mix(in srgb, var(--z-good) 45%, var(--border)); }
 .admin-install-icon-button.is-error { color: var(--red); }
-.admin-row-action.admin-row-text-action { height: 30px; padding: 0 10px; font-size: 12px; }
 .admin-inline-switch { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); font-size: 12px; white-space: nowrap; }
 .admin-inline-switch:not(.is-on) > span { color: var(--muted); }
 .admin-switch {
@@ -381,7 +298,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition: var(--z-transition-control);
 }
 .admin-switch::before { content: ''; position: absolute; inset: -12px -5px; }
 .admin-switch::after {
@@ -393,10 +310,10 @@
   height: 14px;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--muted) 70%, transparent);
-  transition: left 180ms ease, background-color 180ms ease;
+  transition: left var(--z-dur-3) var(--z-ease-spring), background-color var(--z-dur-2) var(--z-ease);
 }
-.admin-switch[aria-checked='true'] { background: var(--blue); border-color: var(--blue); }
-.admin-switch[aria-checked='true']::after { left: 16px; background: #fff; }
+.admin-switch[aria-checked='true'] { background: var(--z-accent-fill); border-color: transparent; box-shadow: var(--z-accent-shadow); }
+.admin-switch[aria-checked='true']::after { left: 16px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .25); }
 .admin-switch:disabled { cursor: wait; opacity: .6; }
 .admin-switch:focus-visible { outline: 2px solid color-mix(in srgb, var(--blue) 55%, transparent); outline-offset: 2px; }
 .admin-notification-list .admin-row-actions.admin-icon-actions {
@@ -416,33 +333,9 @@
 .admin-list-row > .admin-ip-stack { overflow: visible; white-space: normal; }
 .admin-ip-stack.is-single { justify-content: center; }
 .admin-ip-stack span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-row-action {
-  height: 34px;
-  justify-self: end;
-  padding: 0 12px;
-  border-radius: var(--radius-field);
-  white-space: nowrap;
-  font-size: 13px;
-}
+.admin-row-action { justify-self: end; }
 .admin-row-actions { justify-self: end; display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; }
-.admin-row-action.is-danger { color: var(--red); background: transparent; border-color: color-mix(in srgb, var(--red) 28%, var(--border)); }
-.admin-row-action.is-icon {
-  width: 34px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-}
-.admin-row-action.is-icon svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+
 .admin-icon-actions { gap: 8px; }
 .admin-node-edit-form {
   --surface-soft: transparent;
@@ -768,7 +661,7 @@
   font-weight: 500;
 }
 .admin-label-without-caption { gap: 0; }
-.admin-node-edit-form input:not([type="checkbox"]):not([type="radio"]),
+.admin-node-edit-form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 .admin-node-edit-form select,
 .admin-node-edit-form textarea {
   width: 100%;
@@ -779,6 +672,8 @@
   color: var(--foreground);
   font: inherit;
   font-size: 14px;
+  box-shadow: inset 0 1px 1.5px var(--z-well-shade);
+  transition: var(--z-transition-control);
 }
 .admin-node-edit-form input:not([type="checkbox"]):not([type="radio"]),
 .admin-node-edit-form select {
@@ -804,8 +699,8 @@
 .admin-node-edit-form select:focus-visible,
 .admin-node-edit-form textarea:focus-visible {
   outline: none;
-  border-color: color-mix(in srgb, var(--blue) 52%, var(--border));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 14%, transparent);
+  border-color: color-mix(in srgb, var(--blue) 60%, var(--border));
+  box-shadow: var(--z-focus-ring);
 }
 .admin-date-field { position: relative; }
 .admin-date-picker { position: relative; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
@@ -828,7 +723,7 @@
   text-align: left;
 }
 .admin-date-trigger { font-variant-numeric: tabular-nums; }
-.admin-select-trigger { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.admin-select-trigger { transition: var(--z-transition-control); }
 .admin-date-trigger:hover,
 .admin-date-trigger:focus-visible,
 .admin-date-trigger[aria-expanded="true"],
@@ -838,7 +733,7 @@
   outline: none;
   border-color: color-mix(in srgb, var(--blue) 52%, var(--border));
   background: color-mix(in srgb, var(--blue) 5%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 14%, transparent);
+  box-shadow: var(--z-focus-ring);
 }
 .admin-date-trigger .is-placeholder { color: color-mix(in srgb, var(--muted) 84%, transparent); }
 .admin-date-trigger svg { width: 18px; height: 18px; flex: none; fill: currentColor; color: var(--blue); }
@@ -858,8 +753,8 @@
 .admin-date-permanent:focus-visible:not(:disabled) {
   outline: none;
   border-color: color-mix(in srgb, var(--blue) 56%, var(--border));
-  color: var(--blue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 12%, transparent);
+  color: var(--z-accent-ink);
+  box-shadow: var(--z-focus-ring);
 }
 .admin-date-permanent.is-active {
   border-color: var(--control-selected-border);
@@ -869,10 +764,10 @@
 .admin-date-permanent:disabled { opacity: .56; cursor: not-allowed; }
 .admin-select-menu-field { position: relative; }
 .admin-select-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-select-trigger svg { width: 16px; height: 16px; flex: none; fill: currentColor; color: var(--muted); transition: transform 150ms ease, color 150ms ease; }
+.admin-select-trigger svg { width: 16px; height: 16px; flex: none; fill: currentColor; color: var(--muted); transition: var(--z-transition-control); }
 .admin-select-trigger:hover svg,
 .admin-select-trigger:focus-visible svg,
-.admin-select-trigger[aria-expanded="true"] svg { color: var(--blue); }
+.admin-select-trigger[aria-expanded="true"] svg { color: var(--z-accent-ink); }
 .admin-select-popover,
 .admin-date-popover,
 .admin-install-platforms {
@@ -907,7 +802,7 @@
   outline: none;
   border-color: color-mix(in srgb, var(--blue) 34%, var(--border));
   background: color-mix(in srgb, var(--blue) 7%, transparent);
-  color: var(--blue);
+  color: var(--z-accent-ink);
   transform: none;
 }
 .admin-select-popover button[data-active='true'],
@@ -958,7 +853,7 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  transition: var(--z-transition-control);
 }
 .admin-date-current-button:hover,
 .admin-date-current-button:focus-visible,
@@ -966,8 +861,8 @@
   outline: none;
   border-color: color-mix(in srgb, var(--blue) 52%, var(--border));
   background: transparent;
-  color: var(--blue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--z-accent-ink);
+  box-shadow: var(--z-focus-ring);
 }
 .admin-date-option-panel {
   display: grid;
@@ -1003,9 +898,9 @@
 }
 .admin-date-option-panel button {
   min-width: 0;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  transition: var(--z-transition-control);
 }
-.admin-date-option-panel button:hover { border-color: color-mix(in srgb, var(--blue) 30%, var(--border)); background: color-mix(in srgb, var(--blue) 7%, transparent); color: var(--blue); }
+.admin-date-option-panel button:hover { border-color: color-mix(in srgb, var(--blue) 30%, var(--border)); background: color-mix(in srgb, var(--blue) 7%, transparent); color: var(--z-accent-ink); }
 .admin-date-calendar-header > button { width: 30px; flex: none; border-radius: var(--radius-pill); color: var(--blue); background: transparent; }
 .admin-date-weekdays,
 .admin-date-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
@@ -1014,7 +909,7 @@
 .admin-date-grid button { min-width: 0; padding: 0; color: color-mix(in srgb, var(--foreground) 78%, transparent); font-variant-numeric: tabular-nums; }
 .admin-date-grid button:hover,
 .admin-date-calendar-header > button:hover,
-.admin-date-actions button:hover { background: color-mix(in srgb, var(--blue) 7%, transparent); color: var(--blue); }
+.admin-date-actions button:hover { background: color-mix(in srgb, var(--blue) 7%, transparent); color: var(--z-accent-ink); }
 .admin-date-grid button.is-today { color: var(--blue); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 36%, transparent); }
 .admin-date-actions { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .admin-date-actions button { padding: 0 11px; color: var(--muted); background: transparent; border-color: var(--border); }
@@ -1033,7 +928,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition: var(--z-transition-control);
 }
 .admin-node-toggle input[type="checkbox"]:checked {
   border-color: var(--blue);
@@ -1105,7 +1000,7 @@
 .admin-assignment-field__heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
 .admin-assignment-field__heading > span { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .admin-assignment-field__meta { flex: none; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.admin-assignment-field__meta svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 150ms ease; }
+.admin-assignment-field__meta svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: var(--z-transition-control); }
 .admin-assignment-field__meta svg.is-expanded { transform: rotate(180deg); }
 .admin-assignment-field__body { border-top: 1px solid var(--divider); background: transparent; }
 .admin-assignment-field__toolbar {
@@ -1131,7 +1026,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--blue);
+  color: var(--z-accent-ink);
   box-shadow: none;
   outline: none;
   font-size: 12px;
@@ -1216,7 +1111,7 @@
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition: var(--z-transition-control);
 }
 .admin-home-monitor-radio input[type="radio"]:checked {
   border-color: var(--blue);
@@ -1224,7 +1119,7 @@
   box-shadow: inset 0 0 0 4px var(--admin-secondary-surface);
 }
 .admin-home-monitor-radio:has(input:checked) { color: var(--blue); }
-.admin-home-monitor-radio input[type="radio"]:hover { border-color: var(--blue); transform: none; }
+.admin-home-monitor-radio input[type="radio"]:hover { border-color: var(--z-accent-ink); transform: none; }
 .admin-node-edit-form button { align-self: end; }
 .admin-secret-input {
   position: relative;
@@ -1255,7 +1150,7 @@
 .admin-node-edit-form .admin-secret-input .admin-secret-toggle:focus-visible {
   border-color: color-mix(in srgb, var(--blue) 24%, transparent);
   background: transparent;
-  color: var(--blue);
+  color: var(--z-accent-ink);
   box-shadow: none;
   transform: none;
 }
@@ -1327,13 +1222,6 @@
 :root[data-zeno-theme='dark'] .admin-modal-backdrop {
   background: rgba(2, 6, 23, .52);
 }
-:root[data-zeno-theme='dark'] .admin-row-action.is-danger {
-  color: #fb7185;
-  border-color: rgba(251, 113, 133, .34);
-}
-:root[data-zeno-theme='dark'] :is(.admin-drag-handle, .admin-assignment-field__bulk, .admin-node-edit-form .admin-assignment-field__bulk, .admin-date-trigger svg, .admin-date-calendar-header > button, .admin-date-grid button.is-today, .admin-home-monitor-radio:has(input:checked), .admin-select-popover button:hover, .admin-select-popover button:focus-visible, .admin-install-platforms button:hover, .admin-date-option-panel button:hover, .admin-date-grid button:hover, .admin-date-actions button:hover, .admin-date-current-button:hover, .admin-date-current-button:focus-visible, .admin-date-current-button[aria-expanded="true"], .admin-date-permanent:hover:not(:disabled), .admin-section-actions button:not(.admin-primary-action):hover, .admin-row-action:not(.is-danger):hover, .admin-node-edit-form button:not(.admin-primary-action):not([type="submit"]):hover) {
-  color: color-mix(in srgb, var(--blue) 56%, #f8fafc);
-}
 .admin-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1342,7 +1230,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: light-dark(rgba(15, 23, 42, .1), rgba(2, 6, 23, .24));
+  background: light-dark(rgba(15, 23, 42, .18), rgba(2, 6, 23, .5));
   -webkit-backdrop-filter: var(--zeno-modal-backdrop-filter, blur(10px));
   backdrop-filter: var(--zeno-modal-backdrop-filter, blur(10px));
 }
@@ -1357,13 +1245,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 20px;
-  border: 0;
+  padding: 22px;
   border-radius: var(--radius-panel);
-  background: var(--page-surface);
   color: var(--foreground);
-  box-shadow: var(--zeno-card-shadow);
-  clip-path: inset(0 round var(--radius-panel));
 }
 .admin-modal-header {
   flex: none;
@@ -1371,23 +1255,12 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--z-hairline);
 }
 .admin-modal-header .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.admin-modal-header h3 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
-.admin-modal-close {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--foreground);
-  font-size: 20px;
-  line-height: 1;
-}
-.admin-modal-close:disabled { cursor: not-allowed; opacity: .5; }
+.admin-modal-header h3 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
+.admin-modal-close { flex: none; font-size: 20px; font-weight: 400; }
 .admin-modal-body {
   min-height: 0;
   overflow: auto;
@@ -1418,8 +1291,8 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  border-top: 1px solid var(--z-hairline);
   background: transparent;
   box-shadow: none;
   -webkit-backdrop-filter: none;
@@ -1474,21 +1347,10 @@
 .admin-delete-modal .admin-action-footer button { min-width: 112px; }
 .admin-delete-modal .admin-action-footer button.is-danger { min-width: 144px; }
 .admin-delete-confirm[aria-busy='true'] .admin-delete-confirm__content { opacity: .76; }
-.admin-delete-confirm__content { transition: opacity 150ms ease; }
+.admin-delete-confirm__content { transition: var(--z-transition-control); }
 .admin-delete-modal .admin-modal-close:disabled,
 .admin-delete-confirm button:disabled { transform: none; }
-.admin-delete-modal .admin-modal-close:disabled { box-shadow: none; }
 .admin-delete-modal .admin-action-footer button:disabled { opacity: .62; }
-.admin-delete-modal .admin-action-footer button.is-danger:disabled { background: var(--red); color: #fff; }
-.admin-action-footer button.is-danger {
-  border-color: color-mix(in srgb, var(--red) 36%, var(--border));
-  background: var(--red);
-  color: #fff;
-}
-.admin-action-footer button.is-danger:hover {
-  border-color: color-mix(in srgb, var(--red) 60%, var(--border));
-  background: color-mix(in srgb, var(--red) 88%, #000);
-}
 .admin-drag-handle {
   width: 34px;
   height: 34px;
@@ -1504,7 +1366,7 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: var(--z-transition-control);
 }
 .admin-drag-handle:hover { background: color-mix(in srgb, var(--blue) 10%, transparent); }
 .admin-drag-handle:active { cursor: grabbing; }
@@ -1539,23 +1401,21 @@
   .admin-node-row-actions { grid-column: 2 / 3; grid-row: 1; gap: 8px; }
   .admin-node-row-actions .admin-row-actions.admin-icon-actions { width: auto; display: flex; gap: 8px; }
   .admin-section-actions { width: auto; flex: 0 0 auto; margin-left: auto; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; }
-  .admin-section-actions button,
-  .admin-section-heading > button,
-  .admin-block-heading .admin-primary-action { height: 34px; padding: 0 10px; font-size: 12px; }
+  .admin-section-actions .z-btn,
+  .admin-block-heading .admin-primary-action { --z-btn-h: 34px; padding: 0 12px; font-size: 12px; }
   .admin-list-head { display: none; }
   .admin-workspace-panel .admin-list { max-height: none; overflow: visible; padding-right: 0; scrollbar-gutter: auto; }
   .admin-node-section .admin-list { height: auto; }
-  .admin-list { border: 0; background: transparent; display: grid; gap: 0; }
+  .admin-list { display: grid; gap: 0; }
   .admin-list-row {
     position: relative;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 7px 10px;
     min-height: 0;
-    padding: 12px 0;
+    padding: 12px;
     border: 0;
-    border-bottom: 1px solid var(--divider);
+    border-bottom: 1px solid var(--z-hairline);
     border-radius: 0;
-    background: transparent;
   }
   .admin-list > .admin-list-row:last-child { border-bottom: 0; }
   .admin-list-row:hover { box-shadow: none; }
@@ -1600,13 +1460,10 @@
   .admin-list-row > .admin-ip-stack.is-single::before { grid-row: auto; }
   .admin-row-actions { width: 100%; justify-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
   .admin-row-action { justify-self: stretch; width: 100%; }
-  .admin-row-action.is-icon { width: 36px; height: 36px; flex: 0 0 36px; border-radius: var(--radius-pill); }
-  .admin-node-section .admin-row-action.is-icon,
-  .admin-target-list .admin-row-action.is-icon { border-radius: var(--radius-pill); background: var(--control-bg); }
+  .admin-row-action.is-icon { --z-btn-h: 34px; flex: 0 0 34px; }
   .admin-notification-list .admin-row-actions.admin-icon-actions,
   .admin-alert-rule-list .admin-row-actions.admin-icon-actions { grid-column: 2 / 3; grid-row: 1; width: auto; display: flex; justify-content: flex-end; }
-  .admin-notification-list .admin-row-action.is-icon,
-  .admin-alert-rule-list .admin-row-action.is-icon { width: 36px; height: 36px; flex: 0 0 36px; border-radius: var(--radius-pill); }
+
   .admin-drag-handle { width: 32px; height: 32px; }
   .admin-modal-backdrop { align-items: center; padding: 8px; }
   .admin-notification-group + .admin-notification-group { margin-top: 14px; padding-top: 14px; }

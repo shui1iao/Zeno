@@ -24,9 +24,9 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: flex-start;
-  margin: 0 -18px;
-  padding: 12px 18px 6px;
-  border-top: 1px solid var(--divider);
+  margin: 0;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--z-hairline);
 }
 /* Compact left-aligned section switcher; the content stays the visual focus. */
 .admin-chrome-card .admin-section-nav {
@@ -68,7 +68,7 @@
   box-shadow: none;
 }
 .admin-login-card p { margin: 0 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
-.admin-login-card strong { font-size: 16px; font-weight: 500; }
+.admin-login-card strong { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
 .admin-login-title { padding-bottom: 2px; text-align: center; }
 .admin-login-error { grid-column: 1 / -1; margin: 0; color: var(--red); font-size: 13px; font-weight: 500; }
 .admin-login-card label { display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 500; }
@@ -83,20 +83,13 @@
   background-image: none;
   color: var(--foreground);
   font: inherit;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.admin-login-card input:hover,
-.admin-login-card input:focus,
-.admin-login-card input:active {
-  background-color: transparent;
-  background-image: none;
-  box-shadow: none;
+  box-shadow: inset 0 1px 1.5px var(--z-well-shade);
+  transition: var(--z-transition-control);
 }
 .admin-login-card input:focus-visible {
   outline: none;
-  border-color: var(--blue);
+  border-color: color-mix(in srgb, var(--blue) 60%, var(--border));
+  box-shadow: var(--z-focus-ring);
 }
 .admin-login-card input:-webkit-autofill,
 .admin-login-card input:-webkit-autofill:hover,
@@ -111,23 +104,7 @@
   box-shadow: none !important;
   transition: background-color 9999s ease-out 0s;
 }
-.admin-login-card button {
-  height: 38px;
-  padding: 0 14px;
-  border: 1px solid var(--blue);
-  border-radius: var(--radius-field);
-  background: var(--blue);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  touch-action: manipulation;
-  box-shadow: 0 8px 20px -16px var(--blue);
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
-}
-.admin-login-card > button { height: 42px; margin-top: 2px; }
-.admin-login-card button:hover { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 88%, #ffffff 12%); color: #fff; box-shadow: 0 10px 24px -16px var(--blue); }
-.admin-login-card button:disabled { cursor: not-allowed; transform: none; box-shadow: none; }
+.admin-login-card > button { width: 100%; margin-top: 2px; }
 .admin-toolbar {
   margin-top: 16px;
   display: flex;
@@ -144,15 +121,13 @@
   color: color-mix(in srgb, var(--foreground) 78%, transparent);
   text-align: center;
 }
-.admin-section-nav button:hover { background: transparent; color: var(--foreground); }
-.admin-section-nav button[data-active='true'] { background: transparent; color: #fff; box-shadow: none; }
 .admin-section-nav span { font-size: 13px; font-weight: 500; }
 @media (max-width: 767px) {
   .home-overview-card { min-height: 0; }
   .admin-chrome-card { height: auto; min-height: 0; }
   .admin-container { gap: 14px; }
   .admin-panel { min-height: calc(100dvh - 92px); }
-  .admin-chrome-card .admin-toolbar { flex: 0 0 auto; justify-content: center; margin-inline: -12px; padding: 10px 12px 4px; }
+  .admin-chrome-card .admin-toolbar { flex: 0 0 auto; justify-content: center; padding: 10px 0 4px; }
   .admin-chrome-card .admin-section-nav {
     top: 0;
     width: 100%;

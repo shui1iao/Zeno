@@ -126,7 +126,7 @@ function AdminTargetModal(props: AdminTargetModalProps) {
       error={error}
       onClose={props.onClose}
       onSubmit={handleSubmit}
-      footer={<button type="submit" disabled={submitting}>{editing ? (submitting ? '保存中…' : '保存目标') : (submitting ? '添加中…' : '添加目标')}</button>}
+      footer={<button className="z-btn z-btn--primary" type="submit" disabled={submitting}>{editing ? (submitting ? '保存中…' : '保存目标') : (submitting ? '添加中…' : '添加目标')}</button>}
     >
       <AdminFormSection title="目标信息">
         <div className="admin-form-grid">

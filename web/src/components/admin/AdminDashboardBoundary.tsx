@@ -6,7 +6,7 @@ export function AdminDashboardLoadError({ onRetry = () => window.location.reload
   return (
     <section className="state-panel is-error" role="alert">
       <p>后台加载失败，请刷新后重试。</p>
-      <button type="button" onClick={onRetry}>刷新重试</button>
+      <button className="z-btn z-btn--sm" type="button" onClick={onRetry}>刷新重试</button>
     </section>
   )
 }
@@ -15,7 +15,7 @@ export function AdminOperationalWorkspaceLoadError({ onRetry = () => window.loca
   return (
     <div className="admin-state-card is-error" role="alert">
       <p>运营后台加载失败，请刷新后重试。</p>
-      <button type="button" onClick={onRetry}>刷新重试</button>
+      <button className="z-btn z-btn--sm" type="button" onClick={onRetry}>刷新重试</button>
     </div>
   )
 }

@@ -250,7 +250,7 @@ export const ServerCard = memo(function ServerCard({ node, serverCardTheme = 'cl
           <ServerFlag countryCode={node.countryCode} className="node-flag" />
           <p>{node.displayName}</p>
         </div>
-        <span className="node-uptime">{isOfflineCard ? '离线' : formatOnlineDays(node.uptimeSeconds)}</span>
+        <span className={`z-pill node-uptime ${isOfflineCard ? 'is-offline' : 'is-online'}`}>{isOfflineCard ? '离线' : formatOnlineDays(node.uptimeSeconds)}</span>
       </section>
 
       {isOfflineCard && (
@@ -274,7 +274,7 @@ export const ServerCard = memo(function ServerCard({ node, serverCardTheme = 'cl
           <UsageBar tone="disk" label="存储" valueText={formatUsagePercent(diskPercent)} percent={diskPercent} detail={capsule ? formatUsedOfTotal(node.diskUsedBytes, node.diskTotalBytes) : undefined} />
           <UsageBar tone="traffic" label="流量" valueText={capsule ? formatUsagePercent(trafficPercent) : trafficText} percent={trafficPercent} detail={capsule ? trafficText : undefined} />
         </div>
-        <section className="node-footer-grid" aria-label={`${node.displayName} network, billing, and health`}>
+        <section className="node-footer-grid z-well" aria-label={`${node.displayName} network, billing, and health`}>
           <Metric tone="up" icon={<UploadIcon />} label="上传" value={formatRate(node.netOutSpeedBps)} />
           <Metric tone="down" icon={<DownloadIcon />} label="下载" value={formatRate(node.netInSpeedBps)} />
           <Metric tone="expiry" icon={<CalendarIcon />} label="剩余" value={expiryText} />
@@ -346,7 +346,7 @@ function UsageBar({ tone, label, valueText, percent, detail }: { tone: ResourceT
         <span className="usage-row__label">
           <span>{label}</span>
         </span>
-        <strong>{valueText}</strong>
+        <strong key={valueText}>{valueText}</strong>
       </div>
       <UsageTrack label={label} percent={percent} />
       {detail !== undefined && <span className="usage-row__detail">{detail}</span>}
@@ -392,7 +392,7 @@ function Metric({ tone, icon, label, value }: { tone: MetricTone; icon: ReactNod
   return (
     <div className={`node-metric metric-${tone}`}>
       <MetricHeading icon={icon} label={label} />
-      <strong>{value}</strong>
+      <strong key={value}>{value}</strong>
     </div>
   )
 }

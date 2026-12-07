@@ -136,7 +136,7 @@ export const HomeRegionFilter = memo(function HomeRegionFilter({ regions, active
           <button
             key={region}
             type="button"
-            className={region === 'ALL' ? 'region-filter-all' : undefined}
+            className={region === 'ALL' ? 'z-chip region-filter-all' : 'z-chip'}
             data-value={region}
             aria-label={region === 'ALL' ? '全部' : `筛选 ${region} 地区`}
             title={region === 'ALL' ? undefined : region}
@@ -222,7 +222,7 @@ function HomeTrafficSummary({ direction, kind, rate, total }: HomeTrafficSummary
           <span>{isUpload ? '上传' : '下载'}</span>
         </div>
         <div className="home-summary__metric-value home-summary__metric-value--rate">
-          <strong>{rate.value}</strong>
+          <strong key={rate.value}>{rate.value}</strong>
           <span>{rate.unit}</span>
         </div>
       </div>
@@ -235,7 +235,7 @@ function HomeTrafficSummary({ direction, kind, rate, total }: HomeTrafficSummary
         <span>{isUpload ? '累计发送' : '累计接收'}</span>
       </div>
       <div className="home-summary__metric-value home-summary__metric-value--total">
-        <strong>{total.value}</strong>
+        <strong key={total.value}>{total.value}</strong>
         <span>{total.unit}</span>
       </div>
     </div>
@@ -272,7 +272,7 @@ function HomeCurrencyMenu({ value, options, onChange }: HomeCurrencyMenuProps) {
     <div className="home-currency-menu" ref={rootRef}>
       <button
         ref={triggerRef}
-        className="home-currency-select"
+        className="z-btn z-btn--pill home-currency-select"
         type="button"
         title="切换首页金额单位"
         aria-label={`金额单位：${selectedOption?.label ?? value}`}
@@ -316,15 +316,16 @@ export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, o
   const uploadRate = compactRateParts(upSpeed)
   const downloadRate = compactRateParts(downSpeed)
   const activeCurrency = normalizeCurrencyCode(displayCurrency)
+  const monthlyCostText = formatCurrencyAmount(monthlyCost, activeCurrency, { fixed: true, spaced: true })
   return (
-    <section className="home-summary" aria-label="server overview">
+    <section className="home-summary z-well" aria-label="server overview">
       <div className="home-summary__metric home-summary__metric--status" aria-label="服务器在线摘要">
         <div className="home-summary__metric-label">
-          <span className="home-summary__status-dot" aria-hidden="true" />
+          <span className="home-summary__status-dot" aria-hidden="true"><i className={`z-dot ${onlineCount > 0 ? 'is-online' : 'is-offline'}`} /></span>
           <span>在线节点</span>
         </div>
         <div className="home-summary__metric-value home-summary__metric-value--status">
-          <strong>{onlineCount}</strong>
+          <strong key={onlineCount}>{onlineCount}</strong>
           <span>/ {totalCount}</span>
           {nodes && <HomeStatusMatrix nodes={nodes} onOpenNode={onOpenNode} />}
         </div>
@@ -335,7 +336,7 @@ export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, o
           <span>月均消费</span>
         </div>
         <div className="home-summary__metric-value home-summary__metric-value--cost">
-          <strong>{formatCurrencyAmount(monthlyCost, activeCurrency, { fixed: true, spaced: true })}</strong>
+          <strong key={monthlyCostText}>{monthlyCostText}</strong>
         </div>
       </div>
       <HomeTrafficSummary direction="upload" kind="total" rate={uploadRate} total={totalBytesParts(totalUp)} />

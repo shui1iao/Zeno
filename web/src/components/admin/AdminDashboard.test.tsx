@@ -51,7 +51,7 @@ describe('AdminDeleteConfirmModal', () => {
     expect(html).toContain('删除后无法恢复。')
     expect(html).not.toContain('影响范围')
     expect(html).not.toContain('确认后将立即执行删除。')
-    expect(html).toContain('class="is-danger" type="submit"')
+    expect(html).toContain('is-danger" type="submit"')
   })
 })
 
@@ -107,7 +107,7 @@ describe('AdminDashboard', () => {
     const workspaceHTML = renderToStaticMarkup(<AdminOperationalWorkspaceLoadError onRetry={() => {}} />)
     expect(workspaceHTML).toContain('role="alert"')
     expect(workspaceHTML).toContain('运营后台加载失败，请刷新后重试。')
-    expect(workspaceHTML).toContain('<button type="button">刷新重试</button>')
+    expect(workspaceHTML).toContain('<button class="z-btn z-btn--sm" type="button">刷新重试</button>')
   })
 
   it('forwards operational data and callbacks to a synchronous test workspace inside the real dashboard DOM', () => {
@@ -258,7 +258,7 @@ describe('AdminDashboard', () => {
     expect(html).toContain('value="admin"')
     expect(html).toContain('name="current-password"')
     expect(html).toContain('name="new-password"')
-    expect(html).toContain('class="admin-account-logout-button"')
+    expect(html).toContain('admin-account-logout-button"')
     expect(html).toContain('退出登录')
     expect(html).toContain('保存账户')
   })
@@ -479,7 +479,7 @@ describe('AdminDashboard', () => {
     expect(html).not.toContain('Bot Token</span>')
     expect(html).not.toContain('凭据已设置')
     expect(html).toContain('添加通知类型')
-    expect(html).toContain('<button class="admin-primary-action" type="button">添加通知类型</button>')
+    expect(html).toContain('<button class="z-btn z-btn--primary admin-primary-action" type="button">添加通知类型</button>')
     expect(html).toContain('CPU 使用率')
     expect(html).toContain('启用中')
     expect(html).toContain('添加通知渠道')

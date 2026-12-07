@@ -75,7 +75,7 @@ describe('ServerCard', () => {
 
     expect(html).toContain('class="kulin-node-card is-offline"')
     expect(html).toContain('node-offline-watermark')
-    expect(html).toContain('class="node-uptime">离线</span>')
+    expect(html).toContain('class="z-pill node-uptime is-offline">离线</span>')
     expect(html).not.toContain('在线 3 天')
   })
 
@@ -85,7 +85,7 @@ describe('ServerCard', () => {
         const html = renderToStaticMarkup(
           <ServerCard node={{ ...baseNode, status, uptimeSeconds }} serverCardTheme={serverCardTheme} />,
         )
-        expect(html).toContain('class="node-uptime">离线</span>')
+        expect(html).toContain('class="z-pill node-uptime is-offline">离线</span>')
         expect(html).not.toMatch(/在线 (?:3|--) 天/)
         expect(html).toContain('node-offline-watermark')
       }
@@ -96,7 +96,7 @@ describe('ServerCard', () => {
     const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, uptimeSeconds: null }} onOpen={vi.fn()} />)
 
     expect(html).toContain('class="kulin-node-card"')
-    expect(html).toContain('class="node-uptime">在线 -- 天</span>')
+    expect(html).toContain('class="z-pill node-uptime is-online">在线 -- 天</span>')
     expect(html).not.toContain('is-offline')
     expect(html).not.toContain('node-offline-watermark')
     expect(html).not.toContain('node-status-dot')
@@ -146,7 +146,7 @@ describe('ServerCard', () => {
       <ServerCard node={{ ...baseNode, renewalAmount: 20, renewalCurrency: 'USD', billingCycle: '年' }} displayCurrency="CNY" exchangeRates={{ CNY: 1, USD: 8 }} onOpen={vi.fn()} />,
     )
 
-    expect(html).toMatch(/class="node-footer-grid"[\s\S]*metric-up[\s\S]*metric-down[\s\S]*metric-expiry"[\s\S]*metric-billing[\s\S]*health-latency[\s\S]*health-loss/)
+    expect(html).toMatch(/class="node-footer-grid z-well"[\s\S]*metric-up[\s\S]*metric-down[\s\S]*metric-expiry"[\s\S]*metric-billing[\s\S]*health-latency[\s\S]*health-loss/)
     expect(html.match(/class="node-metric /g)).toHaveLength(4)
     expect(html.match(/class="node-health-metric /g)).toHaveLength(2)
     expect(html).not.toContain('node-health-history')
@@ -158,7 +158,7 @@ describe('ServerCard', () => {
   it('renders latency and packet loss in separate original-size frames with twelve hourly cells each', () => {
     const html = renderToStaticMarkup(<ServerCard node={baseNode} onOpen={vi.fn()} />)
 
-    expect(html).toMatch(/class="node-footer-grid"[\s\S]*health-latency[\s\S]*health-loss/)
+    expect(html).toMatch(/class="node-footer-grid z-well"[\s\S]*health-latency[\s\S]*health-loss/)
     expect(html.match(/class="history-cell history-latency /g)).toHaveLength(12)
     expect(html.match(/class="history-cell history-loss /g)).toHaveLength(12)
     expect(html).toContain('history-latency is-good')
