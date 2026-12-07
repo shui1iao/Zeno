@@ -27,11 +27,13 @@
   /* Emphasis: semibold readings; server names are bold. */
   --z-fw-strong: 600;
   --z-fw-name: 700;
-  /* Icon badges beside readouts, and the gap to their text. */
-  --z-badge: 24px;
-  --z-badge-lg: 28px;
-  --z-badge-radius: 7px;
+  /* Plain accent icons beside readouts (no badge), and the gap to their text. */
+  --z-badge: 18px;
+  --z-badge-lg: 22px;
+  --z-badge-radius: 0;
   --z-badge-gap: 12px;
+  --z-badge-gap-lg: 16px;
+  --z-badge-fill: transparent;
   /* Controls nested in a card bar keep concentric corners: outer radius minus inset. */
   --z-bar-inset: 7px;
   --z-bar-inner-radius: max(6px, calc(var(--radius-panel) - var(--z-bar-inset)));
