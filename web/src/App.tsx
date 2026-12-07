@@ -17,6 +17,7 @@ import type { DashboardRoute } from './lib/route'
 import { prefetchNodeLatency } from './api/publicClient'
 import { BackIcon } from './components/icons'
 import { sumValues } from './lib/number'
+import { pinWallpaperHeight } from './lib/wallpaperHeight'
 
 export { applyCustomCode, extractSafeCustomCSS } from './lib/customCode'
 export { availableHistoryRanges, coerceHistoryRange, rangeRequiresAdmin } from './lib/historyRange'
@@ -374,6 +375,7 @@ export function App() {
   const upSpeed = currentRealtimeSnapshot.upSpeed
   const downSpeed = currentRealtimeSnapshot.downSpeed
   const hasBackgroundImage = (effectiveSettings.desktopBackgroundUrl || effectiveSettings.backgroundUrl || effectiveSettings.mobileBackgroundUrl).trim() !== ''
+  useEffect(() => (hasBackgroundImage ? pinWallpaperHeight() : undefined), [hasBackgroundImage])
   const changeHomeCurrency = useCallback((currency: CurrencyCode) => {
     rememberHomeCurrency(currency)
     setHomeCurrency(currency)

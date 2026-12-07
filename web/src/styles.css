@@ -473,7 +473,7 @@ svg { display: block; }
 }
 .region-filter-buttons > button[aria-pressed='true'] .region-count { background: rgba(255, 255, 255, .22); color: #fff; }
 .region-filter-buttons .server-flag { width: 21px; height: 15px; flex: none; font-size: 16px; }
-.home-view-toggle { flex: none; grid-template-columns: repeat(2, 34px); --selector-height: 32px; --selector-radius: var(--z-bar-inner-radius); }
+.home-view-toggle { flex: none; grid-template-columns: repeat(2, 46px); --selector-height: 32px; --selector-radius: var(--z-bar-inner-radius); }
 .home-view-toggle > button { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .home-view-toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -1015,6 +1015,8 @@ svg { display: block; }
     width: 100%;
     height: 100vh;
     height: 100lvh;
+    /* Pinned in px by lib/wallpaperHeight so toolbar collapse never rescales it. */
+    height: var(--zeno-wall-h, 100lvh);
     background-image: var(--zeno-mobile-background-image, var(--zeno-desktop-background-image, none));
     -webkit-filter: none;
     filter: none;
@@ -1080,7 +1082,7 @@ svg { display: block; }
   .region-filter-buttons::-webkit-scrollbar { display: none; }
   .region-filter-buttons > button { flex: 0 0 auto; min-width: 0; padding: 0 7px; gap: 4px; }
   .region-count { font-size: 10px; }
-  .home-view-toggle { margin-left: 2px; grid-template-columns: repeat(2, 30px); --selector-height: 32px; }
+  .home-view-toggle { margin-left: 2px; grid-template-columns: repeat(2, 40px); --selector-height: 32px; }
   .kulin-node-card { padding: 16px 14px 14px; }
   .node-metric,
   .node-health-metric { padding-inline: 4px; }
