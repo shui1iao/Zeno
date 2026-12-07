@@ -124,7 +124,7 @@ export function shellStyleForSettings(settings: AdminSettings): CSSProperties | 
   const themeRgb = hexToRgb(themeColor)
   const cardOpacity = appearance.cardOpacity
   const foreground = resolved === 'dark' ? '#f1f5f9' : gaussian ? '#1d1d1f' : '#0f172a'
-  const muted = resolved === 'dark' ? (gaussian ? '#b4c0d0' : '#94a3b8') : gaussian ? '#5a5f6b' : '#5b6b82'
+  const muted = resolved === 'dark' ? (gaussian ? '#bcc7d5' : '#a3b1c4') : gaussian ? '#4c515c' : '#4f5d72'
   const surfaceBase = resolved === 'dark' ? '17, 26, 44' : '255, 255, 255'
   // Layered elevation keeps a visible floor; the admin slider scales it.
   // Zero on either slider still means none.

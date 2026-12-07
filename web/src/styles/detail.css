@@ -30,7 +30,7 @@
   background: transparent;
   color: var(--foreground);
   font-size: 22px;
-  font-weight: var(--z-fw-strong);
+  font-weight: var(--z-fw-name);
   line-height: 28px;
   letter-spacing: -.02em;
   cursor: pointer;

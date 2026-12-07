@@ -18,7 +18,7 @@ function declarations(selector: string, media?: string) {
 describe('homepage presentation', () => {
   it('keeps the centred card header with a single-line server name', () => {
     expect(declarations('.node-title-line')['justify-content']).toBe('center')
-    expect(declarations('.node-title-line p')['font-weight']).toBe('var(--z-fw-strong)')
+    expect(declarations('.node-title-line p')['font-weight']).toBe('var(--z-fw-name)')
     expect(declarations('.node-title-line p')['white-space']).toBe('nowrap')
     expect(declarations('.node-title-line p')['text-overflow']).toBe('ellipsis')
   })

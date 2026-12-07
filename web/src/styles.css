@@ -9,7 +9,7 @@
   --background-top: light-dark(#e6eaf2, #0c1424);
   --page-surface: light-dark(#ffffff, #111a2c);
   --foreground: light-dark(#0f172a, #f1f5f9);
-  --muted: light-dark(#5b6b82, #94a3b8);
+  --muted: light-dark(#4f5d72, #a3b1c4);
   --border: light-dark(rgba(15, 23, 42, 0.13), rgba(148, 163, 184, 0.26));
   --hairline: var(--z-hairline);
   --secondary: transparent;
@@ -537,7 +537,7 @@ svg { display: block; }
 .server-flag { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .server-flag__image { display: block; width: 1.333em; height: 1em; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 .5px rgba(15, 23, 42, .12); }
 .node-title-line { grid-column: 2; min-width: 0; max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.node-title-line p { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); font-size: 14px; font-weight: var(--z-fw-strong); line-height: 1.25; letter-spacing: -0.015em; }
+.node-title-line p { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); font-size: 14px; font-weight: var(--z-fw-name); line-height: 1.25; letter-spacing: -0.01em; }
 .node-flag { flex: none; font-size: 14px; }
 .node-uptime { grid-column: 3; justify-self: end; }
 
@@ -715,7 +715,7 @@ svg { display: block; }
 }
 .server-list-cell { min-width: 0; }
 .server-list-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.server-list-name b { min-width: 0; overflow: hidden; font-size: 13px; font-weight: var(--z-fw-strong); letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
+.server-list-name b { min-width: 0; overflow: hidden; font-size: 13px; font-weight: var(--z-fw-name); letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
 .server-list-name .node-flag { flex: none; font-size: 14px; }
 .server-list-name .node-os { width: 14px; height: 14px; }
 .server-list-latency-inline { display: none; color: var(--muted); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }

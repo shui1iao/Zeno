@@ -3,7 +3,9 @@
    shadows, motion or control states. */
 
 :root {
-  --z-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  /* Latin and digits come from Segoe UI on Windows (real semibold) before the
+     system UI face, whose CJK font only has regular and a heavy bold. */
+  --z-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
   --z-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Motion: four durations, two curves. Everything animates with these. */
@@ -22,9 +24,9 @@
     opacity var(--z-dur-2) var(--z-ease),
     transform var(--z-dur-1) var(--z-ease);
 
-  /* Emphasis weight: semibold on phones, medium on desktop where system
-     CJK fonts render 600 as a heavy bold. */
-  --z-fw-strong: 500;
+  /* Emphasis: semibold readings; server names are bold. */
+  --z-fw-strong: 600;
+  --z-fw-name: 700;
   /* Type scale. */
   --z-fs-2xs: 10px;
   --z-fs-xs: 11px;
@@ -53,8 +55,9 @@
   /* Materials. */
   --z-card-ring: light-dark(rgba(15, 23, 42, .055), rgba(148, 163, 184, .14));
   --z-card-top-edge: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, .05));
-  --z-well-bg: light-dark(rgba(15, 23, 42, .034), rgba(2, 6, 23, .3));
-  --z-well-ring: light-dark(rgba(15, 23, 42, .045), rgba(148, 163, 184, .1));
+  /* Neutral grey wells (no blue cast). */
+  --z-well-bg: light-dark(rgba(110, 110, 118, .085), rgba(200, 200, 210, .06));
+  --z-well-ring: light-dark(rgba(0, 0, 0, .05), rgba(255, 255, 255, .06));
   --z-hairline: light-dark(rgba(15, 23, 42, .075), rgba(148, 163, 184, .13));
 
   /* Accent ramp from the theme colour. */
@@ -566,6 +569,3 @@
 /* Before the first measurement (or without JS layout) the selected chip paints itself. */
 .region-filter-buttons:not([data-thumb='on']) > button[aria-pressed='true'] { background: var(--z-accent-fill); }
 
-@media (max-width: 767px) {
-  :root { --z-fw-strong: 600; }
-}

@@ -191,7 +191,7 @@ describe('HomeTopPanel', () => {
       '--zeno-mobile-background-image': 'url("https://example.com/mobile-bg.webp")',
       '--blue': '#6366f1',
       '--foreground': '#f1f5f9',
-      '--muted': '#b4c0d0',
+      '--muted': '#bcc7d5',
       '--border': 'rgba(148, 163, 184, 0.276)',
       '--page-surface': 'rgba(17, 26, 44, 0.580)',
       '--admin-secondary-surface': 'rgb(17, 26, 44)',

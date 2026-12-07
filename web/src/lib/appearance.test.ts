@@ -32,8 +32,8 @@ describe('appearance presets', () => {
   })
 
   it.each([
-    ['light', '255, 255, 255', '#1d1d1f', '#5a5f6b', 'rgba(15, 23, 42, 0.080)', '0.700'],
-    ['dark', '17, 26, 44', '#f1f5f9', '#b4c0d0', 'rgba(148, 163, 184, 0.172)', '1.540'],
+    ['light', '255, 255, 255', '#1d1d1f', '#4c515c', 'rgba(15, 23, 42, 0.080)', '0.700'],
+    ['dark', '17, 26, 44', '#f1f5f9', '#bcc7d5', 'rgba(148, 163, 184, 0.172)', '1.540'],
   ] as const)('derives Gaussian colors, hairlines and elevation in %s mode', (theme, base, foreground, muted, border, shadowScale) => {
     const settings = { ...defaultSettings, ...appearancePresets.gaussian_blur, theme, backgroundUrl: '/wallpaper.webp' }
     expect(shellStyleForSettings(settings)).toMatchObject({

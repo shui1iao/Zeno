@@ -53,10 +53,11 @@ describe('one shared design system', () => {
     }
   })
 
-  it('uses one emphasis weight token, lighter on desktop', () => {
-    expect(system).toContain('--z-fw-strong: 500;')
-    expect(system).toMatch(/@media \(max-width: 767px\) \{\s*:root \{ --z-fw-strong: 600; \}/)
-    for (const [file, css] of Object.entries(pages)) expect(css, file).not.toContain('font-weight: 600')
+  it('uses emphasis weight tokens: semibold readings, bold server names', () => {
+    expect(system).toContain('--z-fw-strong: 600;')
+    expect(system).toContain('--z-fw-name: 700;')
+    expect(system).toMatch(/--z-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",/)
+    for (const [file, css] of Object.entries(pages)) expect(css, file).not.toMatch(/font-weight: [67]00/)
   })
 
   it('keeps controls transparent at rest; only hover and selection add accent', () => {
