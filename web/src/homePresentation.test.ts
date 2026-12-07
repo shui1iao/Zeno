@@ -18,7 +18,7 @@ function declarations(selector: string, media?: string) {
 describe('homepage presentation', () => {
   it('keeps the centred card header with a single-line server name', () => {
     expect(declarations('.node-title-line')['justify-content']).toBe('center')
-    expect(declarations('.node-title-line p')['font-weight']).toBe('600')
+    expect(declarations('.node-title-line p')['font-weight']).toBe('var(--z-fw-strong)')
     expect(declarations('.node-title-line p')['white-space']).toBe('nowrap')
     expect(declarations('.node-title-line p')['text-overflow']).toBe('ellipsis')
   })
@@ -27,7 +27,7 @@ describe('homepage presentation', () => {
     expect(declarations('.home-summary__metric')['flex-direction']).toBe('column')
     expect(declarations('.home-summary__metric')['font-variant-numeric']).toBe('tabular-nums')
     expect(declarations('.home-summary__metric-value strong')['font-size']).toBe('var(--z-fs-num-lg)')
-    expect(declarations('.home-summary__metric-value strong')['font-weight']).toBe('600')
+    expect(declarations('.home-summary__metric-value strong')['font-weight']).toBe('var(--z-fw-strong)')
     expect(declarations('.home-summary__metric-value > span').color).toBe('var(--muted)')
     expect(declarations('.home-top-card .home-summary')['grid-template-columns']).toBe('repeat(6, minmax(0, 1fr))')
     expect(declarations('.home-top-card .home-summary', '(min-width: 768px) and (max-width: 1023px)')['grid-template-columns']).toBe('repeat(3, minmax(0, 1fr))')

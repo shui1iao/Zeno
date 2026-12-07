@@ -44,14 +44,19 @@ describe('one shared design system', () => {
     expect(Object.values(pages).join('\n')).not.toContain('--zeno-card-shadow')
   })
 
-  it('paints every card and overlay with one material that blurs the fixed wallpaper behind it', () => {
-    expect(system).toMatch(/\.monitor-panel \{[^}]*background: var\(--page-surface\);[^}]*backdrop-filter: var\(--zeno-card-filter, none\);/)
+  it('paints every card with one material: wallpaper sampling on desktop, backdrop blur on phones', () => {
+    expect(system).toMatch(/@media \(min-width: 768px\) \{[\s\S]*?\.monitor-panel\)::before \{[^}]*background-attachment: fixed;[^}]*filter: var\(--zeno-card-filter, none\);[^}]*clip-path: inset\(128px round var\(--radius-panel\)\);/)
+    expect(system).toMatch(/@media \(max-width: 767px\) \{\s*:is\([^)]*\.monitor-panel\) \{[^}]*backdrop-filter: var\(--zeno-card-filter, none\);/)
     expect(system).toMatch(/gaussian_blur'\] :is\(\.zeno-overlay-surface, \.admin-modal\):not\(\.latency-tooltip-card\) \{[^}]*backdrop-filter: var\(--zeno-card-filter, none\);/)
-    for (const [file, css] of Object.entries({ system, ...pages })) {
-      expect(css, file).not.toContain('background-attachment: fixed')
-      expect(css, file).not.toMatch(/\.(home-top-card|kulin-node-card|monitor-panel|region-filter-bar|state-panel)[^{]*::(before|after)/)
+    for (const [file, css] of Object.entries(pages)) {
+      expect(css, file).not.toMatch(/\.(home-top-card|kulin-node-card|monitor-panel|region-filter-bar|state-panel)[^{,]*::(before|after)/)
     }
-    expect(pages['styles.css']).toMatch(/\.kulin-shell\[data-background='on'\]::before \{[^}]*position: fixed;[^}]*inset: 0;/)
+  })
+
+  it('uses one emphasis weight token, lighter on desktop', () => {
+    expect(system).toContain('--z-fw-strong: 500;')
+    expect(system).toMatch(/@media \(max-width: 767px\) \{\s*:root \{ --z-fw-strong: 600; \}/)
+    for (const [file, css] of Object.entries(pages)) expect(css, file).not.toContain('font-weight: 600')
   })
 
   it('keeps controls transparent at rest; only hover and selection add accent', () => {

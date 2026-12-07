@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, startTransition } from 'react'
 import { ServerCard } from './components/ServerCard'
 import { applyCustomCode } from './lib/customCode'
 import { availableCurrencyOptions, billingCycleMonths, convertCurrencyAmount, normalizeCurrencyRates, rememberHomeCurrency, storedHomeCurrency, type CurrencyCode, type CurrencyRates } from './lib/currency'
@@ -31,7 +31,8 @@ const loadAdminDashboardModule = () => import('./components/admin/AdminDashboard
 const loadAdminDashboard = () => loadAdminDashboardModule().then((module) => ({ default: module.AdminDashboardContainer }))
 const loadNodeDetailRouteModule = () => import('./components/NodeDetailRoute')
 const LazyAdminDashboard = lazy(loadAdminDashboard)
-const LazyServerListView = lazy(() => import('./components/ServerList'))
+const loadServerListModule = () => import('./components/ServerList')
+const LazyServerListView = lazy(loadServerListModule)
 const LazyNodeDetailRoute = lazy(() => loadNodeDetailRouteModule().then((module) => ({ default: module.NodeDetailRoute })))
 let preloadedAdminDashboard: ComponentType<AdminDashboardContainerProps> | null = null
 let preloadedNodeDetailRoute: ComponentType<NodeDetailRouteProps> | null = null
@@ -379,8 +380,20 @@ export function App() {
   }, [])
   const changeHomeView = useCallback((view: HomeView) => {
     rememberHomeView(view)
-    setHomeView(view)
+    // Keep the current view on screen until the other one is ready; never blank the page.
+    startTransition(() => setHomeView(view))
   }, [])
+  // Fetch the list-view chunk while idle so the first switch is instant.
+  useEffect(() => {
+    if (state.kind !== 'ready' || typeof window === 'undefined') return undefined
+    const preload = () => { void loadServerListModule().catch(() => {}) }
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload, { timeout: 3000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(preload, 1500)
+    return () => window.clearTimeout(id)
+  }, [state.kind])
   const preloadAdmin = useCallback(() => {
     return preloadAdminRoute()
       .then(() => {

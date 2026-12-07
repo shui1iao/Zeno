@@ -22,6 +22,9 @@
     opacity var(--z-dur-2) var(--z-ease),
     transform var(--z-dur-1) var(--z-ease);
 
+  /* Emphasis weight: semibold on phones, medium on desktop where system
+     CJK fonts render 600 as a heavy bold. */
+  --z-fw-strong: 500;
   /* Type scale. */
   --z-fs-2xs: 10px;
   --z-fs-xs: 11px;
@@ -87,9 +90,11 @@
 }
 
 /* ---------------------------------------------------------------- Surface
-   The one outer card material: translucent surface + real backdrop blur of
-   whatever sits behind it (the page wallpaper). Every page and every overlay
-   samples the same fixed wallpaper, so it never shifts between routes. */
+   The one outer card material: translucent surface over a blurred copy of the
+   page wallpaper.
+   Desktop samples the fixed wallpaper itself (::before), so a card never picks
+   up neighbouring cards or the screen edge in its blur. Phones blur what is
+   behind them (backdrop-filter), since mobile browsers ignore fixed backgrounds. */
 .z-surface,
 .home-top-card,
 .region-filter-bar,
@@ -100,11 +105,52 @@
   border: 0;
   /* Every outer card shares the one admin-controlled corner radius. */
   border-radius: var(--radius-panel) !important;
-  background: var(--page-surface);
   color: var(--foreground);
-  box-shadow: var(--z-elev-1), inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
-  -webkit-backdrop-filter: var(--zeno-card-filter, none);
-  backdrop-filter: var(--zeno-card-filter, none);
+}
+@media (min-width: 768px) {
+  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) {
+    isolation: isolate;
+    background: transparent;
+    box-shadow: var(--z-elev-1);
+  }
+  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before {
+    content: '';
+    position: absolute;
+    inset: -128px;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--zeno-desktop-background-image, none);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+    box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);
+    -webkit-filter: var(--zeno-card-filter, none);
+    filter: var(--zeno-card-filter, none);
+    clip-path: inset(128px round var(--radius-panel));
+  }
+  .kulin-shell[data-theme='dark'][data-background='on'] :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before {
+    box-shadow: inset 0 0 0 100vmax var(--zeno-dark-bg-veil);
+  }
+  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--page-surface);
+    box-shadow: inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
+  }
+  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) > * { position: relative; z-index: 1; }
+}
+@media (max-width: 767px) {
+  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) {
+    background: var(--page-surface);
+    box-shadow: var(--z-elev-1), inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
+    -webkit-backdrop-filter: var(--zeno-card-filter, none);
+    backdrop-filter: var(--zeno-card-filter, none);
+  }
 }
 
 /* ---------------------------------------------------------------- Well
@@ -519,3 +565,7 @@
 .region-filter-buttons > button[aria-pressed='true'] { color: #fff; }
 /* Before the first measurement (or without JS layout) the selected chip paints itself. */
 .region-filter-buttons:not([data-thumb='on']) > button[aria-pressed='true'] { background: var(--z-accent-fill); }
+
+@media (max-width: 767px) {
+  :root { --z-fw-strong: 600; }
+}

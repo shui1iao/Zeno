@@ -30,7 +30,7 @@
   background: transparent;
   color: var(--foreground);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: var(--z-fw-strong);
   line-height: 28px;
   letter-spacing: -.02em;
   cursor: pointer;
@@ -102,7 +102,7 @@
 .detail-fact.is-pending strong { color: color-mix(in srgb, var(--foreground) 48%, transparent); }
 .detail-traffic-values { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 3px; }
 .detail-traffic-value { display: inline-flex; flex: none; align-items: center; gap: 5px; min-width: 0; }
-.detail-traffic-value > span:first-child { color: var(--metric-blue); font-weight: 600; }
+.detail-traffic-value > span:first-child { color: var(--metric-blue); font-weight: var(--z-fw-strong); }
 .detail-traffic-value + .detail-traffic-value > span:first-child { color: var(--metric-purple); }
 .detail-billing-remaining { color: var(--foreground); }
 
@@ -118,7 +118,7 @@
 }
 .monitor-heading-title { min-width: 0; }
 .monitor-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.monitor-heading h3 { margin: 0; color: var(--foreground); font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.monitor-heading h3 { margin: 0; color: var(--foreground); font-size: 15px; font-weight: var(--z-fw-strong); letter-spacing: -.01em; }
 .monitor-heading p { margin: 5px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .latency-loss-bin.is-none { fill: var(--usage-track-bg); }
 .latency-loss-bin.is-light { fill: rgba(245, 158, 11, .38); }

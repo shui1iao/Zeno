@@ -61,7 +61,7 @@
   gap: 9px;
   color: var(--foreground);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: var(--z-fw-strong);
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
@@ -453,7 +453,7 @@
   align-items: center;
   justify-content: center;
 }
-.admin-appearance-preset-option strong { color: inherit; font-size: 13px; font-weight: 600; line-height: 1.1; }
+.admin-appearance-preset-option strong { color: inherit; font-size: 13px; font-weight: var(--z-fw-strong); line-height: 1.1; }
 .admin-appearance-preview {
   position: relative;
   isolation: isolate;
@@ -491,7 +491,7 @@
   padding: 0 12px;
   border-radius: var(--appearance-preview-radius);
 }
-.admin-appearance-preview__bar strong { min-width: 0; overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.admin-appearance-preview__bar strong { min-width: 0; overflow: hidden; font-size: 12px; font-weight: var(--z-fw-strong); text-overflow: ellipsis; white-space: nowrap; }
 .admin-appearance-preview__logo { width: 20px; height: 20px; flex: none; border-radius: var(--radius-pill); background: var(--appearance-preview-color); }
 .admin-appearance-preview__dots { margin-left: auto; display: inline-flex; gap: 5px; }
 .admin-appearance-preview__dots i { width: 22px; height: 22px; border: 1px solid var(--appearance-preview-border); border-radius: var(--radius-pill); }
@@ -506,7 +506,7 @@
   border-radius: var(--appearance-preview-radius);
 }
 .admin-appearance-preview__head { min-width: 0; display: flex; align-items: center; gap: 7px; }
-.admin-appearance-preview__head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; letter-spacing: -.02em; }
+.admin-appearance-preview__head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: var(--z-fw-strong); letter-spacing: -.02em; }
 .admin-appearance-preview__head em { flex: none; margin-left: auto; color: #10b981; font-size: 11px; font-style: normal; font-weight: 500; }
 .admin-appearance-preview__flag { width: 17px; height: 12px; flex: none; border-radius: 2px; background: color-mix(in srgb, var(--appearance-preview-color) 70%, #ffffff); }
 .admin-appearance-preview__meters { display: grid; gap: 7px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--appearance-preview-foreground) 9%, transparent); }
@@ -997,7 +997,7 @@
   transform: none;
 }
 .admin-assignment-field__heading { min-width: 0; display: grid; gap: 5px; }
-.admin-assignment-field__heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.admin-assignment-field__heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: var(--z-fw-strong); }
 .admin-assignment-field__heading > span { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .admin-assignment-field__meta { flex: none; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .admin-assignment-field__meta svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: var(--z-transition-control); }
@@ -1259,7 +1259,7 @@
   border-bottom: 1px solid var(--z-hairline);
 }
 .admin-modal-header .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.admin-modal-header h3 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
+.admin-modal-header h3 { margin: 0; font-size: 22px; font-weight: var(--z-fw-strong); letter-spacing: -0.025em; }
 .admin-modal-close { flex: none; font-size: 20px; font-weight: 400; }
 .admin-modal-body {
   min-height: 0;
@@ -1311,7 +1311,7 @@
   overflow-wrap: anywhere;
 }
 .admin-delete-confirm__lead strong {
-  font-weight: 600;
+  font-weight: var(--z-fw-strong);
 }
 .admin-delete-confirm__hint {
   margin: 6px 0 0;

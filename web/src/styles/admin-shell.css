@@ -68,7 +68,7 @@
   box-shadow: none;
 }
 .admin-login-card p { margin: 0 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
-.admin-login-card strong { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.admin-login-card strong { font-size: 18px; font-weight: var(--z-fw-strong); letter-spacing: -.01em; }
 .admin-login-title { padding-bottom: 2px; text-align: center; }
 .admin-login-error { grid-column: 1 / -1; margin: 0; color: var(--red); font-size: 13px; font-weight: 500; }
 .admin-login-card label { display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 500; }
