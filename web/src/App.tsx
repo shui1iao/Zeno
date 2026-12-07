@@ -449,6 +449,11 @@ export function App() {
   return (
     <main className="kulin-shell" data-theme={activeTheme} data-appearance={effectiveSettings.appearancePreset} data-background={hasBackgroundImage ? 'on' : 'off'} style={shellStyle}>
       <h1 className="sr-only page-heading">{pageHeading}</h1>
+      {hasBackgroundImage && (
+        <div className="kulin-wall" aria-hidden="true">
+          <div className="kulin-wall__track"><div className="kulin-wall__image" /></div>
+        </div>
+      )}
       {(adminSurfaceMounted || route.kind === 'admin') && (
         <div hidden={route.kind !== 'admin'} aria-hidden={route.kind !== 'admin'} data-admin-ready={adminSurfaceReady}>
           <AdminModuleErrorBoundary fallback={<AdminDashboardLoadError />}>

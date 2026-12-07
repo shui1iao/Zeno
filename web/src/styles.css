@@ -115,6 +115,8 @@ svg { display: block; }
 :root:has(.kulin-shell[data-background='on']) { overscroll-behavior-y: none; }
 .kulin-shell > * { position: relative; z-index: 1; }
 .kulin-shell > .page-heading { position: absolute; }
+/* Phone wallpaper layer (see the phone section); desktops use ::before. */
+.kulin-shell > .kulin-wall { display: none; }
 
 .kulin-container {
   width: 100%;
@@ -1020,6 +1022,36 @@ svg { display: block; }
     background-image: var(--zeno-mobile-background-image, var(--zeno-desktop-background-image, none));
     -webkit-filter: none;
     filter: none;
+  }
+  /* Mobile browsers re-lay out position:fixed layers while their toolbars
+     collapse and expand, so a fixed wallpaper's bottom edge visibly grows and
+     shrinks mid-scroll. Phones instead pin the wallpaper with position:sticky
+     inside the page's own scrolling layer: a clipped track one wallpaper taller
+     than the page keeps it at the top of the screen through the very end of
+     the page, and the toolbars never resize it. */
+  @supports (overflow: clip) {
+    .kulin-shell[data-background='on']::before { content: none; }
+    .kulin-shell > .kulin-wall {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: clip;
+      pointer-events: none;
+    }
+    .kulin-wall__track { height: calc(100% + var(--zeno-wall-h, 100lvh)); }
+    .kulin-wall__image {
+      position: sticky;
+      top: 0;
+      height: var(--zeno-wall-h, 100lvh);
+      background-color: var(--background);
+      background-image: var(--zeno-mobile-background-image, var(--zeno-desktop-background-image, none));
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);
+    }
+    .kulin-shell[data-theme='dark'] .kulin-wall__image { box-shadow: inset 0 0 0 100vmax var(--zeno-dark-bg-veil); }
   }
   .kulin-container { gap: 12px; }
   .kulin-nav { align-items: center; height: auto; gap: 8px; }
