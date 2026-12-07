@@ -163,6 +163,8 @@ export function shellStyleForSettings(settings: AdminSettings): CSSProperties | 
     '--zeno-card-blur': `${appearance.cardBlur}px`,
     '--z-shadow-k': shadowScale.toFixed(3),
     // Keep default CSS fallbacks intact; mirror opt-in tokens to body portals below.
+    // Cards and overlays blur the wallpaper behind them through this one filter.
+    ...(!gaussian && appearance.cardBlur > 0 ? { '--zeno-card-filter': gaussianFilter } : {}),
     ...(gaussian ? {
       '--zeno-card-filter': gaussianFilter,
       '--zeno-modal-filter': 'none',

@@ -44,15 +44,14 @@ describe('one shared design system', () => {
     expect(Object.values(pages).join('\n')).not.toContain('--zeno-card-shadow')
   })
 
-  it('paints the outer card material in one place and lets cards only choose a radius', () => {
-    const surfaceSelector = /:is\(\.z-surface, \.home-top-card, \.region-filter-bar, \.state-panel, \.kulin-node-card, \.monitor-panel\)::after/
-    expect(system).toMatch(surfaceSelector)
-    for (const [file, css] of Object.entries(pages)) {
-      expect(css, file).not.toMatch(/\.(home-top-card|kulin-node-card|monitor-panel|region-filter-bar|state-panel)::(before|after)/)
+  it('paints every card and overlay with one material that blurs the fixed wallpaper behind it', () => {
+    expect(system).toMatch(/\.monitor-panel \{[^}]*background: var\(--page-surface\);[^}]*backdrop-filter: var\(--zeno-card-filter, none\);/)
+    expect(system).toMatch(/gaussian_blur'\] :is\(\.zeno-overlay-surface, \.admin-modal\):not\(\.latency-tooltip-card\) \{[^}]*backdrop-filter: var\(--zeno-card-filter, none\);/)
+    for (const [file, css] of Object.entries({ system, ...pages })) {
+      expect(css, file).not.toContain('background-attachment: fixed')
+      expect(css, file).not.toMatch(/\.(home-top-card|kulin-node-card|monitor-panel|region-filter-bar|state-panel)[^{]*::(before|after)/)
     }
-    expect(system).toContain('-webkit-filter: var(--zeno-card-filter, blur(var(--zeno-card-blur)));')
-    expect(system).toContain('box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);')
-    expect(system).toContain('background: var(--page-surface);')
+    expect(pages['styles.css']).toMatch(/\.kulin-shell\[data-background='on'\]::before \{[^}]*position: fixed;[^}]*inset: 0;/)
   })
 
   it('keeps controls transparent at rest; only hover and selection add accent', () => {

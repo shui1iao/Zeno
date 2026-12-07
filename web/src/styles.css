@@ -155,7 +155,6 @@ svg { display: block; }
   display: inline-flex;
   flex: none;
   border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 1px var(--z-card-ring), 0 4px 10px -6px rgba(var(--z-shadow-rgb), calc(.5 * var(--z-shadow-k)));
 }
 .brand-logo-fallback {
   width: 32px;
@@ -194,6 +193,10 @@ svg { display: block; }
 .route-state-container { display: flex; flex-direction: column; gap: 24px; }
 .route-state-panel { min-height: 180px; display: flex; flex-direction: column; }
 .route-state-panel.is-admin { min-height: 360px; }
+/* First paint of the home page: the overview well with placeholders, so the
+   card keeps its final size when the data arrives. */
+.home-summary.is-skeleton .home-summary__metric-icon { background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.home-summary.is-skeleton .home-summary__metric-value strong { color: color-mix(in srgb, var(--muted) 55%, transparent); }
 .state-panel {
   width: 100%;
   max-width: 1024px;
@@ -665,7 +668,7 @@ svg { display: block; }
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--resource-accent) 16%, var(--z-well-ring));
 }
 .kulin-node-card.is-capsule .usage-row__meta { font-size: 11px; }
-.kulin-node-card.is-capsule .usage-track { height: 5px; }
+.kulin-node-card.is-capsule .usage-track { height: 6px; }
 .kulin-node-card.is-capsule .usage-row__detail {
   display: block;
   min-width: 0;
@@ -727,7 +730,7 @@ svg { display: block; }
 .server-list-meter__label,
 .server-list-meter__compact { display: none; }
 .server-list-meter__full { overflow: hidden; text-overflow: ellipsis; }
-.server-list-meter .usage-track { height: 4px; margin-top: 6px; }
+.server-list-meter .usage-track { height: 5px; margin-top: 6px; }
 .server-list-net { display: flex; flex-direction: column; gap: 3px; white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; }
 .server-list-net > span { display: inline-flex; align-items: center; gap: 4px; }
 .server-list-net .metric-icon,

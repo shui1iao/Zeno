@@ -87,8 +87,9 @@
 }
 
 /* ---------------------------------------------------------------- Surface
-   The one outer card material. Wallpaper blur sits in ::before, the tinted
-   surface with its sheen and ring in ::after; content stacks above both. */
+   The one outer card material: translucent surface + real backdrop blur of
+   whatever sits behind it (the page wallpaper). Every page and every overlay
+   samples the same fixed wallpaper, so it never shifts between routes. */
 .z-surface,
 .home-top-card,
 .region-filter-bar,
@@ -96,60 +97,13 @@
 .kulin-node-card,
 .monitor-panel {
   position: relative;
-  isolation: isolate;
   border: 0;
   border-radius: var(--radius-panel);
-  background: transparent;
-  color: var(--foreground);
-  box-shadow: var(--z-elev-1);
-}
-:is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before {
-  content: '';
-  position: absolute;
-  inset: -128px;
-  z-index: 0;
-  pointer-events: none;
-  background-image: var(--zeno-desktop-background-image, none);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: fixed;
-  box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);
-  -webkit-filter: var(--zeno-card-filter, blur(var(--zeno-card-blur)));
-  filter: var(--zeno-card-filter, blur(var(--zeno-card-blur)));
-  clip-path: inset(128px round var(--z-surface-radius, var(--radius-panel)));
-}
-:is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: inherit;
   background: var(--page-surface);
-  box-shadow: inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
-}
-:is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) > * {
-  position: relative;
-  z-index: 1;
-}
-.kulin-shell[data-theme='dark'][data-background='on'] :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before {
-  box-shadow: inset 0 0 0 100vmax var(--zeno-dark-bg-veil);
-}
-
-/* Phones: no fixed-attachment wallpaper copy; the surface paints itself. */
-@media (max-width: 767px) {
-  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before { content: none; }
-  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) {
-    isolation: auto;
-    background: var(--page-surface);
-    box-shadow: var(--z-elev-1), inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
-  }
-  :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::after { content: none; }
-  .kulin-shell[data-appearance='gaussian_blur'] :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) {
-    -webkit-backdrop-filter: var(--zeno-card-filter);
-    backdrop-filter: var(--zeno-card-filter);
-  }
+  color: var(--foreground);
+  box-shadow: var(--z-elev-1), inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
+  -webkit-backdrop-filter: var(--zeno-card-filter, none);
+  backdrop-filter: var(--zeno-card-filter, none);
 }
 
 /* ---------------------------------------------------------------- Well
@@ -400,7 +354,7 @@
 .usage-track {
   position: relative;
   width: 100%;
-  height: 6px;
+  height: 8px;
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-pill);
@@ -430,7 +384,6 @@
 
 /* ---------------------------------------------------------------- Overlays
    Popovers, menus, dialogs: one material, one shadow, one entrance. */
-.admin-modal { position: relative; }
 .zeno-overlay-surface,
 .admin-modal {
   border: 0;
@@ -439,49 +392,15 @@
   -webkit-backdrop-filter: var(--zeno-overlay-filter);
   backdrop-filter: var(--zeno-overlay-filter);
 }
-/* Dialogs stay opaque so forms read cleanly over the page. */
-.admin-modal { background: var(--admin-secondary-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* Gaussian: sample the wallpaper once rather than stacking translucent layers. */
-:root[data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal) {
-  isolation: isolate;
-  background: var(--admin-secondary-surface);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-:root[data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background-image: var(--zeno-desktop-background-image, none);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: fixed;
-  box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);
-  -webkit-filter: var(--zeno-card-filter, none);
-  filter: var(--zeno-card-filter, none);
-  clip-path: inset(0 round var(--radius-card));
-}
-:root[data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
+/* Gaussian: overlays use the card material and keep blurring what is behind
+   them for as long as they are open. */
+:root[data-zeno-appearance='gaussian_blur'] :is(.zeno-overlay-surface, .admin-modal):not(.latency-tooltip-card) {
   background: var(--page-surface);
-  box-shadow: inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
+  -webkit-backdrop-filter: var(--zeno-card-filter, none);
+  backdrop-filter: var(--zeno-card-filter, none);
 }
-:root[data-zeno-theme='dark'][data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)::before {
-  box-shadow: inset 0 0 0 100vmax var(--zeno-dark-bg-veil);
-}
-@media (max-width: 767px) {
-  :root[data-zeno-appearance='gaussian_blur'] :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-date-popover, .admin-install-platforms, .admin-modal)::before {
-    background-image: var(--zeno-mobile-background-image, var(--zeno-desktop-background-image, none));
-  }
-}
+/* Without blur, dialogs stay opaque so forms read cleanly over the page. */
+:root:not([data-zeno-appearance='gaussian_blur']) .admin-modal { background: var(--admin-secondary-surface); }
 
 /* Menu items inside overlays share the chip look. */
 :is(.theme-menu-popover, .home-currency-popover, .admin-select-popover, .admin-install-platforms) button {

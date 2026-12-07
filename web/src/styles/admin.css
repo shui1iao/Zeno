@@ -1459,8 +1459,8 @@
   .admin-list-row > .admin-ip-stack span { max-width: 100%; justify-self: end; overflow-wrap: anywhere; text-align: right; white-space: normal; }
   .admin-list-row > .admin-ip-stack.is-single::before { grid-row: auto; }
   .admin-row-actions { width: 100%; justify-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
-  .admin-row-action { justify-self: stretch; width: 100%; }
-  .admin-row-action.is-icon { --z-btn-h: 34px; flex: 0 0 34px; }
+  .admin-row-action:not(.is-icon) { justify-self: stretch; width: 100%; }
+  .admin-row-action.is-icon { --z-btn-h: 34px; width: var(--z-btn-h); flex: 0 0 var(--z-btn-h); }
   .admin-notification-list .admin-row-actions.admin-icon-actions,
   .admin-alert-rule-list .admin-row-actions.admin-icon-actions { grid-column: 2 / 3; grid-row: 1; width: auto; display: flex; justify-content: flex-end; }
 

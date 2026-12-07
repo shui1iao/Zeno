@@ -73,6 +73,7 @@ export function DashboardRouteState({
   onBackgroundToggle,
   backgroundEnabled,
   notFound = false,
+  skeleton = false,
 }: {
   settings: AdminSettings
   message: string
@@ -85,10 +86,12 @@ export function DashboardRouteState({
   backgroundEnabled: boolean
   /** Not-found pages offer the same back control as the detail pages. */
   notFound?: boolean
+  /** Home first load: render the overview well with placeholders so the card does not resize. */
+  skeleton?: boolean
 }) {
   return (
-    <div className="kulin-container route-state-container">
-      <section className={`home-top-card route-state-panel${isAdmin ? ' is-admin' : ''}`}>
+    <div className={skeleton ? 'kulin-container' : 'kulin-container route-state-container'}>
+      <section className={skeleton ? 'home-top-card home-overview-card' : `home-top-card route-state-panel${isAdmin ? ' is-admin' : ''}`} aria-busy={skeleton || undefined}>
         <DashboardHeader
           settings={settings}
           onHome={onHome}
@@ -106,9 +109,27 @@ export function DashboardRouteState({
             </button>
           </div>
         )}
-        {message !== '' && <div className={`route-state-card${isError ? ' is-error' : ''}`}>{message}</div>}
+        {skeleton ? <HomeSummarySkeleton label={message} /> : message !== '' && <div className={`route-state-card${isError ? ' is-error' : ''}`}>{message}</div>}
       </section>
     </div>
+  )
+}
+
+const skeletonMetrics = [
+  ['status', '在线节点'], ['cost', '月均消费'], ['total home-summary__metric--upload', '累计发送'],
+  ['total home-summary__metric--download', '累计接收'], ['rate home-summary__metric--upload', '上传'], ['rate home-summary__metric--download', '下载'],
+] as const
+
+function HomeSummarySkeleton({ label }: { label: string }) {
+  return (
+    <section className="home-summary z-well is-skeleton" aria-label={label}>
+      {skeletonMetrics.map(([kind, text]) => (
+        <div key={text} className={`home-summary__metric home-summary__metric--${kind}`}>
+          <div className="home-summary__metric-label"><span className="home-summary__metric-icon" aria-hidden="true" /><span>{text}</span></div>
+          <div className="home-summary__metric-value"><strong>--</strong></div>
+        </div>
+      ))}
+    </section>
   )
 }
 
@@ -433,7 +454,7 @@ export function App() {
         </div>
       )}
 
-      {route.kind !== 'admin' && state.kind === 'loading' && <DashboardRouteState {...routeStateProps} message="正在读取 Controller API…" />}
+      {route.kind !== 'admin' && state.kind === 'loading' && <DashboardRouteState {...routeStateProps} skeleton={route.kind === 'home'} message="正在读取 Controller API…" />}
       {route.kind !== 'admin' && state.kind === 'error' && <DashboardRouteState {...routeStateProps} isError message={`API 读取失败：${state.message}`} />}
 
       {state.kind === 'ready' && route.kind === 'node' && selectedNode && (
