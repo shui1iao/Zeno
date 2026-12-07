@@ -55,11 +55,9 @@
   /* Materials. */
   --z-card-ring: light-dark(rgba(15, 23, 42, .055), rgba(148, 163, 184, .14));
   --z-card-top-edge: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, .05));
-  /* Grouping inside a card, no outline. Never a translucent dark tint: over a
-     wallpaper that picks up the wallpaper's hue and turns muddy. Plain pages
-     get a clean cool-grey pane; with a wallpaper the pane is frosted lighter
-     glass instead (rule below). */
-  --z-well-bg: light-dark(rgb(241, 244, 248), rgba(255, 255, 255, .05));
+  /* Groups inside a card are separated by hairlines and spacing only: no
+     fill, no box (fills picked up the wallpaper and looked muddy). */
+  --z-well-bg: transparent;
   --z-well-ring: transparent;
   --z-hairline: light-dark(rgba(15, 23, 42, .075), rgba(148, 163, 184, .13));
 
@@ -159,17 +157,13 @@
   }
 }
 
-:root:has(.kulin-shell[data-background='on']) {
-  --z-well-bg: light-dark(rgba(255, 255, 255, .62), rgba(255, 255, 255, .07));
-}
 
-/* ---------------------------------------------------------------- Well
-   An inset group inside a card: faint sunken tint, hairline ring, a soft
-   inner shade along the top edge. Content inside is split by hairlines. */
+/* ---------------------------------------------------------------- Group
+   A group inside a card: one hairline above it, hairlines between its items. */
 .z-well {
-  border-radius: var(--radius-field);
-  background: var(--z-well-bg);
-  box-shadow: inset 0 0 0 1px var(--z-well-ring);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 1px var(--z-hairline);
 }
 
 /* ---------------------------------------------------------------- Buttons

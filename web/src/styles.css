@@ -301,13 +301,14 @@ svg { display: block; }
   align-items: flex-start;
   justify-content: center;
   gap: 9px;
-  padding: 14px 16px 15px;
+  padding: 14px 16px 2px;
   font-size: 12px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
 }
 .home-summary__metric + .home-summary__metric { box-shadow: inset 1px 0 var(--z-hairline); }
+.home-summary__metric:first-child { padding-left: 2px; }
 .home-summary__metric--status { --summary-accent: var(--metric-green); }
 .home-summary__metric--cost { --summary-accent: var(--metric-gold); }
 .home-summary__metric--upload { --summary-accent: var(--metric-blue); }
@@ -600,7 +601,7 @@ svg { display: block; }
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 9px 11px;
+  padding: 9px 4px;
   color: var(--metric-accent);
   font-size: 11.5px;
 }
@@ -626,7 +627,7 @@ svg { display: block; }
   grid-template-columns: minmax(108px, auto) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  padding: 10px 11px;
+  padding: 10px 4px;
   box-shadow: inset 0 1px var(--z-hairline);
   font-size: 11.5px;
 }
@@ -814,8 +815,8 @@ svg { display: block; }
   padding: 0;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: var(--z-well-bg);
-  box-shadow: inset 0 0 0 1px var(--z-well-ring);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--z-hairline);
 }
 .latency-target-grid button {
   position: relative;
@@ -1026,6 +1027,7 @@ svg { display: block; }
   .home-summary__metric:nth-child(n + 3) { box-shadow: inset 0 1px var(--z-hairline); }
   .home-summary__metric:nth-child(2n):nth-child(n + 3) { box-shadow: inset 1px 0 var(--z-hairline), inset 0 1px var(--z-hairline); }
   .home-summary__metric { gap: 7px; padding: 10px 11px 11px; }
+  .home-summary__metric:nth-child(odd) { padding-left: 2px; }
   .home-summary__metric-label { gap: 6px; font-size: 11px; }
   .home-summary__metric-icon,
   .home-summary__status-dot { width: 16px; height: 16px; border-radius: 5px; }
@@ -1072,7 +1074,7 @@ svg { display: block; }
   .home-view-toggle { margin-left: 2px; grid-template-columns: repeat(2, 30px); }
   .kulin-node-card { padding: 16px 14px 14px; }
   .node-metric,
-  .node-health-metric { padding-inline: 10px; }
+  .node-health-metric { padding-inline: 4px; }
   .resource-history-header { padding: 12px 12px 10px; flex-direction: row; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
   .resource-multiples { grid-template-columns: minmax(0, 1fr); }
   .resource-multiple { padding: 10px 12px 4px; }
