@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchNodeLatency, fetchNodeState, nodeLatencySnapshotKey, normalizeSettings, normalizeNodeLatency, normalizeNodeState, normalizeSummary, peekPrefetchedNodeLatency, peekPrefetchedNodeState, prefetchNodeLatency, prefetchNodeState } from './client'
 import { clearStoredAdminToken, loadStoredAdminToken, rememberAdminToken } from '../lib/adminToken'
+import { primeNodeLatency } from './nodeHistoryPrefetch'
 
 describe('normalizeSummary', () => {
   it('maps controller snake_case JSON into frontend camelCase models', () => {
@@ -132,6 +133,26 @@ describe('prefetchNodeLatency', () => {
     globalThis.fetch = originalFetch
     vi.useRealTimers()
     vi.restoreAllMocks()
+  })
+
+  it('starts intent HTTP before the detail parser loads and shares one result with the controller', async () => {
+    const payload = { node_id: 'intent-node', range: '1d', points: [] }
+    globalThis.fetch = vi.fn(async () => Response.json(payload))
+    let release!: () => void
+    const parserReady = new Promise<void>((resolve) => { release = resolve })
+    const primed = primeNodeLatency('intent-node', async (raw) => {
+      await parserReady
+      return normalizeNodeLatency(raw)
+    })
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1)
+    const repeated = prefetchNodeLatency('intent-node', '1d')
+    const opened = fetchNodeLatency('intent-node', '1d')
+    expect(repeated).toBe(primed)
+    release()
+    const data = await opened
+    expect(data).toEqual(normalizeNodeLatency(payload))
+    expect(peekPrefetchedNodeLatency('intent-node')).toBe(data)
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1)
   })
 
   it('reuses the route prefetch when the detail controller requests the same chart', async () => {

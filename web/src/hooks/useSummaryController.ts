@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchSummary, subscribeSummary, type SummaryData } from '../api/publicClient'
+import { fetchSummary, subscribeSummary, type SummaryData } from '../api/summaryClient'
 import { detailHttpFallbackDelayMs } from '../lib/detailTiming'
 import { flushScheduledSummaryWrite, loadStoredSummary, scheduleRememberSummary } from '../lib/summaryCache'
 import { startResilientLiveData } from '../lib/resilientLive'

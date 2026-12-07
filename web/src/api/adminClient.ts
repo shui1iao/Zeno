@@ -6,7 +6,7 @@ import type { AdminAlertRuleUpdateInput, AdminAlertRulesData, AdminNodeCreateInp
 export type { AdminAlertRuleUpdateInput, AdminAlertRulesData, AdminNodeCreateInput, AdminNodesData, AdminNodeUpdateInput, AdminNotificationChannelCreateInput, AdminNotificationChannelsData, AdminNotificationChannelUpdateInput, AdminProbeTargetInput, AdminProbeTargetsData, AdminProbeTargetUpdateInput, AdminSettingsUpdateInput, ApiAdminAlertRuleResponse, ApiAdminNodeInstallCommandResponse, ApiAdminNodeResponse, ApiAdminNotificationChannelResponse, ApiAdminNotificationTestResponse, ApiAdminProbeTargetResponse, ApiAdminSettingsResponse, ApiAdminNodesResponse, ApiAdminProbeTargetsResponse, ApiAdminNotificationChannelsResponse, ApiAdminAlertRulesResponse } from './apiTypes'
 export { fetchAdminAccount, loginAdmin, logoutAdmin, updateAdminAccount } from './adminSession'
 export type { AdminAccountData, AdminLoginData } from './adminSession'
-export { fetchPublicSettings } from './publicClient'
+export { fetchPublicSettings } from './summaryClient'
 export { normalizeAdminAlertRules, normalizeAdminNodes, normalizeAdminNotificationChannels, normalizeAdminProbeTargets } from './adminNormalizers'
 
 export async function fetchAdminSettings(adminToken: string, signal?: AbortSignal): Promise<AdminSettings> {

@@ -14,7 +14,7 @@ import { HomeRegionFilter, HomeTopPanel, rememberHomeView, storedHomeView, type 
 import type { AdminDashboardContainerProps } from './components/admin/AdminDashboard'
 import type { NodeDetailRouteProps } from './components/NodeDetailRoute'
 import type { DashboardRoute } from './lib/route'
-import { prefetchNodeLatency } from './api/publicClient'
+import { primeNodeLatency } from './api/nodeHistoryPrefetch'
 import { BackIcon } from './components/icons'
 import { sumValues } from './lib/number'
 import { pinWallpaperHeight } from './lib/wallpaperHeight'
@@ -41,7 +41,7 @@ const LazyNodeDetailRoute = lazy(() => loadNodeDetailRouteModule().then((module)
 let preloadedAdminDashboard: ComponentType<AdminDashboardContainerProps> | null = null
 let preloadedNodeDetailRoute: ComponentType<NodeDetailRouteProps> | null = null
 let adminRoutePreload: Promise<void> | null = null
-let nodeDetailRoutePreload: Promise<void> | null = null
+let nodeDetailRoutePreload: ReturnType<typeof loadNodeDetailRouteModule> | null = null
 
 export async function preloadAdminRoute(): Promise<void> {
   if (adminRoutePreload === null) {
@@ -55,16 +55,29 @@ export async function preloadAdminRoute(): Promise<void> {
   return adminRoutePreload
 }
 
-export async function preloadNodeDetailRoute(): Promise<void> {
+function loadNodeDetail() {
   if (nodeDetailRoutePreload === null) {
     nodeDetailRoutePreload = loadNodeDetailRouteModule()
-      .then((detailModule) => { preloadedNodeDetailRoute = detailModule.NodeDetailRoute })
+      .then((detailModule) => {
+        preloadedNodeDetailRoute = detailModule.NodeDetailRoute
+        return detailModule
+      })
       .catch((error: unknown) => {
         nodeDetailRoutePreload = null
         throw error
       })
   }
   return nodeDetailRoutePreload
+}
+
+export async function preloadNodeDetailRoute(): Promise<void> {
+  await loadNodeDetail()
+}
+
+function preloadNodeIntent(nodeId: string) {
+  const detail = loadNodeDetail()
+  void detail.catch(() => {})
+  void primeNodeLatency(nodeId, async (input) => (await detail).normalizeNodeLatency(input)).catch(() => {})
 }
 
 export function DashboardRouteState({
@@ -251,8 +264,7 @@ export function App() {
     if (nodeRouteId === null) return
     // Start both the detail surface and its initial chart request as soon as the
     // route is known. The controller reuses this request without changing data.
-    void preloadNodeDetailRoute().catch(() => {})
-    void prefetchNodeLatency(nodeRouteId, '1d').catch(() => {})
+    preloadNodeIntent(nodeRouteId)
   }, [nodeRouteId])
 
   useEffect(() => {
@@ -422,11 +434,6 @@ export function App() {
       })
   }, [preloadAdmin])
   const preloadAdminIntent = useCallback(() => { void preloadAdmin().catch(() => {}) }, [preloadAdmin])
-  const preloadNodeIntent = useCallback((nodeId: string) => {
-    // Prime the module cache without replacing an already mounted lazy route.
-    void preloadNodeDetailRoute().catch(() => {})
-    void prefetchNodeLatency(nodeId, '1d').catch(() => {})
-  }, [])
   const handleAdminReadyStateChange = useCallback((ready: boolean) => {
     adminSurfaceReadyRef.current = ready
     setAdminSurfaceReady(ready)

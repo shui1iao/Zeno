@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
-import { fetchPublicSettings } from '../api/publicClient'
+import { fetchPublicSettings } from '../api/summaryClient'
 import { defaultSettings } from '../lib/appearance'
 import { isFiniteNumber } from '../lib/number'
 import type { AdminSettings } from '../types'

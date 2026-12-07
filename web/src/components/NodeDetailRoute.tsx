@@ -6,6 +6,8 @@ import type { HomeCardNode, LatencyPoint } from '../types'
 import { LatencyDetail } from './LatencyDetail'
 import '../styles/detail.css'
 
+export { normalizeNodeLatency } from '../api/nodeDetailNormalizers'
+
 export interface NodeDetailRouteProps {
   node: HomeCardNode
   summary: SummaryData | null

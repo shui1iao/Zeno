@@ -193,6 +193,7 @@ describe('HomeTopPanel', () => {
       '--foreground': '#f1f5f9',
       '--muted': '#bcc7d5',
       '--border': 'rgba(148, 163, 184, 0.276)',
+      '--z-card-ring': 'rgba(148, 163, 184, 0.383)',
       '--page-surface': 'rgba(17, 26, 44, 0.580)',
       '--admin-secondary-surface': 'rgb(17, 26, 44)',
       '--surface-strong': 'transparent',
