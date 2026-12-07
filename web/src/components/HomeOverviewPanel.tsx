@@ -1,4 +1,4 @@
-import { memo, useCallback, useId, useRef, useState, type CSSProperties } from 'react'
+import { memo, useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { DashboardHeader } from './DashboardHeader'
 import { ServerFlag } from './ServerFlag'
@@ -129,14 +129,15 @@ interface HomeRegionFilterProps {
 
 export const HomeRegionFilter = memo(function HomeRegionFilter({ regions, activeRegion, onChange, counts, view, onViewChange }: HomeRegionFilterProps) {
   const options = ['ALL', ...regions]
+  const thumb = useRegionThumb(activeRegion, options.length)
   return (
     <nav className="region-filter-bar" aria-label="服务器地区筛选">
-      <div className="region-filter-buttons" aria-label="服务器地区">
+      <div ref={thumb.listRef} className="region-filter-buttons" aria-label="服务器地区" style={thumb.style} data-thumb={thumb.style ? 'on' : undefined}>
         {options.map((region) => (
           <button
             key={region}
             type="button"
-            className={region === 'ALL' ? 'z-chip region-filter-all' : 'z-chip'}
+            className={region === 'ALL' ? 'region-filter-all' : undefined}
             data-value={region}
             aria-label={region === 'ALL' ? '全部' : `筛选 ${region} 地区`}
             title={region === 'ALL' ? undefined : region}
@@ -154,6 +155,34 @@ export const HomeRegionFilter = memo(function HomeRegionFilter({ regions, active
     </nav>
   )
 })
+
+/** Measures the selected region chip so one accent thumb can slide (and wrap) to it. */
+function useRegionThumb(activeRegion: string, count: number) {
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const [style, setStyle] = useState<CSSProperties | undefined>(undefined)
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return undefined
+    let frame = 0
+    const measure = () => {
+      const active = list.querySelector<HTMLElement>('button[aria-pressed="true"]')
+      if (!active) { setStyle(undefined); return }
+      setStyle({
+        '--region-thumb-x': `${active.offsetLeft}px`,
+        '--region-thumb-y': `${active.offsetTop}px`,
+        '--region-thumb-w': `${active.offsetWidth}px`,
+        '--region-thumb-h': `${active.offsetHeight}px`,
+      } as CSSProperties)
+    }
+    const schedule = () => { window.cancelAnimationFrame(frame); frame = window.requestAnimationFrame(measure) }
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
+    observer?.observe(list)
+    window.addEventListener('resize', schedule)
+    return () => { window.cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize', schedule) }
+  }, [activeRegion, count])
+  return { listRef, style }
+}
 
 function ViewGridIcon() {
   return (
@@ -222,7 +251,7 @@ function HomeTrafficSummary({ direction, kind, rate, total }: HomeTrafficSummary
           <span>{isUpload ? '上传' : '下载'}</span>
         </div>
         <div className="home-summary__metric-value home-summary__metric-value--rate">
-          <strong key={rate.value}>{rate.value}</strong>
+          <strong>{rate.value}</strong>
           <span>{rate.unit}</span>
         </div>
       </div>
@@ -235,7 +264,7 @@ function HomeTrafficSummary({ direction, kind, rate, total }: HomeTrafficSummary
         <span>{isUpload ? '累计发送' : '累计接收'}</span>
       </div>
       <div className="home-summary__metric-value home-summary__metric-value--total">
-        <strong key={total.value}>{total.value}</strong>
+        <strong>{total.value}</strong>
         <span>{total.unit}</span>
       </div>
     </div>
@@ -325,7 +354,7 @@ export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, o
           <span>在线节点</span>
         </div>
         <div className="home-summary__metric-value home-summary__metric-value--status">
-          <strong key={onlineCount}>{onlineCount}</strong>
+          <strong>{onlineCount}</strong>
           <span>/ {totalCount}</span>
           {nodes && <HomeStatusMatrix nodes={nodes} onOpenNode={onOpenNode} />}
         </div>
@@ -336,7 +365,7 @@ export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, o
           <span>月均消费</span>
         </div>
         <div className="home-summary__metric-value home-summary__metric-value--cost">
-          <strong key={monthlyCostText}>{monthlyCostText}</strong>
+          <strong>{monthlyCostText}</strong>
         </div>
       </div>
       <HomeTrafficSummary direction="upload" kind="total" rate={uploadRate} total={totalBytesParts(totalUp)} />

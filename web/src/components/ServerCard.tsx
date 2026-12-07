@@ -346,7 +346,7 @@ function UsageBar({ tone, label, valueText, percent, detail }: { tone: ResourceT
         <span className="usage-row__label">
           <span>{label}</span>
         </span>
-        <strong key={valueText}>{valueText}</strong>
+        <strong>{valueText}</strong>
       </div>
       <UsageTrack label={label} percent={percent} />
       {detail !== undefined && <span className="usage-row__detail">{detail}</span>}
@@ -392,7 +392,7 @@ function Metric({ tone, icon, label, value }: { tone: MetricTone; icon: ReactNod
   return (
     <div className={`node-metric metric-${tone}`}>
       <MetricHeading icon={icon} label={label} />
-      <strong key={value}>{value}</strong>
+      <strong>{value}</strong>
     </div>
   )
 }

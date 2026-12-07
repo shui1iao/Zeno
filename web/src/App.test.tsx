@@ -168,7 +168,6 @@ describe('HomeTopPanel', () => {
     expect(html).toContain('aria-label="服务器地区筛选"')
     expect(html).toContain('class="region-filter-buttons"')
     expect(html).not.toContain('sliding-selector')
-    expect(html).not.toContain('--slider-')
     const selected = renderToStaticMarkup(<HomeRegionFilter regions={['HK', 'JP']} activeRegion="JP" onChange={() => {}} />)
     expect(selected.match(/aria-pressed="true"/g)).toHaveLength(1)
     expect(selected).toMatch(/data-value="JP"[^>]*aria-pressed="true"/)

@@ -65,7 +65,7 @@ describe('one shared design system', () => {
   it('keeps meters flat and coloured by usage', () => {
     expect(rulesFor(system, '.usage-fill').background).toBe('var(--z-meter)')
     expect(rulesFor(system, '.usage-fill')['box-shadow']).toBeUndefined()
-    expect(system).toContain('@keyframes z-meter-in')
+    expect(system).not.toContain('@keyframes z-meter-in')
   })
 
   it('paints controls, meters and cells flat: no bevels, sheens or inner highlights', () => {

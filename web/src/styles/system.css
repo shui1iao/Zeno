@@ -98,7 +98,8 @@
 .monitor-panel {
   position: relative;
   border: 0;
-  border-radius: var(--radius-panel);
+  /* Every outer card shares the one admin-controlled corner radius. */
+  border-radius: var(--radius-panel) !important;
   background: var(--page-surface);
   color: var(--foreground);
   box-shadow: var(--z-elev-1), inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
@@ -367,20 +368,14 @@
   border-radius: inherit;
   transform-origin: left center;
   background: var(--z-meter);
+  /* Only real changes animate; mounting a page never replays the bars. */
   transition: transform var(--z-dur-4) var(--z-ease);
-  animation: z-meter-in var(--z-dur-4) var(--z-ease) both;
 }
 .usage-fill.is-good { --z-meter: var(--z-good); }
 .usage-fill.is-warning { --z-meter: var(--z-warn); }
 .usage-fill.is-danger { --z-meter: var(--z-bad); }
 .usage-fill.is-empty { --z-meter: color-mix(in srgb, var(--blue) 36%, transparent); }
-@keyframes z-meter-in { from { transform: translateX(-100%); } }
 
-/* ---------------------------------------------------------------- Live value
-   Live readings are keyed by their text, so a changed value remounts and
-   settles in; nothing else on the card moves. */
-:is(.z-num, .home-summary__metric-value strong, .usage-row__meta strong, .node-metric strong) { animation: z-num-in var(--z-dur-3) var(--z-ease); }
-@keyframes z-num-in { from { opacity: .5; } }
 
 /* ---------------------------------------------------------------- Overlays
    Popovers, menus, dialogs: one material, one shadow, one entrance. */
@@ -474,6 +469,7 @@
 
 /* ---------------------------------------------------------------- Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  .region-filter-buttons::before { transition: none !important; }
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
@@ -481,3 +477,45 @@
   }
   .z-dot.is-online::after { display: none; }
 }
+
+/* ---------------------------------------------------------------- Region slider
+   One accent thumb slides to the selected region chip (and across wrapped rows). */
+.region-filter-buttons { position: relative; isolation: isolate; }
+.region-filter-buttons[data-thumb='on']::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: var(--region-thumb-w);
+  height: var(--region-thumb-h);
+  border-radius: var(--radius-field);
+  background: var(--z-accent-fill);
+  box-shadow: var(--z-accent-shadow);
+  transform: translate(var(--region-thumb-x), var(--region-thumb-y));
+  pointer-events: none;
+  transition: transform var(--z-dur-3) var(--z-ease-spring), width var(--z-dur-3) var(--z-ease), height var(--z-dur-3) var(--z-ease);
+}
+.region-filter-buttons > button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+  font: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: color var(--z-dur-2) var(--z-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .region-filter-buttons > button:hover:not([aria-pressed='true']) { color: var(--foreground); }
+}
+.region-filter-buttons > button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--blue) 52%, transparent); }
+.region-filter-buttons > button[aria-pressed='true'] { color: #fff; }
+/* Before the first measurement (or without JS layout) the selected chip paints itself. */
+.region-filter-buttons:not([data-thumb='on']) > button[aria-pressed='true'] { background: var(--z-accent-fill); }

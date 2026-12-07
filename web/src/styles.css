@@ -111,6 +111,8 @@ svg { display: block; }
   box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);
 }
 .kulin-shell[data-theme='dark'][data-background='on']::before { box-shadow: inset 0 0 0 100vmax var(--zeno-dark-bg-veil); }
+/* With a wallpaper there is nothing to reveal past the page edges. */
+:root:has(.kulin-shell[data-background='on']) { overscroll-behavior-y: none; }
 .kulin-shell > * { position: relative; z-index: 1; }
 .kulin-shell > .page-heading { position: absolute; }
 
@@ -203,8 +205,6 @@ svg { display: block; }
   margin: 24px auto 0;
   padding: 18px 24px;
   overflow: hidden;
-  border-radius: var(--radius-card);
-  --z-surface-radius: var(--radius-card);
   color: var(--muted);
   font-weight: 500;
 }
@@ -436,8 +436,6 @@ svg { display: block; }
   gap: 8px;
   padding: 0 7px 0 0;
   overflow: hidden;
-  border-radius: var(--radius-card);
-  --z-surface-radius: var(--radius-card);
 }
 .region-filter-buttons {
   display: flex;
@@ -470,7 +468,7 @@ svg { display: block; }
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.region-filter-buttons > button[aria-pressed='true'] .region-count { background: color-mix(in srgb, var(--blue) 16%, transparent); color: inherit; }
+.region-filter-buttons > button[aria-pressed='true'] .region-count { background: rgba(255, 255, 255, .22); color: #fff; }
 .region-filter-buttons .server-flag { width: 21px; height: 15px; flex: none; font-size: 16px; }
 .home-view-toggle { flex: none; grid-template-columns: repeat(2, 34px); }
 .home-view-toggle > button { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
@@ -496,8 +494,6 @@ svg { display: block; }
   display: flex;
   flex-direction: column;
   padding: 18px;
-  border-radius: var(--radius-card);
-  --z-surface-radius: var(--radius-card);
   cursor: pointer;
   outline: 0;
   transition: top var(--z-dur-3) var(--z-ease), box-shadow var(--z-dur-3) var(--z-ease);
@@ -858,7 +854,7 @@ svg { display: block; }
 .latency-target-grid button[data-active='true'] {
   background: var(--z-accent-soft);
   color: var(--foreground);
-  box-shadow: inset 0 0 0 1px var(--z-accent-ring);
+  box-shadow: none;
 }
 .latency-target-grid button[data-active='true'] span,
 .latency-target-grid button[data-active='true'] em { color: var(--muted); }
@@ -999,7 +995,15 @@ svg { display: block; }
     gap: 12px;
   }
   .kulin-shell :is(button, a, label, [role='button'], [role='link'], [role='option'], [role='menuitemradio']):focus:not(:focus-visible) { outline: none; }
+  /* Size to the large viewport so the wallpaper also fills the area under the
+     status bar and the collapsing browser toolbars, never leaving white bands. */
   .kulin-shell[data-background='on']::before {
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
     background-image: var(--zeno-mobile-background-image, var(--zeno-desktop-background-image, none));
     -webkit-filter: none;
     filter: none;
