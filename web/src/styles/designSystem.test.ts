@@ -52,7 +52,7 @@ describe('one shared design system', () => {
     }
     expect(system).toContain('-webkit-filter: var(--zeno-card-filter, blur(var(--zeno-card-blur)));')
     expect(system).toContain('box-shadow: inset 0 0 0 100vmax var(--zeno-background-overlay-color);')
-    expect(system).toContain('background: linear-gradient(180deg, var(--z-card-sheen), transparent 140px), var(--page-surface);')
+    expect(system).toContain('background: var(--page-surface);')
   })
 
   it('keeps controls transparent at rest; only hover and selection add accent', () => {
@@ -63,12 +63,21 @@ describe('one shared design system', () => {
     expect(system).toMatch(/\.z-chip:is\(\[aria-pressed='true'\][^)]*\)\s*\{[^}]*background: var\(--z-accent-soft\);/)
   })
 
-  it('keeps meters coloured by usage with a same-hue sheen', () => {
-    expect(rulesFor(system, '.usage-fill').background).toBe('linear-gradient(180deg, color-mix(in srgb, var(--z-meter) 72%, #ffffff), var(--z-meter) 70%)')
+  it('keeps meters flat and coloured by usage', () => {
+    expect(rulesFor(system, '.usage-fill').background).toBe('var(--z-meter)')
+    expect(rulesFor(system, '.usage-fill')['box-shadow']).toBeUndefined()
     expect(system).toContain('@keyframes z-meter-in')
   })
 
-  it('uses only linear same-hue gradients, no radial glows', () => {
+  it('paints controls, meters and cells flat: no bevels, sheens or inner highlights', () => {
+    for (const [file, css] of Object.entries({ system, ...pages })) {
+      expect(css, file).not.toMatch(/inset 0 1px 0 rgba\(255, 255, 255, \.[1-9]/)
+      expect(css, file).not.toContain('--z-well-shade')
+    }
+    expect(system).toContain('--z-accent-fill: var(--blue);')
+  })
+
+  it('uses no radial glows', () => {
     for (const [file, css] of Object.entries({ system, ...pages })) {
       expect(css, file).not.toContain('radial-gradient')
     }

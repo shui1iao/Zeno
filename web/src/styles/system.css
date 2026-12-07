@@ -49,11 +49,9 @@
 
   /* Materials. */
   --z-card-ring: light-dark(rgba(15, 23, 42, .055), rgba(148, 163, 184, .14));
-  --z-card-sheen: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, .04));
-  --z-card-top-edge: light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .07));
+  --z-card-top-edge: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, .05));
   --z-well-bg: light-dark(rgba(15, 23, 42, .034), rgba(2, 6, 23, .3));
   --z-well-ring: light-dark(rgba(15, 23, 42, .045), rgba(148, 163, 184, .1));
-  --z-well-shade: light-dark(rgba(15, 23, 42, .035), rgba(0, 0, 0, .28));
   --z-hairline: light-dark(rgba(15, 23, 42, .075), rgba(148, 163, 184, .13));
 
   /* Accent ramp from the theme colour. */
@@ -62,8 +60,10 @@
   --z-accent-soft: color-mix(in srgb, var(--blue) 12%, transparent);
   --z-accent-softer: color-mix(in srgb, var(--blue) 7%, transparent);
   --z-accent-ring: color-mix(in srgb, var(--blue) 26%, transparent);
-  --z-accent-fill: linear-gradient(180deg, color-mix(in srgb, var(--blue) 80%, #ffffff), var(--blue) 92%);
-  --z-accent-shadow: 0 1px 1px color-mix(in srgb, var(--blue) 30%, transparent), 0 6px 14px -8px color-mix(in srgb, var(--blue) 80%, transparent);
+  /* Flat accent fills: depth comes from elevation, never from bevels or sheen. */
+  --z-accent-fill: var(--blue);
+  --z-accent-hover: color-mix(in srgb, var(--blue) 88%, #ffffff);
+  --z-accent-shadow: 0 1px 2px rgba(var(--z-shadow-rgb), calc(.1 * var(--z-shadow-k)));
   --z-focus-ring: 0 0 0 3px color-mix(in srgb, var(--blue) 24%, transparent);
 
   /* Semantic colours (status only). */
@@ -82,8 +82,7 @@
   --z-accent-soft: color-mix(in srgb, var(--blue) 22%, transparent);
   --z-accent-softer: color-mix(in srgb, var(--blue) 12%, transparent);
   --z-accent-ring: color-mix(in srgb, var(--blue) 46%, transparent);
-  --z-accent-fill: linear-gradient(180deg, color-mix(in srgb, var(--blue) 84%, #ffffff), color-mix(in srgb, var(--blue) 92%, #000000));
-  --z-accent-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 6px 16px -8px color-mix(in srgb, var(--blue) 90%, transparent);
+  --z-accent-hover: color-mix(in srgb, var(--blue) 84%, #ffffff);
   --z-focus-ring: 0 0 0 3px color-mix(in srgb, var(--blue) 40%, transparent);
 }
 
@@ -127,7 +126,7 @@
   z-index: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: linear-gradient(180deg, var(--z-card-sheen), transparent 140px), var(--page-surface);
+  background: var(--page-surface);
   box-shadow: inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
 }
 :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) > * {
@@ -143,7 +142,7 @@
   :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::before { content: none; }
   :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel) {
     isolation: auto;
-    background: linear-gradient(180deg, var(--z-card-sheen), transparent 140px), var(--page-surface);
+    background: var(--page-surface);
     box-shadow: var(--z-elev-1), inset 0 0 0 1px var(--z-card-ring), inset 0 1px 0 var(--z-card-top-edge);
   }
   :is(.z-surface, .home-top-card, .region-filter-bar, .state-panel, .kulin-node-card, .monitor-panel)::after { content: none; }
@@ -159,7 +158,7 @@
 .z-well {
   border-radius: var(--radius-field);
   background: var(--z-well-bg);
-  box-shadow: inset 0 0 0 1px var(--z-well-ring), inset 0 1px 2px var(--z-well-shade);
+  box-shadow: inset 0 0 0 1px var(--z-well-ring);
 }
 
 /* ---------------------------------------------------------------- Buttons
@@ -212,14 +211,14 @@
   border-color: transparent;
   background: var(--z-accent-fill);
   color: #fff;
-  box-shadow: var(--z-accent-shadow), inset 0 1px 0 rgba(255, 255, 255, .22);
+  box-shadow: var(--z-accent-shadow);
 }
 .z-btn--danger { border-color: color-mix(in srgb, var(--z-bad) 34%, var(--border)); color: var(--z-bad); }
 .z-btn--danger.z-btn--solid {
   border-color: transparent;
-  background: linear-gradient(180deg, #f87171, #e53e3e 92%);
+  background: var(--z-bad);
   color: #fff;
-  box-shadow: 0 1px 1px rgba(220, 38, 38, .3), 0 6px 14px -8px rgba(220, 38, 38, .8), inset 0 1px 0 rgba(255, 255, 255, .22);
+  box-shadow: var(--z-accent-shadow);
 }
 .z-btn.is-on,
 .z-btn[aria-pressed='true'],
@@ -234,9 +233,9 @@
 @media (hover: hover) and (pointer: fine) {
   .z-btn:not(:disabled):hover { border-color: var(--z-accent-ring); color: var(--z-accent-ink); }
   .z-btn--quiet:not(:disabled):hover { border-color: transparent; }
-  .z-btn--primary:not(:disabled):hover { color: #fff; filter: brightness(1.06); box-shadow: var(--z-accent-shadow), 0 10px 22px -12px var(--blue), inset 0 1px 0 rgba(255, 255, 255, .26); }
+  .z-btn--primary:not(:disabled):hover { color: #fff; background: var(--z-accent-hover); }
   .z-btn--danger:not(:disabled):hover { border-color: color-mix(in srgb, var(--z-bad) 60%, var(--border)); color: var(--z-bad); }
-  .z-btn--danger.z-btn--solid:not(:disabled):hover { color: #fff; filter: brightness(1.06); }
+  .z-btn--danger.z-btn--solid:not(:disabled):hover { color: #fff; background: color-mix(in srgb, var(--z-bad) 88%, #ffffff); }
 }
 .z-btn:not(:disabled):active { transform: scale(.96); }
 
@@ -271,7 +270,7 @@
   height: var(--selector-height);
   border-radius: var(--selector-inner-radius);
   background: var(--z-accent-fill);
-  box-shadow: var(--z-accent-shadow), inset 0 1px 0 rgba(255, 255, 255, .22);
+  box-shadow: var(--z-accent-shadow);
   pointer-events: none;
   transition: top var(--z-dur-3) var(--z-ease-spring), left var(--z-dur-3) var(--z-ease-spring), width var(--z-dur-3) var(--z-ease);
 }
@@ -396,17 +395,16 @@
 .z-pill.is-warning { --z-pill: var(--metric-orange, #f97316); }
 
 /* ---------------------------------------------------------------- Meter
-   Resource bar: sunken track, rounded fill with a vertical sheen. The fill
-   colour follows usage (≤60 green, >60 orange, >90 red). */
+   Resource bar: slim flat track, flat rounded fill. The fill colour follows
+   usage (≤60 green, >60 orange, >90 red). */
 .usage-track {
   position: relative;
   width: 100%;
-  height: 8px;
+  height: 6px;
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--usage-track-bg);
-  box-shadow: inset 0 1px 1.5px var(--z-well-shade);
 }
 .usage-fill {
   --z-meter: color-mix(in srgb, var(--blue) 36%, transparent);
@@ -414,15 +412,14 @@
   width: 100%;
   border-radius: inherit;
   transform-origin: left center;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--z-meter) 72%, #ffffff), var(--z-meter) 70%);
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--z-meter) 70%, #000000 30%);
+  background: var(--z-meter);
   transition: transform var(--z-dur-4) var(--z-ease);
   animation: z-meter-in var(--z-dur-4) var(--z-ease) both;
 }
 .usage-fill.is-good { --z-meter: var(--z-good); }
 .usage-fill.is-warning { --z-meter: var(--z-warn); }
 .usage-fill.is-danger { --z-meter: var(--z-bad); }
-.usage-fill.is-empty { --z-meter: color-mix(in srgb, var(--blue) 36%, transparent); box-shadow: none; }
+.usage-fill.is-empty { --z-meter: color-mix(in srgb, var(--blue) 36%, transparent); }
 @keyframes z-meter-in { from { transform: translateX(-100%); } }
 
 /* ---------------------------------------------------------------- Live value
@@ -552,7 +549,6 @@
   color: var(--foreground);
   font: inherit;
   font-size: 14px;
-  box-shadow: inset 0 1px 1.5px var(--z-well-shade);
   transition: var(--z-transition-control);
 }
 .z-field:focus-visible { outline: none; border-color: color-mix(in srgb, var(--blue) 60%, var(--border)); box-shadow: var(--z-focus-ring); }

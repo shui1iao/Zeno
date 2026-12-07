@@ -149,7 +149,7 @@
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--z-well-bg);
-  box-shadow: inset 0 0 0 1px var(--z-well-ring), inset 0 1px 2px var(--z-well-shade);
+  box-shadow: inset 0 0 0 1px var(--z-well-ring);
 }
 .admin-list > :first-child { border-top: 0; }
 .admin-workspace-panel .admin-list {
@@ -313,7 +313,7 @@
   transition: left var(--z-dur-3) var(--z-ease-spring), background-color var(--z-dur-2) var(--z-ease);
 }
 .admin-switch[aria-checked='true'] { background: var(--z-accent-fill); border-color: transparent; box-shadow: var(--z-accent-shadow); }
-.admin-switch[aria-checked='true']::after { left: 16px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .25); }
+.admin-switch[aria-checked='true']::after { left: 16px; background: #fff; }
 .admin-switch:disabled { cursor: wait; opacity: .6; }
 .admin-switch:focus-visible { outline: 2px solid color-mix(in srgb, var(--blue) 55%, transparent); outline-offset: 2px; }
 .admin-notification-list .admin-row-actions.admin-icon-actions {
@@ -672,7 +672,7 @@
   color: var(--foreground);
   font: inherit;
   font-size: 14px;
-  box-shadow: inset 0 1px 1.5px var(--z-well-shade);
+  box-shadow: none;
   transition: var(--z-transition-control);
 }
 .admin-node-edit-form input:not([type="checkbox"]):not([type="radio"]),
