@@ -517,15 +517,17 @@ export function App() {
 
           <HomeRegionFilter regions={homeRegions} activeRegion={activeHomeRegion} onChange={setHomeRegion} counts={homeRegionCountMap} view={homeView} onViewChange={changeHomeView} />
 
-          {homeView === 'list' ? (
-            <Suspense fallback={null}>
+          {/* One always-mounted boundary: switching views inside a transition keeps the
+              current view on screen until the other one has loaded. */}
+          <Suspense fallback={null}>
+            {homeView === 'list' ? (
               <LazyServerListView nodes={visibleHomeNodes} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={navigateNode} onIntent={preloadNodeIntent} />
-            </Suspense>
-          ) : (
-            <section className="server-card-list" aria-label="server cards">
-              {visibleHomeNodes.map((node) => <ServerCard key={node.id} node={node} serverCardTheme={effectiveSettings.serverCardTheme} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={navigateNode} onIntent={preloadNodeIntent} />)}
-            </section>
-          )}
+            ) : (
+              <section className="server-card-list" aria-label="server cards">
+                {visibleHomeNodes.map((node) => <ServerCard key={node.id} node={node} serverCardTheme={effectiveSettings.serverCardTheme} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={navigateNode} onIntent={preloadNodeIntent} />)}
+              </section>
+            )}
+          </Suspense>
         </div>
       )}
     </main>
