@@ -55,9 +55,11 @@
   /* Materials. */
   --z-card-ring: light-dark(rgba(15, 23, 42, .055), rgba(148, 163, 184, .14));
   --z-card-top-edge: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, .05));
-  /* Grouping inside a card: a barely-there cool tint with no outline, so
-     the group reads as part of the card rather than a box set into it. */
-  --z-well-bg: light-dark(rgba(40, 90, 170, .06), rgba(150, 190, 255, .065));
+  /* Grouping inside a card, no outline. Never a translucent dark tint: over a
+     wallpaper that picks up the wallpaper's hue and turns muddy. Plain pages
+     get a clean cool-grey pane; with a wallpaper the pane is frosted lighter
+     glass instead (rule below). */
+  --z-well-bg: light-dark(rgb(241, 244, 248), rgba(255, 255, 255, .05));
   --z-well-ring: transparent;
   --z-hairline: light-dark(rgba(15, 23, 42, .075), rgba(148, 163, 184, .13));
 
@@ -155,6 +157,10 @@
     -webkit-backdrop-filter: var(--zeno-card-filter, none);
     backdrop-filter: var(--zeno-card-filter, none);
   }
+}
+
+:root:has(.kulin-shell[data-background='on']) {
+  --z-well-bg: light-dark(rgba(255, 255, 255, .62), rgba(255, 255, 255, .07));
 }
 
 /* ---------------------------------------------------------------- Well
