@@ -619,7 +619,7 @@ svg { display: block; }
 .metric-icon { flex: none; width: var(--z-badge); height: var(--z-badge); line-height: 1; }
 .metric-icon svg { fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; }
 .metric-label { min-width: 0; overflow: hidden; color: var(--muted); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.node-metric strong { max-width: 100%; min-width: 0; overflow: hidden; color: var(--foreground); font-weight: var(--z-fw-strong); line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; grid-column: 3; grid-row: 1; align-self: baseline; justify-self: end; text-align: right; font-size: 13px; }
+.node-metric strong { max-width: 100%; min-width: 0; overflow: hidden; color: var(--foreground); font-weight: var(--z-fw-strong); line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; grid-column: 3; grid-row: 1; align-self: center; justify-self: end; text-align: right; font-size: 13px; }
 .metric-up { --metric-accent: var(--metric-blue); }
 .metric-down { --metric-accent: var(--metric-purple); }
 .metric-expiry { --metric-accent: var(--metric-red); }
@@ -1167,7 +1167,9 @@ svg { display: block; }
 .home-summary__metric-label > span:last-child { grid-column: 2; grid-row: 1; align-self: end; }
 .node-metric:nth-child(odd) { padding-left: 2px; padding-right: 12px; }
 .node-metric .metric-heading { display: contents; }
-.node-metric .metric-label { grid-column: 2; grid-row: 1; align-self: baseline; font-size: 11px; }
+.node-metric .metric-label { grid-column: 2; grid-row: 1; align-self: center; font-size: 11px; }
+/* Single-row readout: the icon stays on the label's line instead of spanning an implicit second row. */
+.node-metric .metric-icon { grid-row: 1; align-self: center; }
 .node-health-metric .metric-heading { gap: var(--z-badge-gap); }
 
 @media (max-width: 767px) {
