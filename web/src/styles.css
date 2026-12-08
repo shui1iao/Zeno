@@ -6,7 +6,6 @@
   background: var(--background);
   color: var(--foreground);
   --background: light-dark(#eef1f6, #070c17);
-  --background-top: light-dark(#e6eaf2, #0c1424);
   --page-surface: light-dark(#ffffff, #111a2c);
   --foreground: light-dark(#0f172a, #f1f5f9);
   --muted: light-dark(#4f5d72, #a3b1c4);
@@ -94,7 +93,9 @@ svg { display: block; }
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: linear-gradient(180deg, var(--background-top) 0, var(--background) 520px) var(--background);
+  /* One flat page colour: Safari paints the status bar with the document background,
+     so a darker band at the top would leave a visible seam under it. */
+  background: var(--background);
 }
 .kulin-shell[data-background='on']::before {
   content: "";
