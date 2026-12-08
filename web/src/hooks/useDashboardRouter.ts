@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { nodePath, parseDashboardRoute, type DashboardRoute } from '../lib/route'
 
 function blurActiveElement() {
@@ -7,71 +7,78 @@ function blurActiveElement() {
   if (activeElement instanceof HTMLElement || activeElement instanceof SVGElement) activeElement.blur()
 }
 
-export function useDashboardRouter(onNavigateNode?: () => void) {
-  const [route, setRoute] = useState<DashboardRoute>(() => parseDashboardRoute(window.location.pathname))
-  const onNavigateNodeRef = useRef(onNavigateNode)
-  onNavigateNodeRef.current = onNavigateNode
-  const routeKindRef = useRef(route.kind)
-  routeKindRef.current = route.kind
-  // Where the reader was on the home page; coming back returns there.
-  const homeScrollRef = useRef(0)
-  const rememberHomeScroll = useCallback(() => {
-    if (routeKindRef.current === 'home') homeScrollRef.current = window.scrollY
-  }, [])
+function readRoute() {
+  return parseDashboardRoute(window.location.pathname)
+}
 
-  // The app restores scroll itself. Left to the browser, Safari first paints the
-  // home page at the top and only then jumps back to the saved position, so the
-  // overview card and region bar flash on screen when returning from a detail page.
-  useEffect(() => {
-    if (!('scrollRestoration' in window.history)) return undefined
-    const previous = window.history.scrollRestoration
-    window.history.scrollRestoration = 'manual'
-    return () => { window.history.scrollRestoration = previous }
-  }, [])
+// popstate runs after history.state changes: keep the outgoing entry's index
+// separately. Truncate discarded forward entries on push, just like the browser.
+export function createDashboardNavigation(initial: DashboardRoute, show: (screen: { route: DashboardRoute; top: number }) => void) {
+  const { history } = window
+  const positions: number[] = []
+  let index: number = history.state?.zenoIndex ?? 0
+  let lastHome = history.state?.zenoHomeY ?? 0
+  let home = initial.kind === 'home'
 
-  useEffect(() => {
-    const normalizeUnknownHomePath = () => {
-      const pathname = window.location.pathname
-      if (parseDashboardRoute(pathname).kind === 'home' && pathname !== '/' && pathname !== '/index.html') {
-        window.history.replaceState(null, '', '/')
-      }
+  function change(path?: string) {
+    if (home) {
+      positions[index] = lastHome = Math.max(0, window.scrollY)
+      // Keep the entry usable if the detail page is reloaded before Back.
+      if (path) history.replaceState({ ...history.state, zenoHomeY: lastHome }, '')
     }
-    normalizeUnknownHomePath()
-    const handlePopState = () => {
-      blurActiveElement()
-      rememberHomeScroll()
-      normalizeUnknownHomePath()
-      setRoute(parseDashboardRoute(window.location.pathname))
+    blurActiveElement()
+    if (path) {
+      positions.length = ++index
+      history.pushState({ zenoIndex: index, zenoHomeY: lastHome }, '', path)
+    } else {
+      index = history.state?.zenoIndex ?? 0
     }
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
-  }, [rememberHomeScroll])
+    const route = readRoute()
+    home = route.kind === 'home'
+    lastHome = (home ? positions[index] : undefined) ?? history.state?.zenoHomeY ?? 0
+    show({ route, top: home ? lastHome : 0 })
+  }
+
+  return {
+    pop: () => change(),
+    navigateHome: () => change('/'),
+    navigateAdmin: () => change('/dashboard'),
+    navigateNode: (id: string) => change(nodePath(id)),
+  }
+}
+
+function restore(top: number) {
+  window.scrollTo({ left: 0, top, behavior: 'instant' })
+}
+
+// A fresh document may still be loading the summary or the lazy list chunk.
+// Restore nonzero offsets only once the full-height home DOM is committed.
+export function RestoreHomePosition({ top }: { top: number }) {
+  useLayoutEffect(() => restore(top), [top])
+  return null
+}
+
+export function useDashboardRouter() {
+  const [screen, show] = useState(() => ({ route: readRoute(), top: 0 }))
+  const [navigation] = useState(() => createDashboardNavigation(screen.route, show))
+  useLayoutEffect(() => {
+    const { history, location } = window
+    const previous = history.scrollRestoration
+    if (previous) history.scrollRestoration = 'manual'
+    function normalize() {
+      if (readRoute().kind === 'home' && location.pathname !== '/' && location.pathname !== '/index.html') history.replaceState(history.state, '', '/')
+    }
+    normalize()
+    const pop = () => { normalize(); navigation.pop() }
+    window.addEventListener('popstate', pop)
+    return () => {
+      window.removeEventListener('popstate', pop)
+      if (previous) history.scrollRestoration = previous
+    }
+  }, [navigation])
 
   useLayoutEffect(() => {
-    const top = route.kind === 'home' ? homeScrollRef.current : 0
-    document.documentElement.scrollTop = top
-    document.body.scrollTop = top
-    window.scrollTo({ left: 0, top, behavior: 'auto' })
-  }, [route.kind, route.kind === 'node' ? route.nodeId : ''])
-
-  const navigateHome = useCallback(() => {
-    blurActiveElement()
-    window.history.pushState(null, '', '/')
-    setRoute({ kind: 'home' })
-  }, [])
-  const navigateAdmin = useCallback(() => {
-    blurActiveElement()
-    rememberHomeScroll()
-    window.history.pushState(null, '', '/dashboard')
-    setRoute({ kind: 'admin' })
-  }, [rememberHomeScroll])
-  const navigateNode = useCallback((nodeId: string) => {
-    blurActiveElement()
-    rememberHomeScroll()
-    window.history.pushState(null, '', nodePath(nodeId))
-    onNavigateNodeRef.current?.()
-    setRoute({ kind: 'node', nodeId })
-  }, [rememberHomeScroll])
-
-  return { route, navigateHome, navigateAdmin, navigateNode }
+    if (!screen.top) restore(0)
+  }, [screen])
+  return { ...screen, ...navigation }
 }

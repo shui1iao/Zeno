@@ -1,8 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { defaultSettings, resolvedTheme, themeOptions } from '../lib/appearance'
 import type { AdminSettings, AdminTheme } from '../types'
-import { OverlaySurface } from './OverlaySurface'
+import { OverlaySurface, routeMenuPortal, useRouteMenuOpen } from './OverlaySurface'
 
 export interface DashboardHeaderProps {
   settings?: AdminSettings
@@ -62,7 +61,7 @@ function BrandLogo({ logoUrl, siteTitle }: { logoUrl?: string; siteTitle?: strin
 }
 
 export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, onAdminIntent, adminLabel = '后台', leadingAction, trailingAction, onThemeChange, onBackgroundToggle, backgroundEnabled = false }: DashboardHeaderProps) {
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false)
+  const [themeMenuOpen, setThemeMenuOpen] = useRouteMenuOpen()
   const [themeMenuPosition, setThemeMenuPosition] = useState<ThemeMenuPosition | null>(null)
   const themeMenuRef = useRef<HTMLDivElement>(null)
   const themeButtonRef = useRef<HTMLButtonElement>(null)
@@ -140,7 +139,7 @@ export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, o
         <button className="z-btn z-btn--pill login-link" type="button" onPointerEnter={onAdminIntent} onPointerDown={onAdminIntent} onFocus={onAdminIntent} onClick={onAdmin}>{adminLabel}</button>
         {trailingAction}
       </nav>
-      {themeMenuOpen && themeMenuPosition && typeof document !== 'undefined' && createPortal(
+      {themeMenuOpen && themeMenuPosition && routeMenuPortal(
         <OverlaySurface ref={themePopoverRef} className="theme-menu-popover" role="menu" style={themeMenuPosition}>
           {themeOptions.map((option) => (
             <button key={option.value} type="button" role="menuitemradio" aria-checked={themeMode === option.value} data-active={themeMode === option.value} onClick={() => selectTheme(option.value)}>
@@ -148,7 +147,7 @@ export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, o
             </button>
           ))}
         </OverlaySurface>,
-        document.body,
+        themeButtonRef.current,
       )}
     </header>
   )

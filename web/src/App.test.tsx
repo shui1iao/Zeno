@@ -7,7 +7,6 @@ import { settings } from '../test/fixtures/adminTestFixtures'
 const overviewProps = {
   totalCount: 11,
   onlineCount: 9,
-  offlineCount: 2,
   monthlyCost: 88.5,
   totalUp: 1024,
   totalDown: 2048,
@@ -410,7 +409,6 @@ describe('HomeTopPanel', () => {
       <HomeTopPanel
         {...overviewProps}
         onlineCount={0}
-        offlineCount={0}
         settings={settings}
         onHome={() => {}}
         onAdmin={() => {}}

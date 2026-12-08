@@ -1,5 +1,4 @@
-import { memo, useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { createPortal } from 'react-dom'
+import { memo, useCallback, useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { DashboardHeader } from './DashboardHeader'
 import { ServerFlag } from './ServerFlag'
 import HomeStatusMatrix from './HomeStatusMatrix'
@@ -7,7 +6,7 @@ import { availableCurrencyOptions, formatCurrencyAmount, normalizeCurrencyCode, 
 import { defaultSettings } from '../lib/appearance'
 import { byteUnits, scaleBytes } from '../lib/format'
 import type { AdminSettings, AdminTheme, HomeCardNode } from '../types'
-import { OverlaySurface } from './OverlaySurface'
+import { OverlaySurface, routeMenuPortal, useRouteMenuOpen } from './OverlaySurface'
 import { useAnchoredPopover } from '../hooks/useAnchoredPopover'
 import { useAnchoredPopoverPosition } from '../hooks/useAnchoredPopoverPosition'
 
@@ -33,7 +32,6 @@ interface HomeOverviewPanelProps {
   settings?: AdminSettings
   totalCount: number
   onlineCount: number
-  offlineCount: number
   monthlyCost: number
   displayCurrency?: CurrencyCode
   exchangeRates?: CurrencyRates
@@ -279,7 +277,7 @@ const currencyPopoverWidth = () => 248
 const currencyPopoverAlign = (width: number) => width <= 767 ? 'center' as const : 'end' as const
 
 function HomeCurrencyMenu({ value, options, onChange }: HomeCurrencyMenuProps) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useRouteMenuOpen()
   const menuId = useId()
   const rootRef = useRef<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
@@ -315,7 +313,7 @@ function HomeCurrencyMenu({ value, options, onChange }: HomeCurrencyMenuProps) {
       >
         <span className="home-currency-select__value">{selectedOption?.shortLabel ?? value}</span>
       </button>
-      {layer.present && typeof document !== 'undefined' && createPortal(
+      {layer.present && routeMenuPortal(
         <OverlaySurface ref={popoverRef} id={menuId} className="home-currency-popover" role="listbox" aria-label="金额单位" style={position.style} tabIndex={-1} data-anchored-overlay="" data-side={position.side} data-overlay-state={layer.state} onAnimationEnd={event => { if (event.target === event.currentTarget && layer.state === 'closed') layer.finishExit() }} inert={!layer.active} aria-hidden={!layer.active || undefined}>
           {options.map((option) => (
             <button
@@ -333,7 +331,7 @@ function HomeCurrencyMenu({ value, options, onChange }: HomeCurrencyMenuProps) {
             </button>
           ))}
         </OverlaySurface>,
-        document.body,
+        triggerRef.current,
       )}
     </div>
   )

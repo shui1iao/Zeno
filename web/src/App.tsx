@@ -1,15 +1,15 @@
-import { Activity, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, startTransition } from 'react'
+import { Activity, lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, startTransition } from 'react'
 import { ServerCard } from './components/ServerCard'
 import { applyCustomCode } from './lib/customCode'
 import { availableCurrencyOptions, billingCycleMonths, convertCurrencyAmount, normalizeCurrencyRates, rememberHomeCurrency, storedHomeCurrency, type CurrencyCode, type CurrencyRates } from './lib/currency'
 import type { AdminSettings, AdminTheme, HomeCardNode } from './types'
-import { DashboardHeader } from './components/DashboardHeader'
+import { DashboardHeader, type DashboardHeaderProps } from './components/DashboardHeader'
 import { AdminDashboardLoadError, AdminModuleErrorBoundary } from './components/admin/AdminDashboardBoundary'
 import { applyDocumentBranding, settingsForChrome, shellStyleForSettings, storedBackgroundEnabled, storedThemeOverride, useDocumentTheme } from './lib/appearance'
 import { useAdminAccess } from './hooks/useAdminAccess'
 import { usePublicSettings } from './hooks/usePublicSettings'
-import { useDashboardRouter } from './hooks/useDashboardRouter'
-import { homeRealtimeSnapshotForNodes, useSummaryController } from './hooks/useSummaryController'
+import { RestoreHomePosition, useDashboardRouter } from './hooks/useDashboardRouter'
+import { useSummaryController } from './hooks/useSummaryController'
 import { HomeRegionFilter, HomeTopPanel, rememberHomeView, storedHomeView, type HomeView } from './components/HomeOverviewPanel'
 import type { AdminDashboardContainerProps } from './components/admin/AdminDashboard'
 import type { NodeDetailRouteProps } from './components/NodeDetailRoute'
@@ -229,11 +229,8 @@ export function shouldPreloadNodeDetailRoute(routeKind: DashboardRoute['kind'], 
 }
 
 export function App() {
-  const { state, summaryRef, homeRealtimeSnapshot } = useSummaryController()
-  const [homeRegion, setHomeRegion] = useState('ALL')
-  const [homeCurrency, setHomeCurrency] = useState<CurrencyCode>(storedHomeCurrency)
-  const [homeView, setHomeView] = useState<HomeView>(storedHomeView)
-  const { route, navigateHome, navigateAdmin, navigateNode } = useDashboardRouter()
+  const { state, summaryRef, homeRealtimeNodes } = useSummaryController()
+  const { route, top, navigateHome, navigateAdmin, navigateNode } = useDashboardRouter()
   const { settings, settingsReady, setSettings } = usePublicSettings()
   const { adminToken, setAdminToken, expireAdminSession } = useAdminAccess()
   const [AdminDashboardRoute, setAdminDashboardRoute] = useState<ComponentType<AdminDashboardContainerProps>>(() => preloadedAdminDashboard ?? LazyAdminDashboard)
@@ -365,56 +362,14 @@ export function App() {
   const backgroundConfigured = (settings.desktopBackgroundUrl || settings.backgroundUrl || settings.mobileBackgroundUrl).trim() !== ''
   const backgroundToggle = settingsReady && backgroundConfigured && (!backgroundEnabled || backgroundAssetsReady) ? toggleBackground : undefined
   const nodes = state.kind === 'ready' ? state.data.nodes : []
-  const rawExchangeRates = state.kind === 'ready' ? state.data.exchangeRates : null
-  const servicesKey = state.kind === 'ready' ? state.data.services.map((service) => service.id).join('\n') : ''
+  const servicesKey = route.kind === 'node' && state.kind === 'ready' ? state.data.services.map((service) => service.id).join('\n') : ''
   const targetOrder = useMemo(
     () => (servicesKey === '' ? undefined : servicesKey.split('\n')),
     [servicesKey],
   )
-  const homeRealtimeNodes = homeRealtimeSnapshot?.nodes ?? nodes
-  const homeNodes = useMemo(() => orderHomeNodes(homeRealtimeNodes), [homeRealtimeNodes])
-  const homeRegions = useMemo(() => homeRegionOptions(homeNodes), [homeNodes])
-  const homeRegionCountMap = useMemo(() => homeRegionCounts(homeNodes), [homeNodes])
-  const activeHomeRegion = homeRegion === 'ALL' || homeRegions.includes(homeRegion) ? homeRegion : 'ALL'
-  const visibleHomeNodes = useMemo(() => filterHomeNodesByRegion(homeNodes, activeHomeRegion), [homeNodes, activeHomeRegion])
-  const exchangeRates = useMemo(() => normalizeCurrencyRates(rawExchangeRates), [rawExchangeRates])
-  const homeCurrencyOptions = useMemo(() => availableCurrencyOptions(exchangeRates), [exchangeRates])
-  const activeHomeCurrency = homeCurrencyOptions.some((option) => option.value === homeCurrency) ? homeCurrency : 'CNY'
   const selectedNode = route.kind === 'node' ? nodes.find((node) => node.id === route.nodeId) : undefined
-  // Once the home page has been shown it stays mounted (hidden) behind other routes,
-  // so coming back reveals the same DOM instead of rebuilding and repainting it.
-  const [homeVisited, setHomeVisited] = useState(route.kind === 'home')
-  if (route.kind === 'home' && !homeVisited) setHomeVisited(true)
-  const totalCount = homeRealtimeNodes.length
-  const onlineCount = useMemo(() => homeRealtimeNodes.filter((node) => node.status === 'online').length, [homeRealtimeNodes])
-  const offlineCount = useMemo(() => homeRealtimeNodes.filter((node) => node.status === 'offline').length, [homeRealtimeNodes])
-  const { totalUp, totalDown } = useMemo(() => homeTrafficTotalsForNodes(homeRealtimeNodes), [homeRealtimeNodes])
-  const monthlyCost = useMemo(() => homeMonthlyCostForNodes(homeRealtimeNodes, activeHomeCurrency, exchangeRates), [homeRealtimeNodes, activeHomeCurrency, exchangeRates])
-  const currentRealtimeSnapshot = homeRealtimeSnapshot ?? homeRealtimeSnapshotForNodes(homeRealtimeNodes)
-  const upSpeed = currentRealtimeSnapshot.upSpeed
-  const downSpeed = currentRealtimeSnapshot.downSpeed
   const hasBackgroundImage = (effectiveSettings.desktopBackgroundUrl || effectiveSettings.backgroundUrl || effectiveSettings.mobileBackgroundUrl).trim() !== ''
   useEffect(() => (hasBackgroundImage ? pinWallpaperHeight() : undefined), [hasBackgroundImage])
-  const changeHomeCurrency = useCallback((currency: CurrencyCode) => {
-    rememberHomeCurrency(currency)
-    setHomeCurrency(currency)
-  }, [])
-  const changeHomeView = useCallback((view: HomeView) => {
-    rememberHomeView(view)
-    // Keep the current view on screen until the other one is ready; never blank the page.
-    startTransition(() => setHomeView(view))
-  }, [])
-  // Fetch the list-view chunk while idle so the first switch is instant.
-  useEffect(() => {
-    if (route.kind !== 'home' || state.kind !== 'ready' || homeView === 'list') return undefined
-    const preload = () => { void loadServerListModule().catch(() => {}) }
-    if (typeof window.requestIdleCallback === 'function' && typeof window.cancelIdleCallback === 'function') {
-      const id = window.requestIdleCallback(preload, { timeout: 3000 })
-      return () => window.cancelIdleCallback(id)
-    }
-    const id = window.setTimeout(preload, 1500)
-    return () => window.clearTimeout(id)
-  }, [route.kind, state.kind, homeView])
   const preloadAdmin = useCallback(() => {
     return preloadAdminRoute()
       .then(() => {
@@ -456,9 +411,7 @@ export function App() {
   }
   const siteTitle = effectiveSettings.siteTitle || 'Zeno'
   const pageHeading = route.kind === 'admin' ? `后台 · ${siteTitle}` : pageTitle ? `${pageTitle} · ${siteTitle}` : siteTitle
-  const publicHeader = (
-    <DashboardHeader settings={effectiveSettings} onHome={navigateHome} onAdmin={navigateAdminSmoothly} onAdminIntent={preloadAdminIntent} onThemeChange={setThemeMode} onBackgroundToggle={backgroundToggle} backgroundEnabled={hasBackgroundImage} />
-  )
+  const headerProps = { ...routeStateProps, onAdminIntent: preloadAdminIntent }
 
   return (
     <main className="kulin-shell" data-theme={activeTheme} data-appearance={effectiveSettings.appearancePreset} data-background={hasBackgroundImage ? 'on' : 'off'} style={shellStyle}>
@@ -499,7 +452,7 @@ export function App() {
             adminToken={adminToken}
             expireAdminSession={expireAdminSession}
             onBack={navigateHome}
-            topHeader={publicHeader}
+            topHeader={<DashboardHeader {...headerProps} />}
             targetOrderOverride={targetOrder}
             onAdmin={navigateAdminSmoothly}
           />
@@ -510,49 +463,100 @@ export function App() {
         <DashboardRouteState {...routeStateProps} isError notFound message={`没有找到这台服务器：${route.nodeId}`} />
       )}
 
-      {state.kind === 'ready' && homeVisited && (
+      {state.kind === 'ready' && (
         <Activity mode={route.kind === 'home' ? 'visible' : 'hidden'}>
-        <div className="kulin-container">
-          <HomeTopPanel
-            settings={effectiveSettings}
-            totalCount={totalCount}
-            onlineCount={onlineCount}
-            offlineCount={offlineCount}
-            monthlyCost={monthlyCost}
-            displayCurrency={activeHomeCurrency}
-            exchangeRates={exchangeRates}
-            currencyOptions={homeCurrencyOptions}
-            onCurrencyChange={changeHomeCurrency}
-            totalUp={totalUp}
-            totalDown={totalDown}
-            upSpeed={upSpeed}
-            downSpeed={downSpeed}
-            onHome={navigateHome}
-            onAdmin={navigateAdminSmoothly}
-            onAdminIntent={preloadAdminIntent}
-            onThemeChange={setThemeMode}
-            onBackgroundToggle={backgroundToggle}
-            backgroundEnabled={hasBackgroundImage}
-            nodes={homeNodes}
-            onOpenNode={navigateNode}
-          />
-
-          <HomeRegionFilter regions={homeRegions} activeRegion={activeHomeRegion} onChange={setHomeRegion} counts={homeRegionCountMap} view={homeView} onViewChange={changeHomeView} />
-
-          {/* One always-mounted boundary: switching views inside a transition keeps the
-              current view on screen until the other one has loaded. */}
-          <Suspense fallback={<div className="route-state-card" role="status">正在加载服务器列表…</div>}>
-            {homeView === 'list' ? (
-              <LazyServerListView nodes={visibleHomeNodes} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={navigateNode} onIntent={preloadNodeIntent} />
-            ) : (
-              <section className="server-card-list" aria-label="server cards">
-                {visibleHomeNodes.map((node) => <ServerCard key={node.id} node={node} serverCardTheme={effectiveSettings.serverCardTheme} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={navigateNode} onIntent={preloadNodeIntent} />)}
-              </section>
+          <RetainedHome>
+            {route.kind === 'home' && (
+              <HomeSurface top={top} header={headerProps} nodes={homeRealtimeNodes ?? state.data.nodes} rawExchangeRates={state.data.exchangeRates} onOpenNode={navigateNode} />
             )}
-          </Suspense>
-        </div>
+          </RetainedHome>
         </Activity>
       )}
     </main>
+  )
+}
+
+// No new home element while hidden: Activity keeps the DOM and disconnects effects,
+// while this boundary keeps its last visible child instead of reconciling live frames.
+const RetainedHome = memo(({ children }: { children: ReactNode }) => children, (_, next) => !next.children)
+
+function HomeSurface({ header, nodes, rawExchangeRates, onOpenNode, top }: {
+  top: number
+  header: DashboardHeaderProps & { settings: AdminSettings }
+  nodes: HomeCardNode[]
+  rawExchangeRates: CurrencyRates
+  onOpenNode: (nodeId: string) => void
+}) {
+  const [homeRegion, setHomeRegion] = useState('ALL')
+  const [homeCurrency, setHomeCurrency] = useState<CurrencyCode>(storedHomeCurrency)
+  const [homeView, setHomeView] = useState<HomeView>(storedHomeView)
+  const homeNodes = useMemo(() => orderHomeNodes(nodes), [nodes])
+  const homeRegions = useMemo(() => homeRegionOptions(homeNodes), [homeNodes])
+  const homeRegionCountMap = useMemo(() => homeRegionCounts(homeNodes), [homeNodes])
+  const activeHomeRegion = homeRegion === 'ALL' || homeRegions.includes(homeRegion) ? homeRegion : 'ALL'
+  const visibleHomeNodes = useMemo(() => filterHomeNodesByRegion(homeNodes, activeHomeRegion), [homeNodes, activeHomeRegion])
+  const exchangeRates = useMemo(() => normalizeCurrencyRates(rawExchangeRates), [rawExchangeRates])
+  const homeCurrencyOptions = useMemo(() => availableCurrencyOptions(exchangeRates), [exchangeRates])
+  const activeHomeCurrency = homeCurrencyOptions.some((option) => option.value === homeCurrency) ? homeCurrency : 'CNY'
+  const totalCount = nodes.length
+  const onlineCount = useMemo(() => nodes.filter((node) => node.status === 'online').length, [nodes])
+  const { totalUp, totalDown } = useMemo(() => homeTrafficTotalsForNodes(nodes), [nodes])
+  const monthlyCost = useMemo(() => homeMonthlyCostForNodes(nodes, activeHomeCurrency, exchangeRates), [nodes, activeHomeCurrency, exchangeRates])
+  const upSpeed = useMemo(() => sumValues(nodes.map((node) => node.netOutSpeedBps)), [nodes])
+  const downSpeed = useMemo(() => sumValues(nodes.map((node) => node.netInSpeedBps)), [nodes])
+  const changeHomeCurrency = useCallback((currency: CurrencyCode) => {
+    rememberHomeCurrency(currency)
+    setHomeCurrency(currency)
+  }, [])
+  const changeHomeView = useCallback((view: HomeView) => {
+    rememberHomeView(view)
+    // Keep the current view on screen until the other one is ready; never blank the page.
+    startTransition(() => setHomeView(view))
+  }, [])
+  // Fetch the list-view chunk while idle so the first switch is instant.
+  useEffect(() => {
+    if (homeView === 'list') return undefined
+    const preload = () => { void loadServerListModule().catch(() => {}) }
+    if (typeof window.requestIdleCallback === 'function' && typeof window.cancelIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload, { timeout: 3000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(preload, 1500)
+    return () => window.clearTimeout(id)
+  }, [homeView])
+  return (
+    <div className="kulin-container">
+      <HomeTopPanel
+        {...header}
+        totalCount={totalCount}
+        onlineCount={onlineCount}
+        monthlyCost={monthlyCost}
+        displayCurrency={activeHomeCurrency}
+        exchangeRates={exchangeRates}
+        currencyOptions={homeCurrencyOptions}
+        onCurrencyChange={changeHomeCurrency}
+        totalUp={totalUp}
+        totalDown={totalDown}
+        upSpeed={upSpeed}
+        downSpeed={downSpeed}
+        nodes={homeNodes}
+        onOpenNode={onOpenNode}
+      />
+
+      <HomeRegionFilter regions={homeRegions} activeRegion={activeHomeRegion} onChange={setHomeRegion} counts={homeRegionCountMap} view={homeView} onViewChange={changeHomeView} />
+
+      {/* One always-mounted boundary: switching views inside a transition keeps the
+          current view on screen until the other one has loaded. */}
+      <Suspense fallback={<div className="route-state-card" role="status">正在加载服务器列表…</div>}>
+        {top > 0 && <RestoreHomePosition top={top} />}
+        {homeView === 'list' ? (
+          <LazyServerListView nodes={visibleHomeNodes} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={onOpenNode} onIntent={preloadNodeIntent} />
+        ) : (
+          <section className="server-card-list" aria-label="server cards">
+            {visibleHomeNodes.map((node) => <ServerCard key={node.id} node={node} serverCardTheme={header.settings.serverCardTheme} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={onOpenNode} onIntent={preloadNodeIntent} />)}
+          </section>
+        )}
+      </Suspense>
+    </div>
   )
 }

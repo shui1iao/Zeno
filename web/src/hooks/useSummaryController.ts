@@ -3,31 +3,15 @@ import { fetchSummary, subscribeSummary, type SummaryData } from '../api/summary
 import { detailHttpFallbackDelayMs } from '../lib/detailTiming'
 import { flushScheduledSummaryWrite, loadStoredSummary, scheduleRememberSummary } from '../lib/summaryCache'
 import { startResilientLiveData } from '../lib/resilientLive'
-import { sumValues } from '../lib/number'
-import type { HomeCardNode } from '../types'
 
 export type SummaryLoadState =
   | { kind: 'loading' }
   | { kind: 'ready'; data: SummaryData }
   | { kind: 'error'; message: string }
 
-export type HomeRealtimeSnapshot = {
-  nodes: HomeCardNode[]
-  upSpeed: number
-  downSpeed: number
-}
-
 const homeRealtimeSnapshotIntervalMs = 2000
 const homeRealtimeSnapshotFrameToleranceMs = 150
 const homeRealtimeStartupSyncMs = 1000
-
-export function homeRealtimeSnapshotForNodes(nodes: HomeCardNode[]): HomeRealtimeSnapshot {
-  return {
-    nodes,
-    upSpeed: sumValues(nodes.map((node) => node.netOutSpeedBps)),
-    downSpeed: sumValues(nodes.map((node) => node.netInSpeedBps)),
-  }
-}
 
 export function shouldRefreshHomeRealtimeSnapshot(lastUpdatedAt: number | null, now: number, mountedAt = now): boolean {
   return lastUpdatedAt === null || now - mountedAt <= homeRealtimeStartupSyncMs || now - lastUpdatedAt >= homeRealtimeSnapshotIntervalMs - homeRealtimeSnapshotFrameToleranceMs
@@ -38,12 +22,14 @@ function monotonicNowMs(): number {
 }
 
 export function useSummaryController() {
-  const initialSummary = loadStoredSummary()
-  const [state, setState] = useState<SummaryLoadState>(() => initialSummary ? { kind: 'ready', data: initialSummary.data } : { kind: 'loading' })
-  const summaryRef = useRef<SummaryData | null>(initialSummary?.data ?? null)
+  const [state, setState] = useState<SummaryLoadState>(() => {
+    const stored = loadStoredSummary()
+    return stored ? { kind: 'ready', data: stored.data } : { kind: 'loading' }
+  })
+  const summaryRef = useRef<SummaryData | null>(state.kind === 'ready' ? state.data : null)
   const homeRealtimeMountedAtRef = useRef(monotonicNowMs())
   const homeRealtimeLastUpdatedAtRef = useRef<number | null>(null)
-  const [homeRealtimeSnapshot, setHomeRealtimeSnapshot] = useState<HomeRealtimeSnapshot | null>(() => state.kind === 'ready' ? homeRealtimeSnapshotForNodes(state.data.nodes) : null)
+  const [homeRealtimeNodes, setHomeRealtimeNodes] = useState(state.kind === 'ready' ? state.data.nodes : null)
 
   useEffect(() => {
     let cancelled = false
@@ -54,7 +40,7 @@ export function useSummaryController() {
       const now = monotonicNowMs()
       if (shouldRefreshHomeRealtimeSnapshot(homeRealtimeLastUpdatedAtRef.current, now, homeRealtimeMountedAtRef.current)) {
         homeRealtimeLastUpdatedAtRef.current = now
-        setHomeRealtimeSnapshot(homeRealtimeSnapshotForNodes(data.nodes))
+        setHomeRealtimeNodes(data.nodes)
       }
       setState({ kind: 'ready', data })
     }
@@ -76,5 +62,5 @@ export function useSummaryController() {
     }
   }, [])
 
-  return { state, summaryRef, homeRealtimeSnapshot }
+  return { state, summaryRef, homeRealtimeNodes }
 }
