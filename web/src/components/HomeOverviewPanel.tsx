@@ -6,7 +6,8 @@ import { availableCurrencyOptions, formatCurrencyAmount, normalizeCurrencyCode, 
 import { defaultSettings } from '../lib/appearance'
 import { byteUnits, scaleBytes } from '../lib/format'
 import type { AdminSettings, AdminTheme, HomeCardNode } from '../types'
-import { OverlaySurface, routeMenuPortal, useRouteMenuOpen } from './OverlaySurface'
+import { OverlaySurface } from './OverlaySurface'
+import { routeMenuPortal, useRouteMenuOpen } from './routeMenu'
 import { useAnchoredPopover } from '../hooks/useAnchoredPopover'
 import { useAnchoredPopoverPosition } from '../hooks/useAnchoredPopoverPosition'
 

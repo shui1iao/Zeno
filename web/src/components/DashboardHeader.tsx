@@ -1,7 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { defaultSettings, resolvedTheme, themeOptions } from '../lib/appearance'
 import type { AdminSettings, AdminTheme } from '../types'
-import { OverlaySurface, routeMenuPortal, useRouteMenuOpen } from './OverlaySurface'
+import { OverlaySurface } from './OverlaySurface'
+import { routeMenuPortal, useRouteMenuOpen } from './routeMenu'
 
 export interface DashboardHeaderProps {
   settings?: AdminSettings
