@@ -29,7 +29,7 @@
   --z-fw-name: 700;
   /* Plain accent icons beside readouts (no badge), and the gap to their text. */
   --z-badge: 18px;
-  --z-badge-lg: 22px;
+  --z-badge-lg: 26px;
   --z-badge-gap: 12px;
   --z-badge-gap-lg: 16px;
   /* Controls nested in a card bar keep concentric corners: outer radius minus inset. */
