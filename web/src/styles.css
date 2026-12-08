@@ -299,7 +299,7 @@ svg { display: block; }
   flex-direction: column;
   justify-content: center;
   gap: 9px;
-  padding: 14px 16px 2px;
+  padding: 16px 20px 4px;
   font-size: 12px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -310,8 +310,8 @@ svg { display: block; }
   grid-template-rows: auto auto;
   align-content: center;
   align-items: center;
-  column-gap: var(--z-badge-gap-lg);
-  row-gap: 3px;
+  column-gap: 20px;
+  row-gap: 9px;
 }
 .home-summary__metric + .home-summary__metric { box-shadow: inset 1px 0 var(--z-hairline); }
 .home-summary__metric:first-child { padding-left: 2px; }
@@ -588,7 +588,7 @@ svg { display: block; }
 }
 @container (max-width: 285px) {
   .node-footer-grid .node-metric.metric-expiry,
-  .node-footer-grid .node-metric.metric-billing { grid-column: 1 / -1; box-shadow: inset 0 1px var(--z-hairline); }
+  .node-footer-grid .node-metric.metric-billing { grid-column: 1 / -1; box-shadow: inset 0 1px var(--z-hairline); padding-right: 2px; }
 }
 .node-metric {
   --metric-accent: var(--blue);
@@ -597,21 +597,23 @@ svg { display: block; }
   color: var(--metric-accent);
   font-size: 11.5px;
   display: grid;
-  grid-template-columns: var(--z-badge) minmax(0, 1fr);
-  grid-template-rows: auto auto;
+  /* Icon, label and value share one line; the value sits at the right. */
+  grid-template-columns: var(--z-badge) auto minmax(0, 1fr);
+  grid-template-rows: auto;
   align-items: center;
   column-gap: var(--z-badge-gap);
-  row-gap: 2px;
+  row-gap: 0;
   padding: 11px 8px 11px 12px;
 }
-.node-metric:nth-child(even) { box-shadow: inset 1px 0 var(--z-hairline); }
+/* One-line readouts: right-column values end on the card's content edge. */
+.node-metric:nth-child(even) { box-shadow: inset 1px 0 var(--z-hairline); padding-right: 2px; }
 .node-metric:nth-child(n + 3) { box-shadow: inset 0 1px var(--z-hairline); }
 .node-metric:nth-child(even):nth-child(n + 3) { box-shadow: inset 1px 0 var(--z-hairline), inset 0 1px var(--z-hairline); }
 .metric-heading { min-width: 0; max-width: 100%; display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; }
 .metric-icon { flex: none; width: var(--z-badge); height: var(--z-badge); line-height: 1; }
 .metric-icon svg { fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; }
 .metric-label { min-width: 0; overflow: hidden; color: var(--muted); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.node-metric strong { max-width: 100%; min-width: 0; overflow: hidden; color: var(--foreground); font-weight: var(--z-fw-strong); line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; grid-column: 2; grid-row: 2; align-self: start; text-align: left; font-size: 14px; }
+.node-metric strong { max-width: 100%; min-width: 0; overflow: hidden; color: var(--foreground); font-weight: var(--z-fw-strong); line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; grid-column: 3; grid-row: 1; align-self: baseline; justify-self: end; text-align: right; font-size: 13px; }
 .metric-up { --metric-accent: var(--metric-blue); }
 .metric-down { --metric-accent: var(--metric-purple); }
 .metric-expiry { --metric-accent: var(--metric-red); }
@@ -1157,9 +1159,9 @@ svg { display: block; }
    Every readout is a plain accent icon beside a small label over its value
    (home overview, card footer, latency/loss rows); groups keep hairlines. */
 .home-summary__metric-label > span:last-child { grid-column: 2; grid-row: 1; align-self: end; }
-.node-metric:nth-child(odd) { padding-left: 2px; }
+.node-metric:nth-child(odd) { padding-left: 2px; padding-right: 12px; }
 .node-metric .metric-heading { display: contents; }
-.node-metric .metric-label { grid-column: 2; grid-row: 1; align-self: end; font-size: 11px; }
+.node-metric .metric-label { grid-column: 2; grid-row: 1; align-self: baseline; font-size: 11px; }
 .node-health-metric .metric-heading { gap: var(--z-badge-gap); }
 
 @media (max-width: 767px) {
