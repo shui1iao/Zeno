@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, startTransition } from 'react'
+import { Activity, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, startTransition } from 'react'
 import { ServerCard } from './components/ServerCard'
 import { applyCustomCode } from './lib/customCode'
 import { availableCurrencyOptions, billingCycleMonths, convertCurrencyAmount, normalizeCurrencyRates, rememberHomeCurrency, storedHomeCurrency, type CurrencyCode, type CurrencyRates } from './lib/currency'
@@ -381,6 +381,10 @@ export function App() {
   const homeCurrencyOptions = useMemo(() => availableCurrencyOptions(exchangeRates), [exchangeRates])
   const activeHomeCurrency = homeCurrencyOptions.some((option) => option.value === homeCurrency) ? homeCurrency : 'CNY'
   const selectedNode = route.kind === 'node' ? nodes.find((node) => node.id === route.nodeId) : undefined
+  // Once the home page has been shown it stays mounted (hidden) behind other routes,
+  // so coming back reveals the same DOM instead of rebuilding and repainting it.
+  const [homeVisited, setHomeVisited] = useState(route.kind === 'home')
+  if (route.kind === 'home' && !homeVisited) setHomeVisited(true)
   const totalCount = homeRealtimeNodes.length
   const onlineCount = useMemo(() => homeRealtimeNodes.filter((node) => node.status === 'online').length, [homeRealtimeNodes])
   const offlineCount = useMemo(() => homeRealtimeNodes.filter((node) => node.status === 'offline').length, [homeRealtimeNodes])
@@ -506,7 +510,8 @@ export function App() {
         <DashboardRouteState {...routeStateProps} isError notFound message={`没有找到这台服务器：${route.nodeId}`} />
       )}
 
-      {state.kind === 'ready' && route.kind === 'home' && (
+      {state.kind === 'ready' && homeVisited && (
+        <Activity mode={route.kind === 'home' ? 'visible' : 'hidden'}>
         <div className="kulin-container">
           <HomeTopPanel
             settings={effectiveSettings}
@@ -546,6 +551,7 @@ export function App() {
             )}
           </Suspense>
         </div>
+        </Activity>
       )}
     </main>
   )
