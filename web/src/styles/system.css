@@ -24,8 +24,8 @@
     opacity var(--z-dur-2) var(--z-ease),
     transform var(--z-dur-1) var(--z-ease);
 
-  /* Emphasis: semibold readings; server names are bold. */
-  --z-fw-strong: 600;
+  /* Emphasis: only server names are bold; readings and titles stay regular. */
+  --z-fw-strong: 400;
   --z-fw-name: 700;
   /* Plain accent icons beside readouts (no badge), and the gap to their text. */
   --z-badge: 18px;
@@ -102,6 +102,10 @@
     0 16px 34px -18px rgba(var(--z-shadow-rgb), calc(.2 * var(--z-shadow-k)));
 }
 :root[data-zeno-theme='dark'], .admin-appearance-preview.is-dark { --z-shadow-rgb: 0, 0, 0; }
+
+/* Only server names are bold: elements the browser bolds by default read
+   regular unless a rule (the server-name rules) gives them a weight. */
+:where(b, strong, h1, h2, h3, h4, h5, h6, th, legend, dt) { font-weight: var(--z-fw-strong); }
 
 /* ---------------------------------------------------------------- Surface
    The one outer card material: translucent surface over a blurred copy of the
