@@ -877,7 +877,7 @@ svg { display: block; }
 .latency-target-grid strong,
 .latency-target-grid em { width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .latency-target-grid span { color: var(--muted); font-size: 13px; line-height: 1.15; font-weight: 500; }
-.latency-target-grid .latency-target-name { display: flex; align-items: center; gap: 6px; }
+.latency-target-grid .latency-target-name { display: flex; align-items: center; gap: 6px; font-weight: var(--z-fw-title); }
 .latency-target-grid .latency-target-name > span { width: auto; flex: 1 1 auto; color: inherit; font: inherit; }
 .latency-target-grid .latency-target-color { width: 8px; height: 8px; flex: none; border-radius: var(--radius-pill); }
 .latency-target-grid strong { color: var(--foreground); font-size: var(--z-fs-num-lg); line-height: 1.05; font-weight: var(--z-fw-title); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
