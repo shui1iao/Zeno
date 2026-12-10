@@ -3,9 +3,8 @@
    shadows, motion or control states. */
 
 :root {
-  /* Latin and digits come from Segoe UI on Windows (real semibold) before the
-     system UI face, whose CJK font only has regular and a heavy bold. */
-  --z-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  /* The original system font stack (as up to v1.0.36). */
+  --z-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --z-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Motion: four durations, two curves. Everything animates with these. */

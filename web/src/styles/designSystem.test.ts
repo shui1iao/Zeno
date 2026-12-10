@@ -56,7 +56,7 @@ describe('one shared design system', () => {
   it('uses emphasis weight tokens: regular readings, bold server names', () => {
     expect(system).toContain('--z-fw-strong: 400;')
     expect(system).toContain('--z-fw-name: 700;')
-    expect(system).toMatch(/--z-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",/)
+    expect(system).toContain('--z-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;')
     for (const [file, css] of Object.entries(pages)) expect(css, file).not.toMatch(/font-weight: [67]00/)
   })
 
