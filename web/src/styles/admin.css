@@ -180,7 +180,7 @@
   color: var(--muted);
   background: transparent;
   font-size: 11px;
-  font-weight: 400;
+  font-weight: var(--z-fw-regular);
 }
 .admin-list-row {
   position: relative;
@@ -189,7 +189,7 @@
   border-top: 1px solid var(--z-hairline);
   color: var(--foreground);
   font-size: 12.5px;
-  font-weight: 400;
+  font-weight: var(--z-fw-regular);
   transition: var(--z-transition-control);
 }
 .admin-list-row > span {
@@ -204,7 +204,7 @@
 .admin-node-live-dot { margin: 3px; }
 .admin-list-main .admin-node-title span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-list-flag { flex: none; font-size: 15px; }
-.admin-list-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; line-height: 1.3; font-weight: 400; }
+.admin-list-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; line-height: 1.3; font-weight: var(--z-fw-regular); }
 .admin-list-row:hover { z-index: 1; background: var(--z-accent-softer); box-shadow: inset 3px 0 0 var(--blue); }
 .admin-inline-sort-main {
   min-width: 0;
@@ -273,7 +273,7 @@
 .admin-node-name-stack { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .admin-node-name-stack .admin-node-title,
 .admin-target-title { min-width: 0; display: inline-flex; align-items: center; gap: 6px; }
-.admin-list-mobile-meta { display: none; min-width: 0; overflow: hidden; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-list-mobile-meta { display: none; min-width: 0; overflow: hidden; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: var(--z-fw-regular); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .admin-type-badge { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--foreground) 7%, transparent); color: var(--muted); font-size: 10.5px; font-weight: 500; }
 .admin-ip-stack,
 .admin-target-endpoint { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
@@ -996,7 +996,7 @@
 }
 .admin-assignment-field__heading { min-width: 0; display: grid; gap: 5px; }
 .admin-assignment-field__heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: var(--z-fw-strong); }
-.admin-assignment-field__heading > span { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.admin-assignment-field__heading > span { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: var(--z-fw-regular); text-overflow: ellipsis; white-space: nowrap; }
 .admin-assignment-field__meta { flex: none; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .admin-assignment-field__meta svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: var(--z-transition-control); }
 .admin-assignment-field__meta svg.is-expanded { transform: rotate(180deg); }
@@ -1258,7 +1258,7 @@
 }
 .admin-modal-header .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .admin-modal-header h3 { margin: 0; font-size: 22px; font-weight: var(--z-fw-strong); letter-spacing: -0.025em; }
-.admin-modal-close { flex: none; font-size: 20px; font-weight: 400; }
+.admin-modal-close { flex: none; font-size: 20px; font-weight: var(--z-fw-regular); }
 .admin-modal-body {
   min-height: 0;
   overflow: auto;

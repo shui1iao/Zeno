@@ -6,6 +6,7 @@
   /* The original system font stack (as up to v1.0.36). */
   --z-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --z-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-weight: var(--z-fw-regular);
 
   /* Motion: four durations, two curves. Everything animates with these. */
   --z-ease: cubic-bezier(.2, .8, .2, 1);
@@ -28,6 +29,8 @@
   --z-fw-name: 600;
   /* Detail section titles and big latency readings. */
   --z-fw-title: 600;
+  /* Plain text: one step heavier than regular (12-10). */
+  --z-fw-regular: 500;
   /* Plain accent icons beside readouts (no badge), and the gap to their text. */
   --z-badge: 18px;
   --z-badge-lg: 26px;

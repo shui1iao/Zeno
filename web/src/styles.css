@@ -151,7 +151,7 @@ svg { display: block; }
   color: inherit;
   cursor: pointer;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: var(--z-fw-regular);
   letter-spacing: -.01em;
   transition: color var(--z-dur-2) var(--z-ease);
 }
@@ -301,7 +301,7 @@ svg { display: block; }
   gap: 9px;
   padding: 16px 20px 4px;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: var(--z-fw-regular);
   font-variant-numeric: tabular-nums;
   overflow: hidden;
   display: grid;
@@ -327,7 +327,7 @@ svg { display: block; }
   flex: none;
   color: var(--muted);
   font-size: 11.5px;
-  font-weight: 400;
+  font-weight: var(--z-fw-regular);
   line-height: 1;
   white-space: nowrap; display: contents;
 }
@@ -1084,7 +1084,7 @@ svg { display: block; }
   .server-list-node .server-list-sub { display: none; }
   .server-list-latency-inline { display: inline; }
   .server-list-meter__text { font-size: 10px; }
-  .server-list-meter__label { display: inline; font-weight: 400; }
+  .server-list-meter__label { display: inline; font-weight: var(--z-fw-regular); }
   .server-list-meter__full { display: none; }
   .server-list-meter__compact { display: inline; }
   .server-list-meter .usage-track { margin-top: 5px; }

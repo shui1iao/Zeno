@@ -71,7 +71,7 @@
   font-weight: 500;
 }
 .detail-offline-banner svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
-.detail-offline-banner em { color: var(--muted); font-style: normal; font-weight: 400; }
+.detail-offline-banner em { color: var(--muted); font-style: normal; font-weight: var(--z-fw-regular); }
 
 /* Nezha-like compact facts in a sunken well: two columns of "label  value". */
 .detail-fact-strip {
@@ -127,7 +127,7 @@
 .latency-loss-bin.is-empty { fill: color-mix(in srgb, var(--muted) 22%, transparent); }
 .latency-loss-lane__label { font-size: 10.5px; }
 .detail-state--empty-targets { flex-direction: column; gap: 6px; }
-.detail-state--empty-targets small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.detail-state--empty-targets small { color: var(--muted); font-size: 12px; font-weight: var(--z-fw-regular); }
 .detail-empty-action { margin-top: 6px; }
 .monitor-heading-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .monitor-heading-actions .detail-range-row { margin: 0; }
