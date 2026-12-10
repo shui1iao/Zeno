@@ -28,7 +28,7 @@ describe('homepage presentation', () => {
     expect(declarations('.home-summary__metric')['font-variant-numeric']).toBe('tabular-nums')
     expect(declarations('.home-summary__metric-value strong')['font-size']).toBe('var(--z-fs-num-lg)')
     expect(declarations('.home-summary__metric-value strong')['font-weight']).toBe('var(--z-fw-strong)')
-    expect(declarations('.home-summary__metric-value > span').color).toBe('var(--muted)')
+    expect(declarations('.home-summary__metric-value > span').color).toBe('var(--foreground)')
     expect(declarations('.home-top-card .home-summary')['grid-template-columns']).toBe('repeat(6, minmax(0, 1fr))')
     expect(declarations('.home-top-card .home-summary', '(min-width: 768px) and (max-width: 1023px)')['grid-template-columns']).toBe('repeat(3, minmax(0, 1fr))')
     expect(declarations('.home-top-card .home-summary', '(max-width: 767px)')['grid-template-columns']).toBe('repeat(2, minmax(0, 1fr))')

@@ -325,7 +325,7 @@ svg { display: block; }
   justify-content: flex-start;
   gap: 7px;
   flex: none;
-  color: var(--muted);
+  color: var(--foreground);
   font-size: 11.5px;
   font-weight: var(--z-fw-regular);
   line-height: 1;
@@ -375,7 +375,7 @@ svg { display: block; }
   white-space: nowrap;
 }
 .home-summary__metric-value > span {
-  color: var(--muted);
+  color: var(--foreground);
   font-size: 11.5px;
   font-weight: 500;
 }
@@ -578,7 +578,7 @@ svg { display: block; }
 .usage-row--disk { --resource-accent: #8b5cf6; }
 .usage-row--traffic { --resource-accent: #f97316; }
 .usage-row__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 1; }
-.usage-row__label { min-width: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.usage-row__label { min-width: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); font-size: 12px; font-weight: 500; }
 .usage-row__label::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 2px; background: var(--resource-accent); }
 .usage-row__meta strong { color: var(--foreground); font-size: 13px; font-weight: var(--z-fw-strong); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .usage-row--traffic .usage-row__meta strong { font-size: 12px; font-weight: 500; }
@@ -618,7 +618,7 @@ svg { display: block; }
 .metric-heading { min-width: 0; max-width: 100%; display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; }
 .metric-icon { flex: none; width: var(--z-badge); height: var(--z-badge); line-height: 1; }
 .metric-icon svg { fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; }
-.metric-label { min-width: 0; overflow: hidden; color: var(--muted); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.metric-label { min-width: 0; overflow: hidden; color: var(--foreground); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .node-metric strong { max-width: 100%; min-width: 0; overflow: hidden; color: var(--foreground); font-weight: var(--z-fw-strong); line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; grid-column: 3; grid-row: 1; align-self: center; justify-self: end; text-align: right; font-size: 13px; }
 .metric-up { --metric-accent: var(--metric-blue); }
 .metric-down { --metric-accent: var(--metric-purple); }
@@ -773,7 +773,7 @@ svg { display: block; }
   box-shadow: inset -1px 0 var(--z-hairline), inset 0 -1px var(--z-hairline);
 }
 .resource-multiple__head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.resource-multiple__title { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.resource-multiple__title { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .resource-multiple__title i { width: 8px; height: 8px; flex: none; border-radius: 2px; }
 .resource-multiple__value { margin-left: auto; min-width: 0; overflow: hidden; color: var(--foreground); font-size: 18px; font-weight: var(--z-fw-strong); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .resource-multiple__detail { height: 17px; margin-top: 2px; display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; color: var(--muted); font-size: 11px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -781,7 +781,7 @@ svg { display: block; }
 .resource-multiple__legend > span { display: inline-flex; align-items: center; gap: 4px; }
 .resource-multiple__legend i { width: 9px; height: 0; border-top: 2px solid currentColor; }
 .resource-multiple__legend i.is-dashed { border-top-style: dashed; }
-.resource-multiple__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.resource-multiple__text { min-width: 0; overflow: hidden; color: var(--foreground); text-overflow: ellipsis; }
 .resource-mini-chart { margin-top: 6px; }
 .resource-mini-chart .axis-label { font-size: 10px; font-weight: 500; }
 .resource-mini-area { fill-opacity: .12; stroke: none; pointer-events: none; }
