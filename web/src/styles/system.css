@@ -40,9 +40,9 @@
   --z-bar-inset: 7px;
   --z-bar-inner-radius: max(6px, calc(var(--radius-panel) - var(--z-bar-inset)));
   /* Type scale. */
-  --z-fs-2xs: 10px;
-  --z-fs-xs: 11px;
-  --z-fs-sm: 12px;
+  --z-fs-2xs: 11px;
+  --z-fs-xs: 12px;
+  --z-fs-sm: 13px;
   --z-fs-md: 13px;
   --z-fs-lg: 15px;
   --z-fs-xl: 18px;

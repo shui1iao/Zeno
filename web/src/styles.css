@@ -383,9 +383,14 @@ svg { display: block; }
   display: inline-flex;
   flex-wrap: nowrap;
   gap: 2px;
-  /* Sits on the count's line and takes the rest of it; bars narrow rather than wrap. */
+  /* Sits on the count's line and takes the rest of it; bars narrow rather than
+     wrap, and once they are at their narrowest the strip scrolls sideways so no
+     node falls out of reach. Block padding keeps hover/focus outlines visible. */
   flex: 0 1 auto; min-width: 0; align-self: center; margin-left: 6px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  padding-block: 4px; margin-block: -4px;
 }
+.home-summary__matrix::-webkit-scrollbar { display: none; }
 .home-summary__metric-value--status { flex-wrap: nowrap; }
 /* The count never shrinks; only the bars give way. */
 .home-summary__metric-value--status > :not(.home-summary__matrix) { flex: none; }
@@ -591,10 +596,6 @@ svg { display: block; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   overflow: hidden;
-}
-@container (max-width: 285px) {
-  .node-footer-grid .node-metric.metric-expiry,
-  .node-footer-grid .node-metric.metric-billing { grid-column: 1 / -1; box-shadow: inset 0 1px var(--z-hairline); padding-right: 2px; }
 }
 .node-metric {
   --metric-accent: var(--blue);
@@ -1179,4 +1180,22 @@ svg { display: block; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .home-summary__metric:nth-child(3n + 1) { padding-left: 2px; }
+}
+
+/* Card footer readouts keep icon, label and value on one line. When the card
+   is too narrow for both columns, rows fall back to full width: first the
+   longer expiry/billing values, then every readout. */
+@container (max-width: 351px) {
+  .node-footer-grid > .node-metric.metric-expiry,
+  .node-footer-grid > .node-metric.metric-billing { grid-column: 1 / -1; box-shadow: inset 0 1px var(--z-hairline); padding-left: 2px; padding-right: 2px; }
+}
+@container (max-width: 311px) {
+  .node-footer-grid > .node-metric:nth-child(n) { grid-column: 1 / -1; box-shadow: inset 0 1px var(--z-hairline); padding-left: 2px; padding-right: 2px; }
+  .node-footer-grid > .node-metric:first-child { box-shadow: none; }
+}
+/* Six overview columns start at 1024px; until there is room, tighten the
+   readout gutters so amounts are not cut. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .home-summary__metric { padding-inline: 12px; column-gap: 10px; }
+  .home-summary__metric:first-child { padding-left: 2px; }
 }
