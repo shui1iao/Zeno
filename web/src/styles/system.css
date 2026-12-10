@@ -310,7 +310,7 @@
   appearance: none;
   background: transparent;
   color: color-mix(in srgb, var(--foreground) 68%, transparent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   touch-action: manipulation;
@@ -332,8 +332,8 @@
 .sliding-selector--large { --selector-height: 58px; --selector-radius: var(--radius-card); }
 @media (max-width: 767px) {
   .sliding-selector--compact { --selector-height: 26px; }
-  .sliding-selector--compact > button { padding: 0 7px; font-size: 10.5px; }
-  .sliding-selector--medium > button { padding: 0 8px; font-size: 11.5px; }
+  .sliding-selector--compact > button { padding: 0 7px; font-size: 11.5px; }
+  .sliding-selector--medium > button { padding: 0 8px; font-size: 12.5px; }
 }
 
 /* ---------------------------------------------------------------- Chips
@@ -408,7 +408,7 @@
   background: color-mix(in srgb, var(--z-pill) 13%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--z-pill) 22%, transparent);
   color: var(--z-pill);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;

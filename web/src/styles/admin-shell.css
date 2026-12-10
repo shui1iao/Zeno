@@ -141,6 +141,6 @@
   .admin-login-card { grid-template-columns: 1fr; align-items: stretch; padding: 20px 16px; gap: 18px; }
   .admin-toolbar { flex-direction: column; align-items: stretch; }
   .admin-chrome-card .admin-section-nav button { height: var(--selector-height); padding: 0 3px; }
-  .admin-section-nav span { font-size: 12px; white-space: nowrap; }
+  .admin-section-nav span { font-size: 13px; white-space: nowrap; }
   .admin-state-card { min-height: 84px; margin-top: 18px; padding: 16px; }
 }
