@@ -23,9 +23,11 @@
     opacity var(--z-dur-2) var(--z-ease),
     transform var(--z-dur-1) var(--z-ease);
 
-  /* Emphasis: only server names are bold; readings and titles stay regular. */
-  --z-fw-strong: 400;
-  --z-fw-name: 700;
+  /* Weights follow v1.0.24: medium readings, semibold server names. */
+  --z-fw-strong: 500;
+  --z-fw-name: 600;
+  /* Detail section titles and big latency readings. */
+  --z-fw-title: 600;
   /* Plain accent icons beside readouts (no badge), and the gap to their text. */
   --z-badge: 18px;
   --z-badge-lg: 26px;
@@ -198,7 +200,7 @@
   color: var(--foreground);
   font: inherit;
   font-size: var(--z-fs-md);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -306,7 +308,7 @@
   background: transparent;
   color: color-mix(in srgb, var(--foreground) 68%, transparent);
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 500;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -404,7 +406,7 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--z-pill) 22%, transparent);
   color: var(--z-pill);
   font-size: 11.5px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
