@@ -116,9 +116,9 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-Go module golang.org/x/crypto@v0.55.0 (LICENSE)
-Go module golang.org/x/net@v0.57.0 (LICENSE)
-Go module golang.org/x/sys@v0.47.0 (LICENSE)
+Go module golang.org/x/crypto@v0.60.0 (LICENSE)
+Go module golang.org/x/net@v0.64.0 (LICENSE)
+Go module golang.org/x/sys@v0.50.0 (LICENSE)
 ------------------------------------------------------------------------------
 Copyright 2009 The Go Authors.
 
