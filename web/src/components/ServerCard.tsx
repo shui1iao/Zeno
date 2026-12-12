@@ -1,10 +1,10 @@
 import { memo, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
-import type { HomeCardNode, HourlyLatencyPoint, ServerCardTheme } from '../types'
+import type { HomeCardNode, HourlyLatencyPoint } from '../types'
 import { byteUnits, formatCalendarDate, formatLatency, scaleBytes } from '../lib/format'
 import { convertCurrencyAmount, formatCycleAmount, normalizeCurrencyCode, normalizeCurrencyRates, type CurrencyCode, type CurrencyRates } from '../lib/currency'
 import { isFiniteNumber, isPositiveFinite } from '../lib/number'
 import { ServerFlag } from './ServerFlag'
-import { packetLossTone, TriangleAlertIcon } from './icons'
+import { packetLossTone } from './icons'
 import { expiryBadge, isOfflineStatus, nodeStatusLabels, nodeVisualStatus } from '../lib/nodeHealth'
 
 // Re-exported so the lazy list/detail chunks reach these through the entry chunk.
@@ -12,7 +12,6 @@ export { expiryBadge, formatLatency, nodeStatusLabels, nodeVisualStatus, ServerF
 
 export interface ServerCardProps {
   node: HomeCardNode
-  serverCardTheme?: ServerCardTheme
   displayCurrency?: CurrencyCode
   exchangeRates?: CurrencyRates
   onOpen?: (nodeId: string) => void
@@ -90,10 +89,6 @@ export function formatCoreCount(value: number | null | undefined, label: { singu
 export function formatUsagePercent(value: number | null | undefined): string {
   if (value === null || value === undefined) return '--%'
   return `${value.toFixed(2)}%`
-}
-
-function formatLoad(value: number | null | undefined): string {
-  return isFiniteNumber(value) ? value.toFixed(2) : '--'
 }
 
 export function formatOnlineDays(uptimeSeconds: number | null | undefined): string {
@@ -196,7 +191,7 @@ function sameCurrencyRates(left?: CurrencyRates, right?: CurrencyRates): boolean
 }
 
 export function sameServerCardProps(prev: ServerCardProps, next: ServerCardProps): boolean {
-  if (prev.serverCardTheme !== next.serverCardTheme || prev.displayCurrency !== next.displayCurrency || prev.onOpen !== next.onOpen || prev.onIntent !== next.onIntent) {
+  if (prev.displayCurrency !== next.displayCurrency || prev.onOpen !== next.onOpen || prev.onIntent !== next.onIntent) {
     return false
   }
   if (!sameCurrencyRates(prev.exchangeRates, next.exchangeRates)) return false
@@ -211,9 +206,6 @@ export function sameServerCardProps(prev: ServerCardProps, next: ServerCardProps
     a.countryCode === b.countryCode &&
     a.cpuCores === b.cpuCores &&
     a.cpuPercent === b.cpuPercent &&
-    a.load1 === b.load1 &&
-    a.load5 === b.load5 &&
-    a.load15 === b.load15 &&
     a.memoryUsedBytes === b.memoryUsedBytes &&
     a.memoryTotalBytes === b.memoryTotalBytes &&
     a.diskUsedBytes === b.diskUsedBytes &&
@@ -233,24 +225,53 @@ export function sameServerCardProps(prev: ServerCardProps, next: ServerCardProps
   )
 }
 
-export const ServerCard = memo(function ServerCard({ node, serverCardTheme = 'classic', displayCurrency = 'CNY', exchangeRates: inputExchangeRates = { CNY: 1 }, onOpen, onIntent }: ServerCardProps) {
+export const ServerCard = memo(function ServerCard({ node, displayCurrency = 'CNY', exchangeRates: inputExchangeRates = { CNY: 1 }, onOpen, onIntent }: ServerCardProps) {
   const { memoryPercent, diskPercent, trafficPercent, trafficText, latency, lossText, hourlyHistory, expiryText, billingText, offline: isOfflineCard } = nodeCardReadings(node, displayCurrency, inputExchangeRates)
-  const capsule = serverCardTheme === 'capsule'
-  const capsuleStatus = `status-${nodeVisualStatus(node.status)}`
+  const status = nodeVisualStatus(node.status)
+  const hasHistory = hourlyHistory.some(point => point.latencyMs != null || point.lossPercent != null)
   const openHandlers = useNodeOpenHandlers(node.id, onOpen, onIntent)
+
+  const health = hasHistory || latency?.avgMs != null || latency?.lossPercent != null ? (
+    <div className="node-health">
+      <HealthHistoryRow kind="latency" label="延迟" value={formatLatency(latency?.avgMs)} points={hourlyHistory} showStrip={hasHistory} />
+      <HealthHistoryRow kind="loss" label="丢包率" value={lossText} points={hourlyHistory} showStrip={hasHistory} />
+    </div>
+  ) : <div className="node-health-empty">暂无延迟和丢包数据</div>
+  const speed = (
+    <div className="node-speed">
+      <Metric tone="up" icon={<UploadIcon />} label="上传" value={formatRate(node.netOutSpeedBps)} />
+      <Metric tone="down" icon={<DownloadIcon />} label="下载" value={formatRate(node.netInSpeedBps)} />
+    </div>
+  )
+  const resources = (
+    <div className="node-usage-grid">
+      <UsageBar tone="cpu" label="CPU" valueText={formatUsagePercent(node.cpuPercent)} percent={node.cpuPercent} detail={formatCoreCount(node.cpuCores, { singular: '核', plural: '核' })} />
+      <UsageBar tone="memory" label="内存" valueText={formatUsagePercent(memoryPercent)} percent={memoryPercent} detail={formatKulinBytes(node.memoryTotalBytes, { total: true })} />
+      <UsageBar tone="disk" label="存储" valueText={formatUsagePercent(diskPercent)} percent={diskPercent} detail={formatKulinBytes(node.diskTotalBytes, { total: true })} />
+      <UsageBar tone="traffic" label="流量" valueText={trafficPercent === null ? '--' : `${trafficPercent.toFixed(1)}%`} percent={trafficPercent} detail={trafficText} />
+    </div>
+  )
+  const billing = (
+    <section className="node-footer-grid z-well" aria-label={`${node.displayName} billing`}>
+      <Metric tone="expiry" icon={<CalendarIcon />} label="剩余" value={expiryText} />
+      <Metric tone="billing" icon={<WalletIcon />} label="账单" value={billingText} />
+    </section>
+  )
 
   return (
     <div
-      className={`kulin-node-card${capsule ? ` is-capsule ${capsuleStatus}` : ''}${isOfflineCard ? ' is-offline' : ''}`}
+      className={`kulin-node-card${isOfflineCard ? ' is-offline' : ''}`}
       {...openHandlers}
     >
       <section className="node-head">
-        <img alt={node.os || 'linux'} className="node-os" data-os={osKindFor(node.os)} src={osAssetFor(node.os)} />
         <div className="node-title-line">
           <ServerFlag countryCode={node.countryCode} className="node-flag" />
-          <p>{node.displayName}</p>
+          <p title={node.displayName}>{node.displayName}</p>
         </div>
-        <span className={`z-pill node-uptime ${isOfflineCard ? 'is-offline' : 'is-online'}`}>{isOfflineCard ? '离线' : formatOnlineDays(node.uptimeSeconds)}</span>
+        <img alt={node.os || 'linux'} className="node-os" data-os={osKindFor(node.os)} src={osAssetFor(node.os)} />
+        <span className={`z-pill node-uptime is-${status}`}>
+          {isOfflineCard ? '离线' : `${status === 'warning' ? '异常 · ' : ''}${formatOnlineDays(node.uptimeSeconds)}`}
+        </span>
       </section>
 
       {isOfflineCard && (
@@ -259,29 +280,13 @@ export const ServerCard = memo(function ServerCard({ node, serverCardTheme = 'cl
         </span>
       )}
 
-      {!capsule && (
-        <section className="node-specs" aria-label={`${node.displayName} specs`}>
-          <SpecIcon kind="cpu" label={formatCoreCount(node.cpuCores)} />
-          <SpecIcon kind="memory" label={formatKulinBytes(node.memoryTotalBytes, { total: true })} />
-          <SpecIcon kind="disk" label={formatKulinBytes(node.diskTotalBytes, { total: true })} />
-        </section>
-      )}
-
       <section className="node-usage" aria-label={`${node.displayName} usage`}>
-        <div className="node-usage-grid">
-          <UsageBar tone="cpu" label="CPU" valueText={formatUsagePercent(node.cpuPercent)} percent={node.cpuPercent} detail={capsule ? `${formatCoreCount(node.cpuCores)} · ${formatLoad(node.load1)} / ${formatLoad(node.load5)} / ${formatLoad(node.load15)}` : undefined} />
-          <UsageBar tone="memory" label="内存" valueText={formatUsagePercent(memoryPercent)} percent={memoryPercent} detail={capsule ? formatUsedOfTotal(node.memoryUsedBytes, node.memoryTotalBytes) : undefined} />
-          <UsageBar tone="disk" label="存储" valueText={formatUsagePercent(diskPercent)} percent={diskPercent} detail={capsule ? formatUsedOfTotal(node.diskUsedBytes, node.diskTotalBytes) : undefined} />
-          <UsageBar tone="traffic" label="流量" valueText={capsule ? formatUsagePercent(trafficPercent) : trafficText} percent={trafficPercent} detail={capsule ? trafficText : undefined} />
+        {resources}
+        <div className="node-readouts">
+          {billing}
+          {speed}
+          {health}
         </div>
-        <section className="node-footer-grid z-well" aria-label={`${node.displayName} network, billing, and health`}>
-          <Metric tone="up" icon={<UploadIcon />} label="上传" value={formatRate(node.netOutSpeedBps)} />
-          <Metric tone="down" icon={<DownloadIcon />} label="下载" value={formatRate(node.netInSpeedBps)} />
-          <Metric tone="expiry" icon={<CalendarIcon />} label="剩余" value={expiryText} />
-          <Metric tone="billing" icon={<WalletIcon />} label="账单" value={billingText} />
-          <HealthHistoryRow kind="latency" icon={<ActivityIcon />} label="延迟" value={formatLatency(latency?.avgMs)} points={hourlyHistory} />
-          <HealthHistoryRow kind="loss" icon={<TriangleAlertIcon />} label="丢包率" value={lossText} points={hourlyHistory} />
-        </section>
       </section>
     </div>
   )
@@ -339,7 +344,7 @@ export function UsageTrack({ label, percent }: { label: string; percent: number 
   )
 }
 
-function UsageBar({ tone, label, valueText, percent, detail }: { tone: ResourceTone; label: string; valueText: string; percent: number | null | undefined; detail?: string }) {
+function UsageBar({ tone, label, valueText, percent, detail }: { tone: ResourceTone; label: string; valueText: string; percent: number | null | undefined; detail: string }) {
   return (
     <div className={`usage-row usage-row--${tone}`}>
       <div className="usage-row__meta">
@@ -349,7 +354,7 @@ function UsageBar({ tone, label, valueText, percent, detail }: { tone: ResourceT
         <strong>{valueText}</strong>
       </div>
       <UsageTrack label={label} percent={percent} />
-      {detail !== undefined && <span className="usage-row__detail">{detail}</span>}
+      <span className="usage-row__detail">{detail}</span>
     </div>
   )
 }
@@ -365,14 +370,14 @@ function MetricHeading({ icon, label }: { icon: ReactNode; label: string }) {
   )
 }
 
-function HealthHistoryRow({ kind, icon, label, value, points }: { kind: HistoryKind; icon: ReactNode; label: string; value: string; points: HourlyLatencyPoint[] }) {
+function HealthHistoryRow({ kind, label, value, points, showStrip }: { kind: HistoryKind; label: string; value: string; points: HourlyLatencyPoint[]; showStrip: boolean }) {
   return (
     <div className={`node-health-metric health-${kind}`}>
       <div className="health-history-heading">
-        <MetricHeading icon={icon} label={label} />
+        <span className="metric-label">{label}</span>
         <strong>{value}</strong>
       </div>
-      <div className="health-history-strip" role="img" aria-label={historyStripSummary(kind, label, points)}>
+      {showStrip && <div className="health-history-strip" role="img" aria-label={historyStripSummary(kind, label, points)}>
         {points.map((point, index) => {
           const metricValue = kind === 'latency' ? point.latencyMs : point.lossPercent
           return (
@@ -383,7 +388,7 @@ function HealthHistoryRow({ kind, icon, label, value, points }: { kind: HistoryK
             />
           )
         })}
-      </div>
+      </div>}
     </div>
   )
 }
@@ -393,19 +398,6 @@ function Metric({ tone, icon, label, value }: { tone: MetricTone; icon: ReactNod
     <div className={`node-metric metric-${tone}`}>
       <MetricHeading icon={icon} label={label} />
       <strong>{value}</strong>
-    </div>
-  )
-}
-
-function SpecIcon({ kind, label }: { kind: 'cpu' | 'memory' | 'disk'; label: string }) {
-  return (
-    <div className={`node-spec spec-${kind}`}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        {kind === 'cpu' && <><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" rx="1" /><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" /></>}
-        {kind === 'memory' && <><rect x="3" y="7" width="18" height="10" rx="2" /><path d="M7 11v2M11 11v2M15 11v2M19 11v2M5 17v3M9 17v3M15 17v3M19 17v3" /></>}
-        {kind === 'disk' && <><path d="M5 5h14l3 7v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5l3-7Z" /><path d="M3 12h18" /><circle cx="7" cy="16" r="1" /><circle cx="11" cy="16" r="1" /></>}
-      </svg>
-      <span>{label}</span>
     </div>
   )
 }
@@ -426,14 +418,6 @@ function DownloadIcon() {
       <path d="M12 15V3" />
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <path d="m7 10 5 5 5-5" />
-    </svg>
-  )
-}
-
-function ActivityIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
     </svg>
   )
 }

@@ -22,9 +22,6 @@ const baseNode: HomeCardNode = {
   cpuCores: 2,
   expiryLabel: '永 久',
   cpuPercent: 12.5,
-  load1: 0.42,
-  load5: 0.35,
-  load15: 0.28,
   memoryUsedBytes: 1024,
   memoryTotalBytes: 4096,
   diskUsedBytes: 2048,
@@ -65,7 +62,7 @@ describe('ServerCard', () => {
     expect(html).not.toContain('class="kulin-node-card is-offline"')
     expect(html).not.toContain('node-offline-watermark')
     expect(html).not.toContain('>离线</span>')
-    expect(html).toContain('在线 3 天')
+    expect(html).toContain('is-warning">异常 · 在线 3 天')
   })
 
   it('renders offline nodes with the watermark as well', () => {
@@ -79,16 +76,14 @@ describe('ServerCard', () => {
     expect(html).not.toContain('在线 3 天')
   })
 
-  it.each(['offline', 'no_data'] as const)('never shows online uptime for %s nodes in either card theme', status => {
-    for (const serverCardTheme of ['classic', 'capsule'] as const) {
-      for (const uptimeSeconds of [null, 262800]) {
-        const html = renderToStaticMarkup(
-          <ServerCard node={{ ...baseNode, status, uptimeSeconds }} serverCardTheme={serverCardTheme} />,
-        )
-        expect(html).toContain('class="z-pill node-uptime is-offline">离线</span>')
-        expect(html).not.toMatch(/在线 (?:3|--) 天/)
-        expect(html).toContain('node-offline-watermark')
-      }
+  it.each(['offline', 'no_data'] as const)('never shows online uptime for %s nodes', status => {
+    for (const uptimeSeconds of [null, 262800]) {
+      const html = renderToStaticMarkup(
+        <ServerCard node={{ ...baseNode, status, uptimeSeconds }} />,
+      )
+      expect(html).toContain('class="z-pill node-uptime is-offline">离线</span>')
+      expect(html).not.toMatch(/在线 (?:3|--) 天/)
+      expect(html).toContain('node-offline-watermark')
     }
   })
 
@@ -103,50 +98,29 @@ describe('ServerCard', () => {
     expect(html).not.toContain('>离线</span>')
   })
 
-  it('renders GitHub-style specs below the name and four full-width bars without details underneath', () => {
+  it('pairs each usage bar with its own capacity and percentage', () => {
     const html = renderToStaticMarkup(
       <ServerCard node={{ ...baseNode, monthlyPeriodStart: '2026-07-01', monthlyPeriodEnd: '2026-07-31', monthlyResetDay: 1 }} onOpen={vi.fn()} />,
     )
 
-    expect(html).toMatch(/class="node-head"[\s\S]*class="node-specs"[\s\S]*class="node-usage"/)
-    expect(html).toMatch(/class="node-spec spec-cpu"[\s\S]*>2 Cores<\/span>/)
-    expect(html).toMatch(/class="node-spec spec-memory"[\s\S]*>4 KB<\/span>/)
-    expect(html).toMatch(/class="node-spec spec-disk"[\s\S]*>8 KB<\/span>/)
+    expect(html).not.toContain('class="node-specs"')
     expect(html.match(/class="usage-row usage-row--/g)).toHaveLength(4)
-    expect(html).toContain('usage-row--cpu')
-    expect(html).toContain('usage-row--memory')
-    expect(html).toContain('usage-row--disk')
-    expect(html).toContain('usage-row--traffic')
+    expect(html.match(/class="usage-row__detail"/g)).toHaveLength(4)
+    expect(html).toMatch(/usage-row--cpu[\s\S]*?>CPU<[\s\S]*?<strong>12.50%<\/strong>[\s\S]*?>2 核<\/span>/)
+    expect(html).toMatch(/usage-row--memory[\s\S]*?>内存<[\s\S]*?<strong>25.00%<\/strong>[\s\S]*?>4 KB<\/span>/)
+    expect(html).toMatch(/usage-row--disk[\s\S]*?>存储<[\s\S]*?<strong>25.00%<\/strong>[\s\S]*?>8 KB<\/span>/)
+    expect(html).toMatch(/usage-row--traffic[\s\S]*?>流量<[\s\S]*?<strong>25.0%<\/strong>[\s\S]*?>1.00 KB \/ 4 KB<\/span>/)
     expect(html).not.toContain('usage-row__icon')
-    expect(html).toMatch(/>CPU<\/span>[\s\S]*<strong>12.50%<\/strong>[\s\S]*>内存<\/span>[\s\S]*<strong>25.00%<\/strong>[\s\S]*>存储<\/span>[\s\S]*<strong>25.00%<\/strong>[\s\S]*>流量<\/span>[\s\S]*<strong>1.00 KB \/ 4 KB<\/strong>/)
-    expect(html).not.toContain('usage-row__detail')
     expect(html).not.toContain('>负载<')
     expect(html).not.toContain('>占用<')
   })
 
-  it('renders the node capsule as a scoped alternative while reusing the existing metrics and health rows', () => {
-    const html = renderToStaticMarkup(
-      <ServerCard node={baseNode} serverCardTheme="capsule" onOpen={vi.fn()} />,
-    )
-
-    expect(html).toContain('class="kulin-node-card is-capsule status-online"')
-    expect(html).not.toContain('class="node-specs"')
-    expect(html.match(/class="usage-row usage-row--/g)).toHaveLength(4)
-    expect(html.match(/class="usage-row__detail"/g)).toHaveLength(4)
-    expect(html).toMatch(/usage-row--cpu[\s\S]*<strong>12.50%<\/strong>[\s\S]*2 Cores · 0.42 \/ 0.35 \/ 0.28/)
-    expect(html).toMatch(/usage-row--memory[\s\S]*<strong>25.00%<\/strong>[\s\S]*1.00 KB \/ 4 KB/)
-    expect(html).toMatch(/usage-row--disk[\s\S]*<strong>25.00%<\/strong>[\s\S]*2.00 KB \/ 8 KB/)
-    expect(html).toMatch(/usage-row--traffic[\s\S]*<strong>25.00%<\/strong>[\s\S]*1.00 KB \/ 4 KB/)
-    expect(html.match(/class="node-metric /g)).toHaveLength(4)
-    expect(html.match(/class="node-health-metric /g)).toHaveLength(2)
-  })
-
-  it('uses one evenly spaced grid for upload, download, expiry, billing, latency and loss', () => {
+  it('keeps resources, billing, throughput and link health order', () => {
     const html = renderToStaticMarkup(
       <ServerCard node={{ ...baseNode, renewalAmount: 20, renewalCurrency: 'USD', billingCycle: '年' }} displayCurrency="CNY" exchangeRates={{ CNY: 1, USD: 8 }} onOpen={vi.fn()} />,
     )
 
-    expect(html).toMatch(/class="node-footer-grid z-well"[\s\S]*metric-up[\s\S]*metric-down[\s\S]*metric-expiry"[\s\S]*metric-billing[\s\S]*health-latency[\s\S]*health-loss/)
+    expect(html).toMatch(/node-head[\s\S]*node-usage-grid[\s\S]*usage-row--traffic[\s\S]*node-readouts[\s\S]*metric-expiry[\s\S]*metric-billing[\s\S]*metric-up[\s\S]*metric-down[\s\S]*health-latency[\s\S]*health-loss/)
     expect(html.match(/class="node-metric /g)).toHaveLength(4)
     expect(html.match(/class="node-health-metric /g)).toHaveLength(2)
     expect(html).not.toContain('node-health-history')
@@ -155,10 +129,10 @@ describe('ServerCard', () => {
     expect(html).toMatch(/metric-down[\s\S]*>下载<\/span>[\s\S]*>128 B\/s<\/strong>/)
   })
 
-  it('renders latency and packet loss in separate original-size frames with twelve hourly cells each', () => {
+  it('renders latency and packet loss in two strips with twelve hourly cells each', () => {
     const html = renderToStaticMarkup(<ServerCard node={baseNode} onOpen={vi.fn()} />)
 
-    expect(html).toMatch(/class="node-footer-grid z-well"[\s\S]*health-latency[\s\S]*health-loss/)
+    expect(html).toMatch(/class="node-health"[\s\S]*health-latency[\s\S]*health-loss/)
     expect(html.match(/class="history-cell history-latency /g)).toHaveLength(12)
     expect(html.match(/class="history-cell history-loss /g)).toHaveLength(12)
     expect(html).toContain('history-latency is-good')
@@ -182,12 +156,16 @@ describe('ServerCard', () => {
     expect(html).toMatch(/history-loss is-danger[^>]*title="2026-07-29 07:00 · 丢包 5.00%"/)
   })
 
-  it('keeps twelve neutral hourly cells when history is unavailable', () => {
+  it('keeps missing history at the bottom and distinguishes actual zeroes', () => {
     const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, latencySummary: undefined }} onOpen={vi.fn()} />)
+    expect(html).toMatch(/node-readouts[\s\S]*metric-down[\s\S]*node-health-empty/)
 
-    expect(html.match(/class="history-cell history-latency is-empty"/g)).toHaveLength(12)
-    expect(html.match(/class="history-cell history-loss is-empty"/g)).toHaveLength(12)
-    expect(html.match(/<strong>--<\/strong>/g)?.length).toBeGreaterThanOrEqual(2)
+    expect(html).not.toContain('history-cell')
+    expect(html).toContain('暂无延迟和丢包数据')
+    const current = renderToStaticMarkup(<ServerCard node={{ ...baseNode, latencySummary: { ...baseNode.latencySummary!, avgMs: 0, lossPercent: 0, hourlyHistory: [] } }} />)
+    expect(current).not.toContain('暂无延迟和丢包数据')
+    expect(current).toContain('>0.00%</strong>')
+    expect(current).not.toContain('history-cell')
     expect(html).not.toContain('>--ms</strong>')
     expect(html).not.toContain('>--%</strong>')
   })

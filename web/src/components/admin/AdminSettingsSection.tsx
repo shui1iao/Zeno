@@ -3,7 +3,7 @@ import { AdminSettingsConflictError, type AdminSettingsUpdateInput } from '../..
 import { appearancePresetOptions, appearancePresets, appearanceValuesForSettings, resolvedTheme, shellStyleForSettings, themeOptions, type AppearanceValues } from '../../lib/appearance'
 import { validateAdminSettingsInput } from '../../lib/adminSettings'
 import { runMaybePromise, type MaybePromise } from '../../lib/maybePromise'
-import type { AdminSettings, AppearancePreset, ServerCardTheme } from '../../types'
+import type { AdminSettings } from '../../types'
 import { SlidingSelector } from '../SlidingSelector'
 import { AdminFormSection, AdminActionFooter, AdminWorkspaceHeading, adminErrorText } from './AdminPrimitives'
 
@@ -20,14 +20,8 @@ type AdminSettingsDraft = {
   mobileBackgroundUrl: string
   customCode: string
   theme: AdminSettings['theme']
-  serverCardTheme: ServerCardTheme
   appearance: AppearanceValues
 }
-
-const serverCardThemeOptions: Array<{ value: ServerCardTheme; label: string }> = [
-  { value: 'classic', label: '经典卡片' },
-  { value: 'capsule', label: '节点舱' },
-]
 
 function adminSettingsDraft(settings: AdminSettings): AdminSettingsDraft {
   return {
@@ -38,7 +32,6 @@ function adminSettingsDraft(settings: AdminSettings): AdminSettingsDraft {
     mobileBackgroundUrl: settings.mobileBackgroundUrl,
     customCode: settings.customCode,
     theme: settings.theme,
-    serverCardTheme: settings.serverCardTheme,
     appearance: appearanceValuesForSettings(settings),
   }
 }
@@ -113,7 +106,6 @@ export default function AdminSettingsSection({ settings, onUpdate }: AdminSettin
       desktopBackgroundUrl: draft.desktopBackgroundUrl.trim(),
       mobileBackgroundUrl: draft.mobileBackgroundUrl.trim(),
       appearancePreset: appearance.appearancePreset,
-      serverCardTheme: draft.serverCardTheme,
       cardOpacity: appearance.cardOpacity,
       cardBlur: appearance.cardBlur,
       cardRadius: appearance.cardRadius,
@@ -171,15 +163,20 @@ export default function AdminSettingsSection({ settings, onUpdate }: AdminSettin
           </section>
           <AdminFormSection className="admin-settings-card-section admin-settings-appearance-card" title="界面外观">
             <div className="admin-form-grid">
-              <AdminThemeModeSelector value={previewTheme} onChange={(theme) => updateDraft({ theme })} />
-              <AdminCardThemeSelector value={draft.serverCardTheme} onChange={(serverCardTheme) => updateDraft({ serverCardTheme })} />
+              <AppearanceChoice
+                name="theme" label="主题" ariaLabel="站点主题" fieldClass="admin-theme-mode-field admin-form-span-2" compact
+                options={themeOptions} value={previewTheme} onChange={theme => updateDraft({ theme })}
+              />
               <label><span>电脑端背景图 URL</span><input name="desktop-background-url" autoComplete="off" value={draft.desktopBackgroundUrl} onChange={(event) => updateDraft({ desktopBackgroundUrl: event.currentTarget.value })} placeholder="可留空" /></label>
               <label><span>手机端背景图 URL</span><input name="mobile-background-url" autoComplete="off" value={draft.mobileBackgroundUrl} onChange={(event) => updateDraft({ mobileBackgroundUrl: event.currentTarget.value })} placeholder="可留空，默认跟随电脑端" /></label>
             </div>
             <div className="admin-appearance-layout">
               <div className="admin-appearance-main">
                 <div className="admin-appearance-top">
-                  <AdminAppearancePresetSlider value={appearance.appearancePreset} onChange={updateAppearancePreset} />
+                  <AppearanceChoice
+                    name="appearance-preset" label="主题样式" ariaLabel="外观模板"
+                    options={appearancePresetOptions} value={appearance.appearancePreset} onChange={updateAppearancePreset}
+                  />
                   <label className="admin-color-field">
                     <span>主题色</span>
                     <span className="admin-color-field__row">
@@ -209,65 +206,28 @@ export default function AdminSettingsSection({ settings, onUpdate }: AdminSettin
   )
 }
 
-function AdminThemeModeSelector({ value, onChange }: { value: AdminSettings['theme']; onChange: (value: AdminSettings['theme']) => void }) {
+function AppearanceChoice<T extends string>({ name, label, ariaLabel, fieldClass, compact, options, value, onChange }: {
+  name: string
+  label: string
+  ariaLabel: string
+  fieldClass?: string
+  compact?: boolean
+  options: ReadonlyArray<{ value: T; label: string }>
+  value: T
+  onChange: (value: T) => void
+}) {
   return (
-    <div className="admin-appearance-preset-field admin-theme-mode-field">
-      <span>主题</span>
-      <input type="hidden" name="theme" value={value} />
+    <div className={`admin-appearance-preset-field${fieldClass ? ` ${fieldClass}` : ''}`}>
+      <span>{label}</span>
+      <input type="hidden" name={name} value={value} />
       <SlidingSelector
-        ariaLabel="站点主题"
+        ariaLabel={ariaLabel}
         role="group"
-        className="admin-theme-mode-slider sliding-selector--medium"
-        options={themeOptions.map((option) => ({
+        className={compact ? 'admin-theme-mode-slider sliding-selector--medium' : 'admin-appearance-preset-slider sliding-selector--large'}
+        options={options.map(option => ({
           value: option.value,
           content: <span className="admin-appearance-preset-option"><strong>{option.label}</strong></span>,
         }))}
-        value={value}
-        onChange={(nextValue) => onChange(nextValue === 'light' || nextValue === 'dark' ? nextValue : 'system')}
-      />
-    </div>
-  )
-}
-
-function AdminCardThemeSelector({ value, onChange }: { value: ServerCardTheme; onChange: (value: ServerCardTheme) => void }) {
-  return (
-    <div className="admin-appearance-preset-field admin-card-theme-field">
-      <span>服务器卡片</span>
-      <input type="hidden" name="server-card-theme" value={value} />
-      <SlidingSelector
-        ariaLabel="服务器卡片主题"
-        role="group"
-        className="admin-appearance-preset-slider sliding-selector--large"
-        options={serverCardThemeOptions.map((option) => ({
-          value: option.value,
-          content: <span className="admin-appearance-preset-option"><strong>{option.label}</strong></span>,
-        }))}
-        value={value}
-        onChange={(nextValue) => onChange(nextValue === 'capsule' ? 'capsule' : 'classic')}
-      />
-    </div>
-  )
-}
-
-function AdminAppearancePresetSlider({ value, onChange }: { value: AppearancePreset; onChange: (value: string) => void }) {
-  return (
-    <div className="admin-appearance-preset-field">
-      <span>主题样式</span>
-      <input type="hidden" name="appearance-preset" value={value} />
-      <SlidingSelector
-        ariaLabel="外观模板"
-        role="group"
-        className="admin-appearance-preset-slider sliding-selector--large"
-        options={appearancePresetOptions.map((option) => {
-          return {
-            value: option.value,
-            content: (
-              <span className="admin-appearance-preset-option">
-                <strong>{option.label}</strong>
-              </span>
-            ),
-          }
-        })}
         value={value}
         onChange={onChange}
       />

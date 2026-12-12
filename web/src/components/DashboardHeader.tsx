@@ -1,6 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { defaultSettings, resolvedTheme, themeOptions } from '../lib/appearance'
 import type { AdminSettings, AdminTheme } from '../types'
+import { useWindowPopoverPosition } from '../hooks/useAnchoredPopoverPosition'
+import { anchoredLeft, type RectLike, type ViewportSize } from '../lib/anchoredPopover'
 import { OverlaySurface } from './OverlaySurface'
 import { routeMenuPortal, useRouteMenuOpen } from './routeMenu'
 
@@ -17,20 +19,8 @@ export interface DashboardHeaderProps {
   backgroundEnabled?: boolean
 }
 
-interface ThemeMenuPosition {
-  top: number
-  left: number
-}
-
-const themeMenuWidth = 128
-const themeMenuMargin = 8
-
-function resolveThemeMenuPosition(button: HTMLButtonElement, viewportWidth: number): ThemeMenuPosition {
-  const rect = button.getBoundingClientRect()
-  return {
-    top: rect.bottom + themeMenuMargin,
-    left: Math.max(themeMenuMargin, Math.min(viewportWidth - themeMenuWidth - themeMenuMargin, rect.right - themeMenuWidth)),
-  }
+function themeMenuPosition(rect: RectLike, viewport: ViewportSize) {
+  return { top: rect.bottom + 8, left: anchoredLeft(rect, viewport.width, 128, 8, 'end') }
 }
 
 function BrandLogo({ logoUrl, siteTitle }: { logoUrl?: string; siteTitle?: string }) {
@@ -63,10 +53,12 @@ function BrandLogo({ logoUrl, siteTitle }: { logoUrl?: string; siteTitle?: strin
 
 export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, onAdminIntent, adminLabel = '后台', leadingAction, trailingAction, onThemeChange, onBackgroundToggle, backgroundEnabled = false }: DashboardHeaderProps) {
   const [themeMenuOpen, setThemeMenuOpen] = useRouteMenuOpen()
-  const [themeMenuPosition, setThemeMenuPosition] = useState<ThemeMenuPosition | null>(null)
   const themeMenuRef = useRef<HTMLDivElement>(null)
   const themeButtonRef = useRef<HTMLButtonElement>(null)
   const themePopoverRef = useRef<HTMLDivElement>(null)
+  const themeStyle = useWindowPopoverPosition({
+    open: themeMenuOpen, triggerRef: themeButtonRef, popoverRef: themePopoverRef, position: themeMenuPosition,
+  })
   const themeMode = settings.theme
   const currentTheme = resolvedTheme(themeMode)
   const currentThemeLabel = themeOptions.find((option) => option.value === themeMode)?.label ?? '跟随系统'
@@ -76,7 +68,6 @@ export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, o
 
   const closeThemeMenu = useCallback((restoreFocus = false) => {
     setThemeMenuOpen(false)
-    setThemeMenuPosition(null)
     if (restoreFocus && typeof window !== 'undefined') {
       window.requestAnimationFrame(() => themeButtonRef.current?.focus())
     }
@@ -92,21 +83,11 @@ export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, o
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeThemeMenu(true)
     }
-    const updatePosition = () => {
-      const button = themeButtonRef.current
-      if (!button) return
-      setThemeMenuPosition(resolveThemeMenuPosition(button, window.innerWidth))
-    }
-    updatePosition()
     window.addEventListener('pointerdown', handlePointerDown)
     window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('scroll', updatePosition, true)
     return () => {
       window.removeEventListener('pointerdown', handlePointerDown)
       window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('resize', updatePosition)
-      window.removeEventListener('scroll', updatePosition, true)
     }
   }, [closeThemeMenu, themeMenuOpen])
 
@@ -120,8 +101,6 @@ export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, o
       closeThemeMenu()
       return
     }
-    const button = themeButtonRef.current
-    if (button) setThemeMenuPosition(resolveThemeMenuPosition(button, window.innerWidth))
     setThemeMenuOpen(true)
   }
 
@@ -140,8 +119,8 @@ export function DashboardHeader({ settings = defaultSettings, onHome, onAdmin, o
         <button className="z-btn z-btn--pill login-link" type="button" onPointerEnter={onAdminIntent} onPointerDown={onAdminIntent} onFocus={onAdminIntent} onClick={onAdmin}>{adminLabel}</button>
         {trailingAction}
       </nav>
-      {themeMenuOpen && themeMenuPosition && routeMenuPortal(
-        <OverlaySurface ref={themePopoverRef} className="theme-menu-popover" role="menu" style={themeMenuPosition}>
+      {themeMenuOpen && routeMenuPortal(
+        <OverlaySurface ref={themePopoverRef} className="theme-menu-popover" role="menu" style={themeStyle}>
           {themeOptions.map((option) => (
             <button key={option.value} type="button" role="menuitemradio" aria-checked={themeMode === option.value} data-active={themeMode === option.value} onClick={() => selectTheme(option.value)}>
               <span>{option.label}</span>

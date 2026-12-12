@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { HomeCardNode, LatencyPoint, StatePoint } from '../types'
-import { formatPlatform, LatencyDetail } from './LatencyDetail'
+import { summarizeLatencyTargets } from '../lib/latencyTargets'
+import { formatPlatform, LatencyDetail, resolveLatencySelection } from './LatencyDetail'
 
 const node = {
   id: 'example-node-a',
@@ -61,6 +62,28 @@ const latencyPoints: LatencyPoint[] = [
   { ts: '2026-07-02T12:01:00Z', targetId: 'telegram', targetName: 'Telegram', medianMs: 32.5, avgMs: 33.1, lossPercent: 0 },
 ]
 
+describe('resolveLatencySelection', () => {
+  const emptyBucket: LatencyPoint = { ts: '2026-07-02T12:01:00Z', targetId: 'google', targetName: 'Google', medianMs: null, avgMs: null, lossPercent: 0 }
+  const targets = summarizeLatencyTargets([emptyBucket, ...latencyPoints])
+
+  it('keeps the selected target when its buckets are empty and ignores unselected samples', () => {
+    expect(resolveLatencySelection(targets, ['google'])).toEqual({ activeTargetIds: ['google'], hasLatencySamples: false })
+  })
+
+  it('shows the chart if any selected target has samples', () => {
+    expect(resolveLatencySelection(targets, ['google', 'telegram'])).toEqual({ activeTargetIds: ['google', 'telegram'], hasLatencySamples: true })
+  })
+
+  it('falls back to all targets when none of the chosen IDs are in range', () => {
+    expect(resolveLatencySelection(targets, ['absent'])).toEqual({ activeTargetIds: [], hasLatencySamples: true })
+  })
+
+  it('counts real packet loss even without a reported delay', () => {
+    const loss = summarizeLatencyTargets([{ ...emptyBucket, lossPercent: 100 }])
+    expect(resolveLatencySelection(loss, ['google']).hasLatencySamples).toBe(true)
+  })
+})
+
 describe('LatencyDetail', () => {
   it('includes the agent state history panel without removing the latency monitor', () => {
     const html = renderToStaticMarkup(
@@ -78,6 +101,8 @@ describe('LatencyDetail', () => {
     expect(html).toContain('detail-hero')
     expect(html).toContain('detail-status-pill')
     expect(html).toContain('detail-fact-strip')
+    expect(html).not.toMatch(/hidden="" class="detail-fact-strip/)
+    expect(html).toMatch(/class="latency-target-grid"[\s\S]*?class="latency-chart"/)
     expect(html).toContain('Example Node A')
     expect(html).toContain('AMD EPYC 7B13')
     expect(html).toContain('2 Virtual Cores')

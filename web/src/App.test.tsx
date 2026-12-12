@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { DashboardRouteState, HomeRegionFilter, HomeTopPanel, adminTokenMaxAgeMs, documentBrandingForSettings, filterHomeNodesByRegion, homeMonthlyCostForNodes, homeRegionOptions, homeTrafficTotalsForNodes, isAdminUnauthorizedError, orderHomeNodes, preloadAdminRoute, preloadNodeDetailRoute, shellStyleForSettings, shouldPreloadAdminRoute, shouldPreloadNodeDetailRoute, shouldRefreshHomeRealtimeSnapshot } from './App'
+import { DashboardRouteState, HomeRegionFilter, HomeTopPanel, adminTokenMaxAgeMs, documentBrandingForSettings, filterHomeNodesByRegion, homeMonthlyCostForNodes, homeRegionCounts, homeTrafficTotalsForNodes, isAdminUnauthorizedError, orderHomeNodes, preloadAdminRoute, preloadNodeDetailRoute, shellStyleForSettings, shouldPreloadAdminRoute, shouldPreloadNodeDetailRoute, shouldRefreshHomeRealtimeSnapshot } from './App'
 import type { HomeCardNode } from './types'
 import { settings } from '../test/fixtures/adminTestFixtures'
 
@@ -158,23 +158,42 @@ describe('HomeTopPanel', () => {
       { id: 'invalid', countryCode: 'Hong Kong' },
     ] as HomeCardNode[]
 
-    expect(homeRegionOptions(nodes)).toEqual(['HK', 'JP', 'CN'])
+    const counts = homeRegionCounts(nodes)
+    expect(Object.keys(counts)).toEqual(['ALL', 'HK', 'JP', 'CN'])
+    expect(counts).toEqual({ ALL: 7, HK: 2, JP: 1, CN: 2 })
     expect(filterHomeNodesByRegion(nodes, 'ALL').map((node) => node.id)).toEqual(['hk-a', 'unknown', 'jp', 'tw', 'cn', 'hk-b', 'invalid'])
     expect(filterHomeNodesByRegion(nodes, 'HK').map((node) => node.id)).toEqual(['hk-a', 'hk-b'])
     expect(filterHomeNodesByRegion(nodes, 'CN').map((node) => node.id)).toEqual(['tw', 'cn'])
 
-    const html = renderToStaticMarkup(<HomeRegionFilter regions={['HK', 'JP']} activeRegion="ALL" onChange={() => {}} />)
+    const html = renderToStaticMarkup(<HomeRegionFilter counts={counts} activeRegion="ALL" onChange={() => {}} />)
     expect(html).toContain('aria-label="服务器地区筛选"')
-    expect(html).toContain('class="region-filter-buttons"')
-    expect(html).not.toContain('sliding-selector')
-    const selected = renderToStaticMarkup(<HomeRegionFilter regions={['HK', 'JP']} activeRegion="JP" onChange={() => {}} />)
+    expect(html).toContain('class="sliding-selector region-filter-buttons"')
+    const selected = renderToStaticMarkup(<HomeRegionFilter counts={counts} activeRegion="JP" onChange={() => {}} />)
     expect(selected.match(/aria-pressed="true"/g)).toHaveLength(1)
     expect(selected).toMatch(/data-value="JP"[^>]*aria-pressed="true"/)
-    expect(html).toContain('aria-pressed="true"><span class="region-all-text">全部</span></button>')
+    expect(html).toContain('aria-pressed="true"><span class="region-all-text">全部</span><span class="region-count">7</span></button>')
     expect(html).toContain('title="HK"')
     expect(html).toContain('title="JP"')
-    expect(html).not.toContain('香港')
-    expect(html).not.toContain('日本')
+    expect(html).toContain('aria-label="筛选 香港 地区"')
+    expect(html).toContain('aria-label="筛选 日本 地区"')
+    expect(html).not.toContain('class="region-name"')
+    expect(html.match(/class="server-flag"/g)).toHaveLength(3)
+  })
+
+  it('uses two independent instances of the shared slider for region and view', () => {
+    const html = renderToStaticMarkup(
+      <HomeRegionFilter activeRegion="SG" counts={{ ALL: 10, HK: 5, SG: 3, XX: 2 }}
+        onChange={() => {}} view="list" onViewChange={() => {}} />,
+    )
+    expect(html).toContain('aria-label="筛选 新加坡 地区"')
+    expect(html).toContain('aria-label="筛选 XX 地区"')
+    expect(html).toContain('class="region-count">3</span>')
+    expect(html).toMatch(/data-value="SG"[^>]*aria-pressed="true"/)
+    expect(html).toMatch(/data-value="list"[^>]*aria-pressed="true"/)
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(2)
+    expect(html.match(/class="sliding-selector/g)).toHaveLength(2)
+    expect(html).toContain('class="sliding-selector region-filter-buttons"')
+    expect(html).toContain('class="sliding-selector home-view-toggle"')
   })
 
   it('uses the configured logo as the browser favicon source', () => {
@@ -285,7 +304,7 @@ describe('HomeTopPanel', () => {
     expect(html).not.toContain('home-summary__network-board')
     expect(html).not.toContain('home-summary__tile')
     expect(html).toContain('home-summary__status-dot')
-    expect(html).toMatch(/home-summary__metric--status[\s\S]*?home-summary__metric--cost[\s\S]*?home-summary__metric--total home-summary__metric--upload[\s\S]*?home-summary__metric--total home-summary__metric--download[\s\S]*?home-summary__metric--rate home-summary__metric--upload[\s\S]*?home-summary__metric--rate home-summary__metric--download/)
+    expect(html).toMatch(/home-summary__metric--status[\s\S]*?home-summary__metric--rate home-summary__metric--upload[\s\S]*?home-summary__metric--rate home-summary__metric--download[\s\S]*?home-summary__metric--cost[\s\S]*?home-summary__metric--total home-summary__metric--upload[\s\S]*?home-summary__metric--total home-summary__metric--download/)
     expect(html).toContain('在线节点')
     expect(html).toContain('月均消费')
     expect(html).toContain('¥ 88.50')

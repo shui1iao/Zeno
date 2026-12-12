@@ -17,10 +17,10 @@ describe('bright semantic metric palette', () => {
     ]) expect(css).toContain(`--metric-${name}: light-dark(${light}, ${dark});`)
   })
 
-  it('keeps the hardware icon colours and usage-driven meter colours', () => {
-    expect(css).toContain('.spec-cpu svg { color: #0ea5e9; }')
-    expect(css).toContain('.spec-memory svg { color: #10b981; }')
-    expect(css).toContain('.spec-disk svg { color: #8b5cf6; }')
+  it('keeps the resource icon accents and usage-driven meter colours', () => {
+    expect(css).toContain('--glyph-color: light-dark(#0ea5e9, #38bdf8);')
+    expect(css).toContain('--glyph-color: var(--metric-green);')
+    expect(css).toContain('--glyph-color: var(--metric-purple);')
     expect(system).toContain('--z-good: #22c55e;')
     expect(system).toContain('--z-warn: #f59e0b;')
     expect(system).toContain('--z-bad: #ef4444;')

@@ -385,7 +385,7 @@ func (s *SQLiteStore) ensureSchema(ctx context.Context) error {
 			value TEXT NOT NULL,
 			updated_at INTEGER NOT NULL
 		);`,
-		`DELETE FROM settings WHERE key = 'site_subtitle';`,
+		`DELETE FROM settings WHERE key IN ('site_subtitle', 'server_card_theme');`,
 		`CREATE TABLE IF NOT EXISTS admin_sessions (
 			token_hash TEXT PRIMARY KEY,
 			created_at INTEGER NOT NULL,

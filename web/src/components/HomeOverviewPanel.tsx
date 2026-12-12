@@ -1,6 +1,7 @@
-import { memo, useCallback, useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { memo, useCallback, useId, useRef, type ReactNode } from 'react'
 import { DashboardHeader } from './DashboardHeader'
 import { ServerFlag } from './ServerFlag'
+import { SlidingSelector } from './SlidingSelector'
 import HomeStatusMatrix from './HomeStatusMatrix'
 import { availableCurrencyOptions, formatCurrencyAmount, normalizeCurrencyCode, normalizeCurrencyRates, type CurrencyCode, type CurrencyRates } from '../lib/currency'
 import { defaultSettings } from '../lib/appearance'
@@ -48,6 +49,7 @@ interface HomeOverviewPanelProps {
 }
 
 interface HomeTopPanelProps extends HomeOverviewPanelProps {
+  children?: ReactNode
   onHome: () => void
   onAdmin: () => void
   onAdminIntent?: () => void
@@ -56,7 +58,7 @@ interface HomeTopPanelProps extends HomeOverviewPanelProps {
   backgroundEnabled?: boolean
 }
 
-export function HomeTopPanel({ settings = defaultSettings, onHome, onAdmin, onAdminIntent, onThemeChange, onBackgroundToggle, backgroundEnabled = false, ...overview }: HomeTopPanelProps) {
+export function HomeTopPanel({ settings = defaultSettings, onHome, onAdmin, onAdminIntent, onThemeChange, onBackgroundToggle, backgroundEnabled = false, children, ...overview }: HomeTopPanelProps) {
   const headerCurrency = normalizeCurrencyCode(overview.displayCurrency ?? 'CNY')
   const headerExchangeRates = normalizeCurrencyRates(overview.exchangeRates ?? { CNY: 1 })
   const headerCurrencyOptions = overview.currencyOptions ?? availableCurrencyOptions(headerExchangeRates)
@@ -73,6 +75,7 @@ export function HomeTopPanel({ settings = defaultSettings, onHome, onAdmin, onAd
         backgroundEnabled={backgroundEnabled}
       />
       <HomeOverviewPanel settings={settings} {...overview} />
+      {children}
     </section>
   )
 }
@@ -95,91 +98,51 @@ export function rememberHomeView(view: HomeView): void {
 }
 
 const homeViewOptions = [
-  { value: 'card' as const, label: '卡片视图', icon: <ViewGridIcon /> },
-  { value: 'list' as const, label: '列表视图', icon: <ViewListIcon /> },
+  { value: 'card' as const, ariaLabel: '卡片视图', title: '卡片视图', content: <ViewGridIcon /> },
+  { value: 'list' as const, ariaLabel: '列表视图', title: '列表视图', content: <ViewListIcon /> },
 ]
 
-/**
- * Two fixed columns, so the shared sliding-selector look is driven purely by its
- * CSS variables; the measuring SlidingSelector stays out of the initial bundle.
- */
-function HomeViewToggle({ view, onChange }: { view: HomeView; onChange: (view: HomeView) => void }) {
-  const style = { '--slider-columns': 2, '--slider-grid-columns': 2, '--slider-row': 0, '--slider-width': 'calc(100% / 2)', '--slider-shift': view === 'list' ? '50%' : '0%' } as CSSProperties
-  return (
-    <div className="sliding-selector sliding-selector--compact home-view-toggle" role="group" aria-label="首页视图" style={style}>
-      {homeViewOptions.map((option) => (
-        <button key={option.value} type="button" data-active={option.value === view} data-value={option.value} aria-pressed={option.value === view} aria-label={option.label} title={option.label} onClick={() => onChange(option.value)}>
-          {option.icon}
-        </button>
-      ))}
-    </div>
-  )
-}
+const regionNames = typeof Intl.DisplayNames === 'function'
+  ? new Intl.DisplayNames('zh-CN', { type: 'region', style: 'short', fallback: 'none' })
+  : undefined
 
 interface HomeRegionFilterProps {
-  regions: string[]
   activeRegion: string
   onChange: (region: string) => void
   /** Server count per region code plus `ALL`. */
-  counts?: Readonly<Record<string, number>>
+  counts: Readonly<Record<string, number>>
   view?: HomeView
   onViewChange?: (view: HomeView) => void
 }
 
-export const HomeRegionFilter = memo(function HomeRegionFilter({ regions, activeRegion, onChange, counts, view, onViewChange }: HomeRegionFilterProps) {
-  const options = ['ALL', ...regions]
-  const listRef = useRegionThumb(activeRegion, regions.join(','))
+export const HomeRegionFilter = memo(function HomeRegionFilter({ activeRegion, onChange, counts, view, onViewChange }: HomeRegionFilterProps) {
+  const options = Object.keys(counts).map(region => {
+    const all = region === 'ALL'
+    const label = all ? '全部' : regionNames?.of(region) ?? region
+    return {
+      value: region,
+      className: all ? 'region-filter-all' : undefined,
+      ariaLabel: all ? label : `筛选 ${label} 地区`,
+      title: all ? undefined : region,
+      content: (
+        <>
+          {all ? <span className="region-all-text">{label}</span> : <ServerFlag countryCode={region} />}
+          <span className="region-count">{counts[region]}</span>
+        </>
+      ),
+    }
+  })
   return (
     <nav className="region-filter-bar" aria-label="服务器地区筛选">
-      <div ref={listRef} className="region-filter-buttons" aria-label="服务器地区">
-        {options.map((region) => (
-          <button
-            key={region}
-            type="button"
-            className={region === 'ALL' ? 'region-filter-all' : undefined}
-            data-value={region}
-            aria-label={region === 'ALL' ? '全部' : `筛选 ${region} 地区`}
-            title={region === 'ALL' ? undefined : region}
-            aria-pressed={region === activeRegion}
-            onClick={() => onChange(region)}
-          >
-            {region === 'ALL' ? <span className="region-all-text">全部</span> : <ServerFlag countryCode={region} />}
-            {counts?.[region] !== undefined && <span className="region-count">{counts[region]}</span>}
-          </button>
-        ))}
-      </div>
+      <SlidingSelector className="region-filter-buttons" role="group" ariaLabel="服务器地区" options={options} value={activeRegion} onChange={onChange} />
       {view && onViewChange && (
-        <HomeViewToggle view={view} onChange={onViewChange} />
+        <div className="home-view-slot">
+          <SlidingSelector className="home-view-toggle" role="group" ariaLabel="首页视图" options={homeViewOptions} value={view} onChange={onViewChange} />
+        </div>
       )}
     </nav>
   )
 })
-
-/** Measures the selected region chip so one accent thumb can slide (and wrap) to it. */
-function useRegionThumb(activeRegion: string, regionOrder: string) {
-  const listRef = useRef<HTMLDivElement | null>(null)
-  useLayoutEffect(() => {
-    const list = listRef.current
-    if (!list) return undefined
-    const active = list.querySelector<HTMLElement>('button[aria-pressed="true"]')
-    if (!active) { delete list.dataset.thumb; return undefined }
-    const measure = () => {
-      list.style.setProperty('--region-thumb-x', `${active.offsetLeft}px`)
-      list.style.setProperty('--region-thumb-y', `${active.offsetTop}px`)
-      list.style.setProperty('--region-thumb-w', `${active.offsetWidth}px`)
-      list.style.setProperty('--region-thumb-h', `${active.offsetHeight}px`)
-      list.dataset.thumb = 'on'
-    }
-    measure()
-    // A count changing width can shift later chips without resizing their container.
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
-    observer?.observe(list)
-    for (const button of list.children) observer?.observe(button)
-    window.addEventListener('resize', measure)
-    return () => { observer?.disconnect(); window.removeEventListener('resize', measure) }
-  }, [activeRegion, regionOrder])
-  return listRef
-}
 
 function ViewGridIcon() {
   return (
@@ -280,7 +243,6 @@ const currencyPopoverAlign = (width: number) => width <= 767 ? 'center' as const
 function HomeCurrencyMenu({ value, options, onChange }: HomeCurrencyMenuProps) {
   const [open, setOpen] = useRouteMenuOpen()
   const menuId = useId()
-  const rootRef = useRef<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const popoverRef = useRef<HTMLDivElement | null>(null)
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value))
@@ -295,7 +257,7 @@ function HomeCurrencyMenu({ value, options, onChange }: HomeCurrencyMenuProps) {
   }
 
   return (
-    <div className="home-currency-menu" ref={rootRef}>
+    <div className="home-currency-menu">
       <button
         ref={triggerRef}
         className="z-btn z-btn--pill home-currency-select"
@@ -356,6 +318,8 @@ export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, o
           {nodes && <HomeStatusMatrix nodes={nodes} onOpenNode={onOpenNode} />}
         </div>
       </div>
+      <HomeTrafficSummary direction="upload" kind="rate" rate={uploadRate} total={totalBytesParts(totalUp)} />
+      <HomeTrafficSummary direction="download" kind="rate" rate={downloadRate} total={totalBytesParts(totalDown)} />
       <div className="home-summary__metric home-summary__metric--cost" aria-label="月均消费">
         <div className="home-summary__metric-label">
           <span className="home-summary__metric-icon"><HomeMonthlyCostIcon /></span>
@@ -367,8 +331,6 @@ export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, o
       </div>
       <HomeTrafficSummary direction="upload" kind="total" rate={uploadRate} total={totalBytesParts(totalUp)} />
       <HomeTrafficSummary direction="download" kind="total" rate={downloadRate} total={totalBytesParts(totalDown)} />
-      <HomeTrafficSummary direction="upload" kind="rate" rate={uploadRate} total={totalBytesParts(totalUp)} />
-      <HomeTrafficSummary direction="download" kind="rate" rate={downloadRate} total={totalBytesParts(totalDown)} />
     </section>
   )
 })

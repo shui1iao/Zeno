@@ -1,11 +1,50 @@
 import { type CSSProperties, type RefObject, useLayoutEffect, useState } from 'react'
-import { calculateAnchoredPopoverStyle, measureAnchoredPopoverHeight, type RectLike } from '../lib/anchoredPopover'
+import { calculateAnchoredPopoverStyle, measureAnchoredPopoverHeight, type RectLike, type ViewportSize } from '../lib/anchoredPopover'
 
-type Alignment = 'start' | 'center' | 'end'
-export function useAnchoredPopoverPosition({ open, triggerRef, popoverRef, width, fallbackHeight, margin = 12, gap = 8, align = 'start', refreshKey = '' }: {
+/** All portaled menus track the same ancestor scroll and window resize events. */
+function trackAnchor(update: () => void) {
+  update()
+  window.addEventListener('resize', update)
+  window.addEventListener('scroll', update, true)
+  return () => {
+    window.removeEventListener('resize', update)
+    window.removeEventListener('scroll', update, true)
+  }
+}
+
+interface Anchor {
   open: boolean
   triggerRef: RefObject<HTMLButtonElement | null>
   popoverRef: RefObject<HTMLDivElement | null>
+}
+
+/** Header and install menus are anchored to the layout viewport. */
+export function useWindowPopoverPosition({ open, triggerRef, popoverRef, position, settleMs }: Anchor & {
+  position: (rect: RectLike, viewport: ViewportSize, element: HTMLDivElement | null) => CSSProperties
+  settleMs?: number
+}) {
+  const [style, setStyle] = useState<CSSProperties>({})
+  useLayoutEffect(() => {
+    if (!open) return
+    const update = () => {
+      const rect = triggerRef.current?.getBoundingClientRect()
+      if (rect) setStyle(position(rect, { width: window.innerWidth, height: window.innerHeight }, popoverRef.current))
+    }
+    const stop = trackAnchor(update)
+    if (!settleMs) return stop
+    const frame = window.requestAnimationFrame(update)
+    const timer = window.setTimeout(update, settleMs)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+      stop()
+    }
+  }, [open, triggerRef, popoverRef, position, settleMs])
+  return style
+}
+
+type Alignment = 'start' | 'center' | 'end'
+export function useAnchoredPopoverPosition({ open, triggerRef, popoverRef, width, fallbackHeight, margin = 12, gap = 8, align = 'start', refreshKey = '' }: Anchor & {
   width: (rect: RectLike, viewportWidth: number) => number
   fallbackHeight: number
   margin?: number
@@ -34,18 +73,15 @@ export function useAnchoredPopoverPosition({ open, triggerRef, popoverRef, width
       style.transformOrigin = side === 'top' ? 'center bottom' : 'center top'
       setPosition({ style, side })
     }
-    update()
+    const stop = trackAnchor(update)
     const observer = new ResizeObserver(update)
     if (popoverRef.current) observer.observe(popoverRef.current)
     if (triggerRef.current) observer.observe(triggerRef.current)
-    window.addEventListener('resize', update)
-    window.addEventListener('scroll', update, true)
     window.visualViewport?.addEventListener('resize', update)
     window.visualViewport?.addEventListener('scroll', update)
     return () => {
       observer.disconnect()
-      window.removeEventListener('resize', update)
-      window.removeEventListener('scroll', update, true)
+      stop()
       window.visualViewport?.removeEventListener('resize', update)
       window.visualViewport?.removeEventListener('scroll', update)
     }

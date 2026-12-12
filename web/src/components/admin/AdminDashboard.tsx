@@ -1,7 +1,8 @@
-import { type ComponentType, type FormEvent, useEffect, useState, useTransition } from 'react'
+import { type ComponentType, type FormEvent, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import type { AdminAlertRuleUpdateInput, AdminNodeCreateInput, AdminNodeUpdateInput, AdminNotificationChannelCreateInput, AdminNotificationChannelUpdateInput, AdminProbeTargetInput, AdminProbeTargetUpdateInput, AdminSettingsUpdateInput } from '../../api/adminClient'
 import { DashboardHeader } from '../DashboardHeader'
 import AdminAccountSection from './AdminAccountSection'
+import { AdminInstallSurfaceActive } from './AdminInstallCommand'
 import AdminOperationalWorkspace, { type AdminOperationalWorkspaceProps } from './AdminOperationalWorkspace'
 import { AdminModuleErrorBoundary, AdminOperationalWorkspaceLoadError } from './AdminDashboardBoundary'
 import AdminSettingsSection from './AdminSettingsSection'
@@ -152,6 +153,14 @@ export function AdminDashboard({
   operationalWorkspace,
 }: AdminDashboardProps) {
   const [activeSection, setActiveSection] = useState<AdminSection>(initialSection)
+  // App retains this dashboard across routes. Read its committed visibility here:
+  // triggers inside a portaled edit/create dialog have no hidden DOM ancestor.
+  const dashboardRef = useRef<HTMLDivElement>(null)
+  const [surfaceActive, setSurfaceActive] = useState(true)
+  useLayoutEffect(() => {
+    const active = !dashboardRef.current?.closest('[hidden]')
+    if (active !== surfaceActive) setSurfaceActive(active)
+  })
   const [, startSectionTransition] = useTransition()
   const OperationalWorkspace = operationalWorkspace ?? AdminOperationalWorkspace
   const isAuthenticated = adminSessionReady && hasAdminToken
@@ -178,7 +187,7 @@ export function AdminDashboard({
   )
 
   return (
-    <div className="kulin-container admin-container">
+    <div ref={dashboardRef} className="kulin-container admin-container">
       <section className={`admin-panel${isAuthenticated ? ' admin-panel--authenticated' : ' home-top-card'}${adminSessionReady && !hasAdminToken ? ' admin-panel--login' : ''}`} aria-label="admin dashboard">
         {isAuthenticated ? (
           <div className="home-top-card admin-chrome-card">
@@ -196,27 +205,29 @@ export function AdminDashboard({
 
               {adminState.kind === 'ready' && (activeSection === 'nodes' || activeSection === 'targets' || activeSection === 'notifications') && (
                 <AdminModuleErrorBoundary key={activeSection} fallback={<AdminOperationalWorkspaceLoadError />}>
-                  <OperationalWorkspace
-                    activeSection={activeSection}
-                    nodes={adminState.nodes}
-                    targets={adminState.targets}
-                    notificationChannels={adminState.notificationChannels}
-                    alertRules={adminState.alertRules}
-                    onNodeCreate={onAdminNodeCreate}
-                    onNodeUpdate={onAdminNodeUpdate}
-                    onNodeReorder={onAdminNodeReorder}
-                    onNodeDelete={onAdminNodeDelete}
-                    onInstallCommand={onAdminInstallCommand}
-                    onProbeTargetCreate={onAdminProbeTargetCreate}
-                    onProbeTargetUpdate={onAdminProbeTargetUpdate}
-                    onProbeTargetReorder={onAdminProbeTargetReorder}
-                    onProbeTargetDelete={onAdminProbeTargetDelete}
-                    onNotificationChannelCreate={onAdminNotificationChannelCreate}
-                    onNotificationChannelUpdate={onAdminNotificationChannelUpdate}
-                    onNotificationChannelDelete={onAdminNotificationChannelDelete}
-                    onNotificationChannelTest={onAdminNotificationChannelTest}
-                    onAlertRuleUpdate={onAdminAlertRuleUpdate}
-                  />
+                  <AdminInstallSurfaceActive value={surfaceActive}>
+                    <OperationalWorkspace
+                      activeSection={activeSection}
+                      nodes={adminState.nodes}
+                      targets={adminState.targets}
+                      notificationChannels={adminState.notificationChannels}
+                      alertRules={adminState.alertRules}
+                      onNodeCreate={onAdminNodeCreate}
+                      onNodeUpdate={onAdminNodeUpdate}
+                      onNodeReorder={onAdminNodeReorder}
+                      onNodeDelete={onAdminNodeDelete}
+                      onInstallCommand={onAdminInstallCommand}
+                      onProbeTargetCreate={onAdminProbeTargetCreate}
+                      onProbeTargetUpdate={onAdminProbeTargetUpdate}
+                      onProbeTargetReorder={onAdminProbeTargetReorder}
+                      onProbeTargetDelete={onAdminProbeTargetDelete}
+                      onNotificationChannelCreate={onAdminNotificationChannelCreate}
+                      onNotificationChannelUpdate={onAdminNotificationChannelUpdate}
+                      onNotificationChannelDelete={onAdminNotificationChannelDelete}
+                      onNotificationChannelTest={onAdminNotificationChannelTest}
+                      onAlertRuleUpdate={onAdminAlertRuleUpdate}
+                    />
+                  </AdminInstallSurfaceActive>
                 </AdminModuleErrorBoundary>
               )}
 

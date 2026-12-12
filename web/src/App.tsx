@@ -1,5 +1,6 @@
 import { Activity, lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, startTransition } from 'react'
 import { ServerCard } from './components/ServerCard'
+import { normalizeRegionCode } from './components/ServerFlag'
 import { applyCustomCode } from './lib/customCode'
 import { availableCurrencyOptions, billingCycleMonths, convertCurrencyAmount, normalizeCurrencyRates, rememberHomeCurrency, storedHomeCurrency, type CurrencyCode, type CurrencyRates } from './lib/currency'
 import type { AdminSettings, AdminTheme, HomeCardNode } from './types'
@@ -134,8 +135,8 @@ export function DashboardRouteState({
 }
 
 const skeletonMetrics = [
-  ['status', '在线节点'], ['cost', '月均消费'], ['total home-summary__metric--upload', '累计发送'],
-  ['total home-summary__metric--download', '累计接收'], ['rate home-summary__metric--upload', '上传'], ['rate home-summary__metric--download', '下载'],
+  ['status', '在线节点'], ['rate home-summary__metric--upload', '上传'], ['rate home-summary__metric--download', '下载'],
+  ['cost', '月均消费'], ['total home-summary__metric--upload', '累计发送'], ['total home-summary__metric--download', '累计接收'],
 ] as const
 
 function HomeSummarySkeleton({ label }: { label: string }) {
@@ -188,36 +189,19 @@ export function orderHomeNodes(nodes: HomeCardNode[]): HomeCardNode[] {
     .map((entry) => entry.node)
 }
 
-function normalizeHomeRegion(countryCode: string | undefined): string {
-  const code = (countryCode ?? '').trim().toUpperCase()
-  if (code === 'TW') return 'CN'
-  return /^[A-Z]{2}$/.test(code) ? code : ''
-}
-
-export function homeRegionOptions(nodes: HomeCardNode[]): string[] {
-  const seen = new Set<string>()
-  const regions: string[] = []
-  nodes.forEach((node) => {
-    const region = normalizeHomeRegion(node.countryCode)
-    if (region === '' || seen.has(region)) return
-    seen.add(region)
-    regions.push(region)
-  })
-  return regions
-}
-
+/** ALL first, then two-letter keys in first-seen server order. */
 export function homeRegionCounts(nodes: HomeCardNode[]): Record<string, number> {
   const counts: Record<string, number> = { ALL: nodes.length }
-  nodes.forEach((node) => {
-    const region = normalizeHomeRegion(node.countryCode)
-    if (region !== '') counts[region] = (counts[region] ?? 0) + 1
-  })
+  for (const node of nodes) {
+    const region = normalizeRegionCode(node.countryCode)
+    if (region) counts[region] = (counts[region] ?? 0) + 1
+  }
   return counts
 }
 
 export function filterHomeNodesByRegion(nodes: HomeCardNode[], region: string): HomeCardNode[] {
   if (region === 'ALL') return nodes
-  return nodes.filter((node) => normalizeHomeRegion(node.countryCode) === region)
+  return nodes.filter((node) => normalizeRegionCode(node.countryCode) === region)
 }
 
 export function shouldPreloadAdminRoute(routeKind: DashboardRoute['kind'], summaryReady: boolean, adminToken: string): boolean {
@@ -491,9 +475,8 @@ function HomeSurface({ header, nodes, rawExchangeRates, onOpenNode, top }: {
   const [homeCurrency, setHomeCurrency] = useState<CurrencyCode>(storedHomeCurrency)
   const [homeView, setHomeView] = useState<HomeView>(storedHomeView)
   const homeNodes = useMemo(() => orderHomeNodes(nodes), [nodes])
-  const homeRegions = useMemo(() => homeRegionOptions(homeNodes), [homeNodes])
   const homeRegionCountMap = useMemo(() => homeRegionCounts(homeNodes), [homeNodes])
-  const activeHomeRegion = homeRegion === 'ALL' || homeRegions.includes(homeRegion) ? homeRegion : 'ALL'
+  const activeHomeRegion = homeRegionCountMap[homeRegion] ? homeRegion : 'ALL'
   const visibleHomeNodes = useMemo(() => filterHomeNodesByRegion(homeNodes, activeHomeRegion), [homeNodes, activeHomeRegion])
   const exchangeRates = useMemo(() => normalizeCurrencyRates(rawExchangeRates), [rawExchangeRates])
   const homeCurrencyOptions = useMemo(() => availableCurrencyOptions(exchangeRates), [exchangeRates])
@@ -541,9 +524,9 @@ function HomeSurface({ header, nodes, rawExchangeRates, onOpenNode, top }: {
         downSpeed={downSpeed}
         nodes={homeNodes}
         onOpenNode={onOpenNode}
-      />
-
-      <HomeRegionFilter regions={homeRegions} activeRegion={activeHomeRegion} onChange={setHomeRegion} counts={homeRegionCountMap} view={homeView} onViewChange={changeHomeView} />
+      >
+        <HomeRegionFilter activeRegion={activeHomeRegion} onChange={setHomeRegion} counts={homeRegionCountMap} view={homeView} onViewChange={changeHomeView} />
+      </HomeTopPanel>
 
       {/* One always-mounted boundary: switching views inside a transition keeps the
           current view on screen until the other one has loaded. */}
@@ -553,7 +536,7 @@ function HomeSurface({ header, nodes, rawExchangeRates, onOpenNode, top }: {
           <LazyServerListView nodes={visibleHomeNodes} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={onOpenNode} onIntent={preloadNodeIntent} />
         ) : (
           <section className="server-card-list" aria-label="server cards">
-            {visibleHomeNodes.map((node) => <ServerCard key={node.id} node={node} serverCardTheme={header.settings.serverCardTheme} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={onOpenNode} onIntent={preloadNodeIntent} />)}
+            {visibleHomeNodes.map((node) => <ServerCard key={node.id} node={node} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={onOpenNode} onIntent={preloadNodeIntent} />)}
           </section>
         )}
       </Suspense>

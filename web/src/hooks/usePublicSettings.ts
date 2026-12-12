@@ -33,7 +33,6 @@ export function normalizeStoredPublicSettings(parsed: unknown): AdminSettings | 
     desktopBackgroundUrl,
     mobileBackgroundUrl: stringOrDefault(record.mobileBackgroundUrl, defaultSettings.mobileBackgroundUrl),
     appearancePreset: record.appearancePreset === 'gaussian_blur' ? 'gaussian_blur' : 'default',
-    serverCardTheme: record.serverCardTheme === 'capsule' ? 'capsule' : 'classic',
     cardOpacity: finiteNumberOrDefault(record.cardOpacity, defaultSettings.cardOpacity),
     cardBlur: finiteNumberOrDefault(record.cardBlur, defaultSettings.cardBlur),
     cardRadius: finiteNumberOrDefault(record.cardRadius, defaultSettings.cardRadius),

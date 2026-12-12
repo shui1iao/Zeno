@@ -56,9 +56,8 @@ const ServerListRow = memo(function ServerListRow({ node, displayCurrency = 'CNY
           <ServerFlag countryCode={node.countryCode} className="node-flag" />
           <b>{node.displayName}</b>
           <img alt={node.os || 'linux'} className="node-os" data-os={osKindFor(node.os)} src={osAssetFor(node.os)} />
-          <span className="server-list-latency-inline">{offline ? '' : formatLatency(latencyValue).replace('--', '')}</span>
         </div>
-        <div className={`server-list-sub${offline ? ' is-offline' : ''}`}>{offline ? '离线' : formatOnlineDays(node.uptimeSeconds)}</div>
+        <div className={`server-list-sub${offline ? ' is-offline' : ''}`}>{offline ? '离线' : `${visualStatus === 'warning' ? '异常 · ' : ''}${formatOnlineDays(node.uptimeSeconds)}`}</div>
       </div>
       <ListMeter className="server-list-cpu" label="CPU" percent={node.cpuPercent} text={formatUsagePercent(node.cpuPercent)} />
       <ListMeter className="server-list-memory" label="内存" percent={memoryPercent} text={formatUsagePercent(memoryPercent)} />
@@ -70,17 +69,18 @@ const ServerListRow = memo(function ServerListRow({ node, displayCurrency = 'CNY
       </div>
       <div className="server-list-cell server-list-health">
         <div className="server-list-health__text">
+          <span className="server-list-latency-label">延迟 </span>
           <strong className={`is-${latencyTone}`}>{formatLatency(latencyValue)}</strong>
           <span> · 丢包 </span>
           <strong className={`is-${lossTone}`}>{lossText}</strong>
         </div>
-        <div className="health-history-strip server-list-strip" role="img" aria-label={historyStripSummary('latency', '延迟', hourlyHistory)}>
+        {hourlyHistory.some(point => point.latencyMs != null || point.lossPercent != null) && <div className="health-history-strip server-list-strip" role="img" aria-label={historyStripSummary('latency', '延迟', hourlyHistory)}>
           {hourlyHistory.map((point, index) => {
             const tones = [historyTone('latency', point.latencyMs), historyTone('loss', point.lossPercent)]
             const tone = tones.includes('danger') ? 'danger' : tones.includes('warning') ? 'warning' : tones[0]
             return <span key={`${point.startedAt || 'empty'}-${index}`} className={`history-cell is-${tone}`} title={`${historyTitle('latency', point)} · ${historyTitle('loss', point).split(' · ')[1]}`} />
           })}
-        </div>
+        </div>}
       </div>
       <div className="server-list-cell server-list-expiry">
         <div>{expiryText}</div>

@@ -1,8 +1,15 @@
 import type { CSSProperties } from 'react'
 
 export type RectLike = Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left' | 'width' | 'height'>
-type ViewportSize = { width: number; height: number }
+export type ViewportSize = { width: number; height: number }
 type PopoverSize = { width: number; height: number }
+
+/** Shared horizontal bounds; a header menu stays below its trigger, while
+ * lists and calendars are also allowed to switch sides vertically. */
+export function anchoredLeft(trigger: RectLike, viewportWidth: number, width: number, margin: number, align: 'start' | 'center' | 'end') {
+  const preferred = align === 'end' ? trigger.right - width : align === 'center' ? trigger.left + (trigger.width - width) / 2 : trigger.left
+  return Math.max(margin, Math.min(viewportWidth - margin - width, preferred))
+}
 
 export function calculateAnchoredPopoverStyle(trigger: RectLike, viewport: ViewportSize, popover: PopoverSize, margin = 12, gap = 8, align: 'start' | 'center' | 'end' = 'start'): CSSProperties {
   const viewportWidth = Math.max(0, viewport.width)
@@ -11,9 +18,7 @@ export function calculateAnchoredPopoverStyle(trigger: RectLike, viewport: Viewp
   const verticalMargin = Math.min(Math.max(0, margin), viewportHeight / 2)
   const width = Math.min(Math.max(0, popover.width), Math.max(0, viewportWidth - horizontalMargin * 2))
   const height = Math.min(Math.max(0, popover.height), Math.max(0, viewportHeight - verticalMargin * 2))
-  const maxLeft = Math.max(horizontalMargin, viewportWidth - horizontalMargin - width)
-  const preferredLeft = align === 'end' ? trigger.right - width : align === 'center' ? trigger.left + (trigger.width - width) / 2 : trigger.left
-  const left = Math.min(Math.max(horizontalMargin, preferredLeft), maxLeft)
+  const left = anchoredLeft(trigger, viewportWidth, width, horizontalMargin, align)
   const popoverGap = Math.max(0, gap)
   const belowTop = trigger.bottom + popoverGap
   const aboveTop = trigger.top - height - popoverGap

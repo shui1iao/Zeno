@@ -330,6 +330,15 @@
 .admin-row-actions { justify-self: end; display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; }
 
 .admin-icon-actions { gap: 8px; }
+/* Keep the destructive action identifiable without a column of red rings. */
+.admin-list-row .admin-row-action.is-icon,
+.admin-list-row .admin-install-icon-button { border-color: transparent; }
+.admin-list-row .admin-row-action.is-danger:not(:hover):not(:focus-visible) {
+  color: color-mix(in srgb, var(--z-bad) 66%, var(--muted));
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-list-row .admin-row-action.is-danger:hover { color: var(--z-bad); border-color: var(--z-bad); }
+}
 .admin-node-edit-form {
   --surface-soft: transparent;
   --field-bg: transparent;

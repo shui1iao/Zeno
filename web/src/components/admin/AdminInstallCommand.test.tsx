@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { OverlayOwnerContext } from '../../hooks/useOverlayPresence'
 import {
   AdminInstallCommand,
+  AdminInstallSurfaceActive,
   calculateInstallPlatformMenuStyle,
   copyTextToClipboard,
   installCommandButtonDisabled,
@@ -30,10 +32,12 @@ describe('AdminInstallCommand state', () => {
     expect(installCommandButtonDisabled(false, { kind: 'idle' })).toBe(false)
   })
 
-  it('never reopens the picker while blocked and defers manual fallback until after validation', () => {
-    expect(shouldOpenInstallPlatformPicker(true, false)).toBe(true)
-    expect(shouldOpenInstallPlatformPicker(true, true)).toBe(false)
-    expect(shouldOpenInstallPlatformPicker(false, false)).toBe(false)
+  it('requires a live picker request, not just a late or cached command', () => {
+    const ready = installCommandReady({ nodeId: 'node-1', command: 'install-linux', commands: {} })
+    expect(shouldOpenInstallPlatformPicker(true, false, { kind: 'loading' })).toBe(false)
+    expect(shouldOpenInstallPlatformPicker(true, false, ready)).toBe(true)
+    expect(shouldOpenInstallPlatformPicker(true, true, ready)).toBe(false)
+    expect(shouldOpenInstallPlatformPicker(false, false, ready)).toBe(false)
   })
 
   it('uses the native clipboard and falls back cleanly when unavailable', async () => {
@@ -89,6 +93,20 @@ describe('AdminInstallCommand', () => {
     expect(html).toContain('aria-label="Agent 接入"')
     expect(html).toContain('复制安装命令')
     expect(html).toContain('已添加：Alpha')
+  })
+
+  it.each(['icon', 'section'] as const)('blocks the %s picker on a retained hidden dashboard, even inside an active dialog', (variant) => {
+    const render = (surfaceActive: boolean, dialogActive: boolean) => renderToStaticMarkup(
+      <AdminInstallSurfaceActive value={surfaceActive}>
+        <OverlayOwnerContext value={dialogActive}>
+          <AdminInstallCommand nodeId="node-1" variant={variant} onInstallCommand={vi.fn()} />
+        </OverlayOwnerContext>
+      </AdminInstallSurfaceActive>,
+    )
+    expect(render(true, true)).not.toContain('disabled=""')
+    expect(render(false, true)).toContain('disabled=""')
+    expect(render(false, true)).toContain('aria-expanded="false"')
+    expect(render(true, false)).toContain('disabled=""')
   })
 
   it('exposes blocked state through the actual button disabled attribute', () => {

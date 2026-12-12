@@ -5,7 +5,7 @@ interface ServerFlagProps {
   className?: string
 }
 
-function normalizeFlagCode(countryCode: string | undefined): string {
+export function normalizeRegionCode(countryCode: string | undefined): string {
   const code = (countryCode ?? '').trim().toUpperCase()
   if (!/^[A-Z]{2}$/.test(code)) return ''
   return code === 'TW' ? 'CN' : code
@@ -48,7 +48,7 @@ function detectEmojiFlagSupport(): boolean {
 }
 
 export function ServerFlag({ countryCode, className = '' }: ServerFlagProps) {
-  const flagCode = useMemo(() => normalizeFlagCode(countryCode), [countryCode])
+  const flagCode = useMemo(() => normalizeRegionCode(countryCode), [countryCode])
   const shouldForceSvg = forceUseSvgFlag()
   const supportsEmojiFlags = !shouldForceSvg && detectEmojiFlagSupport()
 

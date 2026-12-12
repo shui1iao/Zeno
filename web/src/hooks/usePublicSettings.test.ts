@@ -191,7 +191,6 @@ describe('usePublicSettings coordination with useAdminController', () => {
       desktop_background_url: '',
       mobile_background_url: '',
       appearance_preset: 'gaussian_blur',
-      server_card_theme: 'classic',
       theme_color: '#0071e3',
       revision: 7,
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
@@ -221,7 +220,6 @@ describe('usePublicSettings coordination with useAdminController', () => {
       desktop_background_url: '',
       mobile_background_url: '',
       appearance_preset: 'default',
-      server_card_theme: 'classic',
       theme_color: '#2563eb',
       revision: 3,
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }))

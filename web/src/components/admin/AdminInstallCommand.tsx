@@ -1,10 +1,14 @@
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDismissibleAnchoredPopover } from '../../hooks/useDismissibleAnchoredPopover'
+import { useOverlayOwnerActive } from '../../hooks/useOverlayPresence'
 import type { AdminNodeInstallCommand } from '../../types'
 import { OverlaySurface } from '../OverlaySurface'
-import { calculateAnchoredPopoverStyle, measureAnchoredPopoverHeight } from './AdminFields'
+import { calculateAnchoredPopoverStyle, measureAnchoredPopoverHeight, type RectLike, type ViewportSize } from '../../lib/anchoredPopover'
+import { useWindowPopoverPosition } from '../../hooks/useAnchoredPopoverPosition'
 import { AdminFormSection, adminErrorText } from './AdminPrimitives'
+
+export const AdminInstallSurfaceActive = createContext(true)
 
 export type AgentInstallPlatform = 'linux' | 'macos' | 'windows'
 
@@ -19,8 +23,6 @@ type InstallNoticeState =
   | { kind: 'ready'; message: string }
   | { kind: 'warning'; message: string }
   | { kind: 'error'; message: string }
-
-type TriggerRect = Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left' | 'width' | 'height'>
 
 const agentInstallPlatforms: Array<{ value: AgentInstallPlatform; label: string }> = [
   { value: 'linux', label: 'Linux' },
@@ -50,39 +52,16 @@ export function isCurrentInstallCommandRequest(requestSequence: number, currentS
   return requestSequence === currentSequence && requestNodeId === currentNodeId
 }
 
-export function shouldOpenInstallPlatformPicker(openAfterGenerate: boolean, blocked: boolean): boolean {
-  return openAfterGenerate && !blocked
+export function shouldOpenInstallPlatformPicker(requested: boolean, blocked: boolean, state: InstallCommandState): boolean {
+  return requested && !blocked && state.kind === 'ready'
 }
 
-export function calculateInstallPlatformMenuStyle(trigger: TriggerRect, viewport: { width: number; height: number }, height = 124): CSSProperties {
+export function calculateInstallPlatformMenuStyle(trigger: RectLike, viewport: ViewportSize, height = 124): CSSProperties {
   return calculateAnchoredPopoverStyle(trigger, viewport, { width: 184, height })
 }
 
-function useInstallPlatformMenuPosition(open: boolean, triggerRef: React.RefObject<HTMLButtonElement | null>, popoverRef: React.RefObject<HTMLDivElement | null>): CSSProperties {
-  const [style, setStyle] = useState<CSSProperties>({})
-
-  useLayoutEffect(() => {
-    if (!open) return undefined
-    const updatePosition = () => {
-      const trigger = triggerRef.current
-      if (!trigger) return
-      const height = measureAnchoredPopoverHeight(popoverRef.current, 124)
-      setStyle(calculateInstallPlatformMenuStyle(trigger.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight }, height))
-    }
-    updatePosition()
-    const frame = window.requestAnimationFrame(updatePosition)
-    const settleTimer = window.setTimeout(updatePosition, 80)
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('scroll', updatePosition, true)
-    return () => {
-      window.cancelAnimationFrame(frame)
-      window.clearTimeout(settleTimer)
-      window.removeEventListener('resize', updatePosition)
-      window.removeEventListener('scroll', updatePosition, true)
-    }
-  }, [open, triggerRef, popoverRef])
-
-  return style
+function installMenuPosition(rect: RectLike, viewport: ViewportSize, menu: HTMLDivElement | null) {
+  return calculateInstallPlatformMenuStyle(rect, viewport, measureAnchoredPopoverHeight(menu, 124))
 }
 
 function AdminInstallPlatformPopover({ state, style, popoverRef, onSelect }: {
@@ -102,7 +81,7 @@ function AdminInstallPlatformPopover({ state, style, popoverRef, onSelect }: {
   return typeof document === 'undefined' ? popover : createPortal(popover, document.body)
 }
 
-export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, onInstallCommand, variant = 'section', nodeName }: {
+export function AdminInstallCommand({ nodeId, initialMessage, blocked: actionBlocked = false, onInstallCommand, variant = 'section', nodeName }: {
   nodeId: string
   initialMessage?: ReactNode
   blocked?: boolean
@@ -111,13 +90,16 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
   variant?: 'section' | 'icon'
   nodeName?: string
 }) {
+  const surfaceActive = useContext(AdminInstallSurfaceActive)
+  const ownerActive = useOverlayOwnerActive()
+  const blocked = actionBlocked || !surfaceActive || !ownerActive
   const [installCommandState, setInstallCommandState] = useState<InstallCommandState>({ kind: 'idle' })
   const [installCommandNodeId, setInstallCommandNodeId] = useState(nodeId)
   const [installCopyState, setInstallCopyState] = useState<InstallNoticeState>({ kind: 'idle' })
-  const [installPlatformPickerOpen, setInstallPlatformPickerOpen] = useState(false)
+  const [pickerRequested, setPickerRequested] = useState(false)
   const installCopyButtonRef = useRef<HTMLButtonElement>(null)
   const installPlatformPopoverRef = useRef<HTMLDivElement>(null)
-  const dismissInstallPlatformPicker = useCallback(() => setInstallPlatformPickerOpen(false), [])
+  const dismissInstallPlatformPicker = useCallback(() => setPickerRequested(false), [])
   const requestSequenceRef = useRef(0)
   const copySequenceRef = useRef(0)
   const activeNodeIdRef = useRef(nodeId)
@@ -126,9 +108,15 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
   blockedRef.current = blocked
 
   const currentInstallCommandState: InstallCommandState = installCommandNodeId === nodeId ? installCommandState : { kind: 'idle' }
-  const installPlatformPickerVisible = installPlatformPickerOpen && !blocked && currentInstallCommandState.kind === 'ready'
+  const installPlatformPickerVisible = shouldOpenInstallPlatformPicker(pickerRequested, blocked, currentInstallCommandState)
   useDismissibleAnchoredPopover(installPlatformPickerVisible, installCopyButtonRef, installPlatformPopoverRef, dismissInstallPlatformPicker)
-  const installPlatformMenuStyle = useInstallPlatformMenuPosition(installPlatformPickerVisible, installCopyButtonRef, installPlatformPopoverRef)
+  const installPlatformMenuStyle = useWindowPopoverPosition({
+    open: installPlatformPickerVisible,
+    triggerRef: installCopyButtonRef,
+    popoverRef: installPlatformPopoverRef,
+    position: installMenuPosition,
+    settleMs: 80,
+  })
 
   useEffect(() => {
     requestSequenceRef.current += 1
@@ -136,7 +124,7 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
     setInstallCommandNodeId(nodeId)
     setInstallCommandState({ kind: 'idle' })
     setInstallCopyState({ kind: 'idle' })
-    setInstallPlatformPickerOpen(false)
+    setPickerRequested(false)
   }, [nodeId])
 
   useEffect(() => () => {
@@ -144,10 +132,10 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
     copySequenceRef.current += 1
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (blocked) {
       copySequenceRef.current += 1
-      setInstallPlatformPickerOpen(false)
+      setPickerRequested(false)
     }
   }, [blocked])
 
@@ -158,15 +146,12 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
     return () => window.clearTimeout(timer)
   }, [variant, installCopyState])
 
-  const requestInstallCommand = (openPickerAfterGenerate = false) => {
-    if (blocked) return
+  const requestInstallCommand = () => {
     const requestNodeId = nodeId
     const requestSequence = requestSequenceRef.current + 1
     requestSequenceRef.current = requestSequence
     setInstallCommandNodeId(requestNodeId)
     setInstallCommandState({ kind: 'loading' })
-    setInstallCopyState({ kind: 'idle' })
-    setInstallPlatformPickerOpen(false)
     void onInstallCommand(requestNodeId)
       .then((result) => {
         if (!isCurrentInstallCommandRequest(requestSequence, requestSequenceRef.current, requestNodeId, activeNodeIdRef.current)) return
@@ -175,7 +160,6 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
           return
         }
         setInstallCommandState(installCommandReady(result))
-        if (shouldOpenInstallPlatformPicker(openPickerAfterGenerate, blockedRef.current)) setInstallPlatformPickerOpen(true)
       })
       .catch((error: unknown) => {
         if (!isCurrentInstallCommandRequest(requestSequence, requestSequenceRef.current, requestNodeId, activeNodeIdRef.current)) return
@@ -185,11 +169,10 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
 
   const handleCopyInstallCommand = () => {
     if (installCommandButtonDisabled(blocked, currentInstallCommandState)) return
-    if (currentInstallCommandState.kind !== 'ready') {
-      requestInstallCommand(true)
-      return
-    }
-    setInstallPlatformPickerOpen(true)
+    // Only a click requests the picker. A late result can populate the cache,
+    // but must not restore an intent cleared when the dashboard was hidden.
+    if (currentInstallCommandState.kind !== 'ready') requestInstallCommand()
+    setPickerRequested(true)
     setInstallCopyState({ kind: 'idle' })
   }
 
@@ -207,7 +190,7 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
       if (!copyStillCurrent()) return
       const manualCopy = window.prompt('自动复制失败，请手动复制以下安装命令：', command)
       if (!copyStillCurrent()) return
-      setInstallPlatformPickerOpen(false)
+      setPickerRequested(false)
       setInstallCopyState(manualCopy === null
         ? { kind: 'error', message: '复制未完成，请重试。' }
         : { kind: 'warning', message: '已显示安装命令，请完成手动复制。' })
@@ -220,7 +203,7 @@ export function AdminInstallCommand({ nodeId, initialMessage, blocked = false, o
           return
         }
         setInstallCommandState((current) => current.kind === 'ready' ? { ...current, platform } : current)
-        setInstallPlatformPickerOpen(false)
+        setPickerRequested(false)
         setInstallCopyState({ kind: 'ready', message: '安装命令已复制。' })
       })
       .catch(offerManualCopy)

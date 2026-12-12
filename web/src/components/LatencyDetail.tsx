@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { HomeCardNode, LatencyPoint, StatePoint } from '../types'
 import { byteUnits, formatLatency, formatTooltipDateTime, scaleBytes } from '../lib/format'
-import { summarizeLatencyTargets } from '../lib/latencyTargets'
+import { summarizeLatencyTargets, type LatencyTargetSummary } from '../lib/latencyTargets'
 import { seriesColorMap } from '../lib/seriesColors'
 import { LatencyChart } from './LatencyChart'
 import { BackIcon, PacketLossIcon, packetLossTone, TriangleAlertIcon } from './icons'
@@ -40,6 +40,15 @@ interface LatencyDetailProps {
   onManageTargets?: () => void
 }
 
+export function resolveLatencySelection(targets: LatencyTargetSummary[], chosenIds: string[]) {
+  // Ignore IDs absent from this range, but keep targets represented by empty buckets.
+  const activeTargetIds = chosenIds.filter(id => targets.some(target => target.targetId === id))
+  const hasLatencySamples = targets.some(
+    target => target.sampleCount > 0 && (activeTargetIds.length === 0 || activeTargetIds.includes(target.targetId)),
+  )
+  return { activeTargetIds, hasLatencySamples }
+}
+
 export function LatencyDetail({
   node,
   points,
@@ -64,7 +73,8 @@ export function LatencyDetail({
     () => seriesColorMap(targetOrder, targetSummaries.map((target) => target.targetId)),
     [targetOrderKey, targetSummaries],
   )
-  const [activeTargetIds, setActiveTargetIds] = useState<string[]>([])
+  const [chosenIds, setChosenIds] = useState<string[]>([])
+  const { activeTargetIds, hasLatencySamples } = resolveLatencySelection(targetSummaries, chosenIds)
   const [hoverTargetId, setHoverTargetId] = useState<string | null>(null)
   const [smoothing, setSmoothing] = useState<SmoothingMode>('raw')
   const peakCut = smoothing === 'smooth'
@@ -90,14 +100,13 @@ export function LatencyDetail({
       ? (bootValue ? `${uptimeValue} · ${bootValue} 起` : uptimeValue)
       : null
   const hasLatencyData = points.length > 0 || targetSummaries.length > 0
-  const hasLatencySamples = targetSummaries.some((target) => target.sampleCount > 0)
   const showLatencySkeleton = loading && !hasLatencyData && !error
   const desktopLatencyLastRowStart = Math.floor((targetSummaries.length - 1) / DESKTOP_LATENCY_COLUMNS) * DESKTOP_LATENCY_COLUMNS
   const mobileLatencyLastRowStart = Math.floor((targetSummaries.length - 1) / MOBILE_LATENCY_COLUMNS) * MOBILE_LATENCY_COLUMNS
   const toggleTarget = (targetId: string) => {
-    setActiveTargetIds((current) => (
-      current.includes(targetId) ? current.filter((id) => id !== targetId) : [...current, targetId]
-    ))
+    setChosenIds(activeTargetIds.includes(targetId)
+      ? activeTargetIds.filter(id => id !== targetId)
+      : [...activeTargetIds, targetId])
   }
 
   return (
