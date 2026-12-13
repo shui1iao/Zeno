@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { HomeCardNode, HourlyLatencyPoint } from '../types'
-import { ServerCard, UsageTrack } from './ServerCard'
+import { ServerCard, UsageTrack, historyTone, sameServerCardProps } from './ServerCard'
+import ServerListView from './ServerList'
 
 const hourlyHistory: HourlyLatencyPoint[] = [0, 50, 99.99, 100, 150, 199.99, 200, 250, -1, null, 75, 175].map((latencyMs, index) => ({
   startedAt: new Date(2026, 6, 29, index).toISOString(),
@@ -98,109 +99,102 @@ describe('ServerCard', () => {
     expect(html).not.toContain('>离线</span>')
   })
 
-  it('pairs each usage bar with its own capacity and percentage', () => {
-    const html = renderToStaticMarkup(
-      <ServerCard node={{ ...baseNode, monthlyPeriodStart: '2026-07-01', monthlyPeriodEnd: '2026-07-31', monthlyResetDay: 1 }} onOpen={vi.fn()} />,
-    )
-
-    expect(html).not.toContain('class="node-specs"')
-    expect(html.match(/class="usage-row usage-row--/g)).toHaveLength(4)
-    expect(html.match(/class="usage-row__detail"/g)).toHaveLength(4)
-    expect(html).toMatch(/usage-row--cpu[\s\S]*?>CPU<[\s\S]*?<strong>12.50%<\/strong>[\s\S]*?>2 核<\/span>/)
-    expect(html).toMatch(/usage-row--memory[\s\S]*?>内存<[\s\S]*?<strong>25.00%<\/strong>[\s\S]*?>4 KB<\/span>/)
-    expect(html).toMatch(/usage-row--disk[\s\S]*?>存储<[\s\S]*?<strong>25.00%<\/strong>[\s\S]*?>8 KB<\/span>/)
-    expect(html).toMatch(/usage-row--traffic[\s\S]*?>流量<[\s\S]*?<strong>25.0%<\/strong>[\s\S]*?>1.00 KB \/ 4 KB<\/span>/)
-    expect(html).not.toContain('usage-row__icon')
-    expect(html).not.toContain('>负载<')
-    expect(html).not.toContain('>占用<')
+  it.each(['rings', 'bars'] as const)('pairs all four %s meters with the right values and captions', variant => {
+    const html = renderToStaticMarkup(<ServerCard node={baseNode} variant={variant} />)
+    const ring = variant === 'rings'
+    const meters = html.split(`class="usage-${ring ? 'ring usage-ring' : 'bar usage-bar'}--`).slice(1)
+    expect(meters).toHaveLength(4)
+    const expected = [
+      ['cpu', 'CPU', '12.5', '2 核'],
+      ['memory', '内存', '25', ring ? '1 / 4 K' : '1.00 KB / 4 KB'],
+      ['disk', '存储', '25', ring ? '2 / 8 K' : '2.00 KB / 8 KB'],
+      ['traffic', '流量', '25', ring ? '1 / 4 K' : '1.00 KB / 4 KB'],
+    ]
+    meters.forEach((markup, i) => {
+      const [tone, label, value, caption] = expected[i]
+      expect(markup.startsWith(`${tone}"`)).toBe(true)
+      expect(markup).toContain(`aria-valuenow="${value}"`)
+      expect(markup.replace(/\s/g, ' ')).toContain(`>${caption}</span>`)
+      expect(markup).toContain(`>${label}</span>`)
+      expect(markup).toContain(ring ? `>${Math.round(Number(value))}<small>%` : `>${Math.round(Number(value))}\u202f%`)
+      if (ring) expect(markup.indexOf('usage-ring__label')).toBeLessThan(markup.indexOf('usage-ring__dial'))
+    })
+    expect(html).not.toContain('node-specs')
+    expect(html).not.toContain('node-due-dot')
+    expect(sameServerCardProps({ node: baseNode, variant }, { node: baseNode, variant: ring ? 'bars' : 'rings' })).toBe(false)
   })
 
-  it('keeps resources, billing, throughput and link health order', () => {
-    const html = renderToStaticMarkup(
-      <ServerCard node={{ ...baseNode, renewalAmount: 20, renewalCurrency: 'USD', billingCycle: '年' }} displayCurrency="CNY" exchangeRates={{ CNY: 1, USD: 8 }} onOpen={vi.fn()} />,
-    )
-
-    expect(html).toMatch(/node-head[\s\S]*node-usage-grid[\s\S]*usage-row--traffic[\s\S]*node-readouts[\s\S]*metric-expiry[\s\S]*metric-billing[\s\S]*metric-up[\s\S]*metric-down[\s\S]*health-latency[\s\S]*health-loss/)
-    expect(html.match(/class="node-metric /g)).toHaveLength(4)
-    expect(html.match(/class="node-health-metric /g)).toHaveLength(2)
-    expect(html).not.toContain('node-health-history')
-    expect(html).toContain('>¥ 160 / 年</strong>')
-    expect(html).toMatch(/metric-up[\s\S]*>上传<\/span>[\s\S]*>256 B\/s<\/strong>/)
-    expect(html).toMatch(/metric-down[\s\S]*>下载<\/span>[\s\S]*>128 B\/s<\/strong>/)
+  it.each(['rings', 'bars'] as const)('keeps the shared %s footer in network, bill, history order', variant => {
+    const node = { ...baseNode, renewalAmount: 20, renewalCurrency: 'USD', billingCycle: '年' }
+    const html = renderToStaticMarkup(<ServerCard variant={variant} node={node} displayCurrency="CNY" exchangeRates={{ CNY: 1, USD: 8 }} />)
+    expect(html).toMatch(/node-head.*node-usage-grid.*node-readouts z-well.*node-speed.*node-bill.*node-health-row.*node-spark/)
+    expect(html).toContain('>¥\u202f160\u202f/\u202f年</span>')
+    expect(html).toContain('上传 256\u202fB\u202f/\u202fs')
+    expect(html).toContain('下载 128\u202fB\u202f/\u202fs')
   })
 
-  it('renders latency and packet loss in two strips with twelve hourly cells each', () => {
-    const html = renderToStaticMarkup(<ServerCard node={baseNode} onOpen={vi.fn()} />)
-
-    expect(html).toMatch(/class="node-health"[\s\S]*health-latency[\s\S]*health-loss/)
-    expect(html.match(/class="history-cell history-latency /g)).toHaveLength(12)
-    expect(html.match(/class="history-cell history-loss /g)).toHaveLength(12)
-    expect(html).toContain('history-latency is-good')
-    expect(html).toContain('history-latency is-warning')
-    expect(html).toContain('history-latency is-danger')
-    expect(html).toContain('history-latency is-empty')
-    expect(html).toContain('history-loss is-good')
-    expect(html).toContain('history-loss is-warning')
-    expect(html).toContain('history-loss is-danger')
-    expect(html).toContain('history-loss is-empty')
+  it('shows twelve hourly titles, threshold colours, gaps, loss-only markers and real zeroes', () => {
+    const html = renderToStaticMarkup(<ServerCard node={baseNode} />)
+    expect(html.match(/<title>/g)).toHaveLength(12)
+    expect(html.match(/class="spark-line"/g)).toHaveLength(2)
+    expect(html.match(/class="spark-tick is-danger"/g)).toHaveLength(2)
+    expect(html).toContain('spark-dot is-warning')
+    expect(html).toContain('spark-dot is-danger')
     expect(html).toContain('>72.0 ms</strong>')
-    expect(html).toContain('>1.25%</strong>')
-    expect(html).toMatch(/history-latency is-good[^>]*title="2026-07-29 00:00 · 延迟 0.00 ms"/)
-    expect(html).toMatch(/history-latency is-good[^>]*title="2026-07-29 02:00 · 延迟 99.99 ms"/)
-    expect(html).toMatch(/history-latency is-warning[^>]*title="2026-07-29 03:00 · 延迟 100.00 ms"/)
-    expect(html).toMatch(/history-latency is-warning[^>]*title="2026-07-29 05:00 · 延迟 199.99 ms"/)
-    expect(html).toMatch(/history-latency is-danger[^>]*title="2026-07-29 06:00 · 延迟 200.00 ms"/)
-    expect(html).toMatch(/history-latency is-empty[^>]*title="2026-07-29 08:00 · 延迟 -1.00 ms"/)
-    expect(html).toMatch(/history-loss is-good[^>]*title="2026-07-29 03:00 · 丢包 0.90%"/)
-    expect(html).toMatch(/history-loss is-warning[^>]*title="2026-07-29 04:00 · 丢包 1.00%"/)
-    expect(html).toMatch(/history-loss is-danger[^>]*title="2026-07-29 07:00 · 丢包 5.00%"/)
+    expect(html).toContain('丢包 1.25\u202f%')
+    const text = html.replace(/\s/g, ' ')
+    expect(text).toContain('2026-07-29 00:00 · 延迟 0.00 ms · 丢包 0.00 %')
+    expect(text).toContain('2026-07-29 08:00 · 延迟 -- · 丢包 10.00 %')
+    expect([0, 99.99, 100, 199.99, 200, -1, null].map(v => historyTone('latency', v))).toEqual(['good', 'good', 'warning', 'warning', 'danger', 'empty', 'empty'])
+    expect([0, .99, 1, 4.99, 5, null].map(v => historyTone('loss', v))).toEqual(['good', 'good', 'warning', 'warning', 'danger', 'empty'])
   })
 
-  it('keeps missing history at the bottom and distinguishes actual zeroes', () => {
-    const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, latencySummary: undefined }} onOpen={vi.fn()} />)
-    expect(html).toMatch(/node-readouts[\s\S]*metric-down[\s\S]*node-health-empty/)
-
-    expect(html).not.toContain('history-cell')
-    expect(html).toContain('暂无延迟和丢包数据')
-    const current = renderToStaticMarkup(<ServerCard node={{ ...baseNode, latencySummary: { ...baseNode.latencySummary!, avgMs: 0, lossPercent: 0, hourlyHistory: [] } }} />)
-    expect(current).not.toContain('暂无延迟和丢包数据')
-    expect(current).toContain('>0.00%</strong>')
-    expect(current).not.toContain('history-cell')
-    expect(html).not.toContain('>--ms</strong>')
-    expect(html).not.toContain('>--%</strong>')
+  it('does not plot complete packet loss as 0 ms in either presentation', () => {
+    const node = { ...baseNode, latencySummary: { ...baseNode.latencySummary!, hourlyHistory: [{ ...hourlyHistory[0], lossPercent: 100 }] } }
+    const card = renderToStaticMarkup(<ServerCard node={node} />)
+    const list = renderToStaticMarkup(<ServerListView nodes={[node]} />)
+    for (const html of [card, list]) {
+      expect(html).toContain('延迟 -- · 丢包 100.00\u202f%')
+      expect(html).not.toContain('延迟 0.00\u202fms')
+    }
+    expect(card).toContain('spark-tick is-danger')
+    expect(card).not.toContain('spark-line')
+    expect(list.match(/history-cell is-empty/g)).toHaveLength(11)
+    expect(list.match(/history-cell is-danger/g)).toHaveLength(1)
   })
 
-  it('keeps expiry and billing slots when values are unavailable', () => {
-    const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, expiryLabel: '', renewalAmount: null }} onOpen={vi.fn()} />)
-
-    expect(html.match(/class="node-metric /g)).toHaveLength(4)
-    expect(html).toMatch(/metric-expiry[\s\S]*>剩余<\/span>[\s\S]*>--<\/strong>/)
-    expect(html).toMatch(/metric-billing[\s\S]*>账单<\/span>[\s\S]*>--<\/strong>/)
+  it('keeps missing history distinct from real zeroes', () => {
+    const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, latencySummary: undefined, cpuPercent: null }} />)
+    expect(html).toMatch(/node-readouts.*node-health-row is-empty.*暂无数据/)
+    expect(html).not.toContain('node-spark')
+    expect(html).toContain('usage-ring__num">--</strong>')
+    const current = renderToStaticMarkup(<ServerCard node={{ ...baseNode, cpuPercent: 0, latencySummary: { ...baseNode.latencySummary!, avgMs: 0, lossPercent: 0, hourlyHistory: [] } }} />)
+    expect(current).toContain('>0.0 ms</strong>')
+    expect(current).toContain('丢包 0\u202f%')
+    expect(current).not.toContain('node-spark')
+    expect(current).not.toContain('暂无数据')
   })
 
-  it('keeps precomputed recurring expiry labels in neutral text without urgency classes', () => {
-    const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, expiryLabel: '余 3 天' }} onOpen={vi.fn()} />)
-
-    expect(html).toContain('node-metric metric-expiry"')
-    expect(html).not.toContain('is-urgent')
-    expect(html).toContain('>3 天</strong>')
+  it('does not invent a price or duplicate a missing placeholder', () => {
+    const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, expiryLabel: '', renewalAmount: null }} />)
+    expect(html).toMatch(/node-bill.*账单<\/span><span class="node-col__value node-col__pair"><span>--<\/span><\/span>/)
+    expect(renderToStaticMarkup(<ServerCard node={baseNode} />)).toContain('<span>永久</span>')
   })
 
-  it('shows a due-today remaining value as zero days', () => {
-    const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, expiryLabel: '今天到期' }} onOpen={vi.fn()} />)
-
-    expect(html).toContain('node-metric metric-expiry"')
-    expect(html).not.toContain('is-urgent')
-    expect(html).toContain('>0 天</strong>')
-    expect(html).not.toContain('>今天到期</strong>')
+  it.each([['余 7 天', '余 7 天', true], ['今天到期', '余 0 天', true], ['余 8 天', '余 8 天', false]] as const)('marks only the remaining time for %s', (expiryLabel, text, due) => {
+    const node = { ...baseNode, expiryLabel }
+    const card = renderToStaticMarkup(<ServerCard node={node} />)
+    expect(card).toContain(`>${text}</span>`)
+    expect(card).not.toContain('node-due-dot')
+    expect(card.includes('class="is-due"')).toBe(due)
+    const list = renderToStaticMarkup(<ServerListView nodes={[node]} />)
+    expect(list.includes('class="is-due"')).toBe(due)
   })
 
   it('updates the renewal amount when a non-default display currency is selected', () => {
-    const html = renderToStaticMarkup(
-      <ServerCard node={{ ...baseNode, renewalAmount: 20, renewalCurrency: 'USD', billingCycle: '年' }} displayCurrency="EUR" exchangeRates={{ CNY: 1, USD: 8, EUR: 10 }} onOpen={vi.fn()} />,
-    )
-
-    expect(html).toContain('>€ 16 / 年</strong>')
+    const node = { ...baseNode, renewalAmount: 20, renewalCurrency: 'USD', billingCycle: '年' }
+    const html = renderToStaticMarkup(<ServerCard node={node} displayCurrency="EUR" exchangeRates={{ CNY: 1, USD: 8, EUR: 10 }} />)
+    expect(html).toContain('>€\u202f16\u202f/\u202f年</span>')
   })
 
   it('maps macOS / darwin nodes to the dedicated Apple icon', () => {

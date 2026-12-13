@@ -48,6 +48,7 @@ type SiteSettings struct {
 	ShadowStrength       float64 `json:"shadow_strength"`
 	BackgroundOverlay    float64 `json:"background_overlay"`
 	ThemeColor           string  `json:"theme_color"`
+	HomeView             string  `json:"home_view"`
 	CustomCode           string  `json:"custom_code"`
 	Revision             int64   `json:"revision"`
 	UpdatedAt            string  `json:"updated_at,omitempty"`
@@ -70,6 +71,7 @@ type AdminSettingsUpdateRequest struct {
 	ShadowStrength       *float64 `json:"shadow_strength,omitempty"`
 	BackgroundOverlay    *float64 `json:"background_overlay,omitempty"`
 	ThemeColor           *string  `json:"theme_color,omitempty"`
+	HomeView             *string  `json:"home_view,omitempty"`
 	CustomCode           *string  `json:"custom_code,omitempty"`
 }
 
@@ -101,6 +103,7 @@ func defaultSiteSettings() SiteSettings {
 		ShadowStrength:       0.20,
 		BackgroundOverlay:    0,
 		ThemeColor:           "#2563eb",
+		HomeView:             "card",
 		CustomCode:           "",
 	}
 }
@@ -133,12 +136,19 @@ func (request *AdminSettingsUpdateRequest) normalize() error {
 		trimmed := strings.TrimSpace(value)
 		return trimmed, settingsThemeColorPattern.MatchString(trimmed)
 	})
+	normalizer.text(&request.HomeView, trimLowerValid(validHomeView))
 	normalizer.text(&request.CustomCode, trimMaxRunes(maxSettingsCustomCodeRunes))
 	return normalizer.result()
 }
 
 func validAppearancePreset(value string) bool {
 	return value == "default" || value == "gaussian_blur"
+}
+
+// validHomeView lists the home page layouts a visitor sees by default: ring
+// cards, bar cards or the dense list.
+func validHomeView(value string) bool {
+	return value == "card" || value == "bars" || value == "list"
 }
 
 func validSettingsFloat(value, min, max float64) bool {

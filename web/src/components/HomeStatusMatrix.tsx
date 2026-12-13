@@ -8,12 +8,14 @@ function sameStatusMatrix(left?: ReadonlyArray<HomeCardNode>, right?: ReadonlyAr
   return left.every((node, index) => node.id === right[index].id && node.status === right[index].status && node.displayName === right[index].displayName)
 }
 
-/** One cell per node in display order; offline cells are red and open the node. */
+/** One cell per abnormal node in display order (red offline, orange warning);
+    each opens the node. When every node is online the count says it all. */
 const HomeStatusMatrix = memo(function HomeStatusMatrix({ nodes, onOpenNode }: { nodes: ReadonlyArray<HomeCardNode>; onOpenNode?: (nodeId: string) => void }) {
-  if (nodes.length === 0) return null
+  const abnormal = nodes.filter((node) => nodeVisualStatus(node.status) !== 'online')
+  if (abnormal.length === 0) return null
   return (
-    <span className="home-summary__matrix" role="group" aria-label="节点状态">
-      {nodes.map((node) => {
+    <span className="home-summary__matrix" role="group" aria-label="异常节点">
+      {abnormal.map((node) => {
         const status = nodeVisualStatus(node.status)
         const label = `${node.displayName} · ${nodeStatusLabels[status]}`
         return (

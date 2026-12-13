@@ -73,6 +73,8 @@ func siteSettingsBindings() []settingsBinding {
 		{settingKeyThemeColor, assignValidatedString(
 			func(s *SiteSettings) *string { return &s.ThemeColor }, settingsThemeColorPattern.MatchString)},
 		{settingKeyCustomCode, assignString(func(s *SiteSettings) *string { return &s.CustomCode })},
+		{settingKeyHomeView, assignValidatedString(
+			func(s *SiteSettings) *string { return &s.HomeView }, validHomeView)},
 	}
 }
 

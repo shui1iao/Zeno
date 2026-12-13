@@ -3,7 +3,7 @@ import { AdminSettingsConflictError, type AdminSettingsUpdateInput } from '../..
 import { appearancePresetOptions, appearancePresets, appearanceValuesForSettings, resolvedTheme, shellStyleForSettings, themeOptions, type AppearanceValues } from '../../lib/appearance'
 import { validateAdminSettingsInput } from '../../lib/adminSettings'
 import { runMaybePromise, type MaybePromise } from '../../lib/maybePromise'
-import type { AdminSettings } from '../../types'
+import type { AdminSettings, HomeView } from '../../types'
 import { SlidingSelector } from '../SlidingSelector'
 import { AdminFormSection, AdminActionFooter, AdminWorkspaceHeading, adminErrorText } from './AdminPrimitives'
 
@@ -20,8 +20,15 @@ type AdminSettingsDraft = {
   mobileBackgroundUrl: string
   customCode: string
   theme: AdminSettings['theme']
+  homeView: HomeView
   appearance: AppearanceValues
 }
+
+const homeViewOptions: ReadonlyArray<{ value: HomeView; label: string }> = [
+  { value: 'card', label: '环形卡片' },
+  { value: 'bars', label: '横条卡片' },
+  { value: 'list', label: '列表' },
+]
 
 function adminSettingsDraft(settings: AdminSettings): AdminSettingsDraft {
   return {
@@ -32,6 +39,7 @@ function adminSettingsDraft(settings: AdminSettings): AdminSettingsDraft {
     mobileBackgroundUrl: settings.mobileBackgroundUrl,
     customCode: settings.customCode,
     theme: settings.theme,
+    homeView: settings.homeView,
     appearance: appearanceValuesForSettings(settings),
   }
 }
@@ -113,6 +121,7 @@ export default function AdminSettingsSection({ settings, onUpdate }: AdminSettin
       shadowStrength: appearance.shadowStrength,
       backgroundOverlay: appearance.backgroundOverlay,
       themeColor: appearance.themeColor.trim(),
+      homeView: draft.homeView !== baseline.homeView ? draft.homeView : undefined,
       customCode: draft.customCode.trim(),
     }
     const validationError = validateAdminSettingsInput(input)
@@ -122,14 +131,14 @@ export default function AdminSettingsSection({ settings, onUpdate }: AdminSettin
     }
     setSettingsError(null)
     setSubmitting(true)
-    const submittedDraft = draft
     runMaybePromise(() => onUpdate(input))
       .then((updatedSettings) => {
-        const acceptedDraft = updatedSettings ? adminSettingsDraft(updatedSettings) : submittedDraft
+        if (!updatedSettings) return
+        const acceptedDraft = adminSettingsDraft(updatedSettings)
         setDraft(acceptedDraft)
         setBaseline(acceptedDraft)
-        setSourceFingerprint(updatedSettings ? adminSettingsFingerprint(updatedSettings) : serverFingerprint)
-        setSourceRevision(updatedSettings?.revision ?? sourceRevision)
+        setSourceFingerprint(adminSettingsFingerprint(updatedSettings))
+        setSourceRevision(updatedSettings.revision)
         setServerConflict(false)
         setConflictSettings(null)
       })
@@ -166,6 +175,10 @@ export default function AdminSettingsSection({ settings, onUpdate }: AdminSettin
               <AppearanceChoice
                 name="theme" label="主题" ariaLabel="站点主题" fieldClass="admin-theme-mode-field admin-form-span-2" compact
                 options={themeOptions} value={previewTheme} onChange={theme => updateDraft({ theme })}
+              />
+              <AppearanceChoice
+                name="home-view" label="首页样式" ariaLabel="首页默认样式" fieldClass="admin-theme-mode-field admin-form-span-2" compact
+                options={homeViewOptions} value={draft.homeView} onChange={homeView => updateDraft({ homeView })}
               />
               <label><span>电脑端背景图 URL</span><input name="desktop-background-url" autoComplete="off" value={draft.desktopBackgroundUrl} onChange={(event) => updateDraft({ desktopBackgroundUrl: event.currentTarget.value })} placeholder="可留空" /></label>
               <label><span>手机端背景图 URL</span><input name="mobile-background-url" autoComplete="off" value={draft.mobileBackgroundUrl} onChange={(event) => updateDraft({ mobileBackgroundUrl: event.currentTarget.value })} placeholder="可留空，默认跟随电脑端" /></label>

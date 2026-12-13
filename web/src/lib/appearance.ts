@@ -23,6 +23,7 @@ export const defaultSettings: AdminSettings = {
   desktopBackgroundUrl: '',
   mobileBackgroundUrl: '',
   ...defaultAppearancePreset,
+  homeView: 'card',
   customCode: '',
   revision: 0,
 }

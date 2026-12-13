@@ -276,7 +276,7 @@ describe('HomeTopPanel', () => {
     })
   })
 
-  it('keeps the homepage top controls inside one compact six-column summary row', () => {
+  it('keeps the homepage controls and six readings in three compact pairs', () => {
     const html = renderToStaticMarkup(
       <HomeTopPanel
         {...overviewProps}
@@ -304,10 +304,14 @@ describe('HomeTopPanel', () => {
     expect(html).not.toContain('home-summary__network-board')
     expect(html).not.toContain('home-summary__tile')
     expect(html).toContain('home-summary__status-dot')
-    expect(html).toMatch(/home-summary__metric--status[\s\S]*?home-summary__metric--rate home-summary__metric--upload[\s\S]*?home-summary__metric--rate home-summary__metric--download[\s\S]*?home-summary__metric--cost[\s\S]*?home-summary__metric--total home-summary__metric--upload[\s\S]*?home-summary__metric--total home-summary__metric--download/)
+    const groups = html.split('class="home-summary__group"').slice(1)
+    expect(groups).toHaveLength(3)
+    expect(groups[0]).toMatch(/home-summary__metric--status[\s\S]*?home-summary__metric--cost/)
+    expect(groups[1]).toMatch(/home-summary__metric--rate home-summary__metric--upload[\s\S]*?home-summary__metric--total home-summary__metric--upload/)
+    expect(groups[2]).toMatch(/home-summary__metric--rate home-summary__metric--download[\s\S]*?home-summary__metric--total home-summary__metric--download/)
     expect(html).toContain('在线节点')
     expect(html).toContain('月均消费')
-    expect(html).toContain('¥ 88.50')
+    expect(html).toContain('¥\u202f88.50')
     expect(html).not.toContain('home-summary__status-body')
     expect(html).not.toContain('home-summary__status-cost')
     expect(html).toContain('class="home-currency-menu"')
@@ -344,11 +348,12 @@ describe('HomeTopPanel', () => {
     expect(html).toContain('下载')
     expect(html).not.toContain('上传速率')
     expect(html).not.toContain('下载速率')
-    expect(html).toContain('home-summary__metric-icon')
-    expect(html).toMatch(/home-summary__status-dot[^>]*><i class="z-dot is-(?:online|offline)"><\/i><\/span><span>在线节点<\/span>/)
-    expect(html).toMatch(/home-summary__metric-icon[\s\S]*?月均消费/)
-    expect(html).toMatch(/aria-label="total sent"[\s\S]*?home-summary__metric-icon home-summary__metric-icon--total[\s\S]*?累计发送/)
-    expect(html).toMatch(/aria-label="total received"[\s\S]*?home-summary__metric-icon home-summary__metric-icon--total[\s\S]*?累计接收/)
+    expect(html.match(/class="home-summary__metric-icon"/g)).toHaveLength(2)
+    expect(html).toMatch(/home-summary__status-dot[^>]*><i class="z-dot is-(?:online|offline)"><\/i><\/span><span class="home-summary__wide">在线节点<\/span>/)
+    expect(groups[0]).toContain('home-summary__compact">月均<')
+    expect(groups[0]).not.toContain('>在线</span>')
+    expect(groups[1]).toMatch(/aria-label="total sent"[\s\S]*?累计发送[\s\S]*?已发/)
+    expect(groups[2]).toMatch(/aria-label="total received"[\s\S]*?累计接收[\s\S]*?已收/)
     expect(html).toMatch(/home-summary__metric-icon[\s\S]*?上传<\/span>/)
     expect(html).not.toContain('实时')
     expect(html).not.toContain('累计上传')
@@ -379,8 +384,8 @@ describe('HomeTopPanel', () => {
     expect(html).not.toContain('class="fi fi-us"')
     expect(html).toContain('>USD</span>')
     expect(html).not.toContain('<select')
-    expect(html).toContain('$ 11.06')
-    expect(html).not.toContain('¥ 88.50')
+    expect(html).toContain('$\u202f11.06')
+    expect(html).not.toContain('¥\u202f88.50')
   })
 
   it('renders a circular Z brand avatar when the logo URL is blank', () => {
@@ -435,7 +440,7 @@ describe('HomeTopPanel', () => {
     )
 
     expect(html).toContain('home-summary__metric-value--status')
-    expect(html).toContain('<strong>0</strong><span>/ 11</span>')
+    expect(html).toContain('<strong>0</strong><span>/\u202f11</span>')
     expect(html).not.toContain('home-summary__status-meta')
     expect(html).not.toContain('运行中')
     expect(html).not.toContain('等待连接')

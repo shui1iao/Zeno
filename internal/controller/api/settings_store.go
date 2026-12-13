@@ -28,6 +28,7 @@ const (
 	settingKeyBackgroundOverlay    = "background_overlay"
 	settingKeyThemeColor           = "theme_color"
 	settingKeyCustomCode           = "custom_code"
+	settingKeyHomeView             = "home_view"
 )
 
 var errAdminSettingsConflict = errors.New("admin settings conflict")

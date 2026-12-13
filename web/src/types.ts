@@ -2,6 +2,12 @@ export type NodeStatus = 'online' | 'warning' | 'offline' | 'no_data'
 export type ProbeType = 'ping' | 'tcping' | 'http_get'
 export type AdminTheme = 'system' | 'dark' | 'light'
 export type AppearancePreset = 'default' | 'gaussian_blur'
+/** Home page layout: ring cards, bar cards or the dense list. */
+export type HomeView = 'card' | 'bars' | 'list'
+
+export function isHomeView(value: unknown): value is HomeView {
+  return value === 'card' || value === 'bars' || value === 'list'
+}
 
 export interface AdminSettings {
   siteTitle: string
@@ -19,6 +25,8 @@ export interface AdminSettings {
   shadowStrength: number
   backgroundOverlay: number
   themeColor: string
+  /** Site default home layout; a visitor's own choice on the home page wins. */
+  homeView: HomeView
   customCode: string
   revision: number
   updatedAt?: string

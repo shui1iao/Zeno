@@ -62,7 +62,9 @@ vi.mock('react', async () => {
   }
 })
 
+import { clearStoredAdminToken, rememberAdminToken } from '../lib/adminToken'
 import { defaultSettings, shellStyleForSettings } from '../lib/appearance'
+import { homeViewStorageKey, storedHomeView } from '../lib/homeView'
 import { useAdminController } from './useAdminController'
 import { loadStoredPublicSettings, normalizeStoredPublicSettings, publicSettingsCacheKey, usePublicSettings } from './usePublicSettings'
 
@@ -113,9 +115,11 @@ function installMemoryWindow() {
 
 beforeEach(() => {
   installMemoryWindow()
+  vi.stubGlobal('localStorage', window.localStorage)
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
   delete (globalThis as { window?: unknown }).window
 })
@@ -129,6 +133,7 @@ describe('normalizeStoredPublicSettings', () => {
     })
     expect(normalized).not.toBeNull()
     expect(normalized?.siteTitle).toBe('Legacy Zeno')
+    expect(normalized?.homeView).toBe('card')
     expect(normalized?.mobileBackgroundUrl).toBe('')
     expect(normalized?.cardOpacity).toBe(defaultSettings.cardOpacity)
     expect(() => shellStyleForSettings(normalized!)).not.toThrow()
@@ -143,6 +148,7 @@ describe('normalizeStoredPublicSettings', () => {
       desktopBackgroundUrl: null,
       mobileBackgroundUrl: null,
       customCode: null,
+      homeView: 'legacy',
       cardOpacity: null,
       cardBlur: '20',
       revision: -5,
@@ -154,6 +160,7 @@ describe('normalizeStoredPublicSettings', () => {
     expect(normalized?.cardOpacity).toBe(defaultSettings.cardOpacity)
     expect(normalized?.cardBlur).toBe(defaultSettings.cardBlur)
     expect(normalized?.revision).toBe(0)
+    expect(normalized?.homeView).toBe('card')
     expect(() => shellStyleForSettings(normalized!)).not.toThrow()
   })
 
@@ -163,6 +170,84 @@ describe('normalizeStoredPublicSettings', () => {
     expect(normalizeStoredPublicSettings({ siteTitle: 123, themeColor: '#2563eb' })).toBeNull()
     window.localStorage.setItem(publicSettingsCacheKey, '{invalid')
     expect(loadStoredPublicSettings()).toBeNull()
+  })
+})
+
+describe('home view preference', () => {
+  it.each(['card', 'bars', 'list', 'invalid'])('applies a stored %s pick over cache and an ordinary GET only when valid', async (pick) => {
+    localStorage.setItem(homeViewStorageKey, pick)
+    localStorage.setItem(publicSettingsCacheKey, JSON.stringify({ ...defaultSettings, homeView: 'list' }))
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ site_title: 'Zeno', home_view: 'bars' }))
+    const home = createHookRunner(usePublicSettings)
+    expect(home.render().homeView).toBe(pick === 'invalid' ? 'list' : pick)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(home.render().homeView).toBe(pick === 'invalid' ? 'bars' : pick)
+    expect(loadStoredPublicSettings()?.homeView).toBe('bars')
+    expect(localStorage.getItem(homeViewStorageKey)).toBe(pick)
+    home.unmount()
+  })
+
+  afterEach(clearStoredAdminToken)
+
+  function openSettings() {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ site_title: 'Zeno', home_view: 'card' }))
+    const home = createHookRunner(usePublicSettings)
+    const initial = home.render()
+    initial.changeHomeView('list')
+    expect(home.render().homeView).toBe('list')
+    expect(storedHomeView()).toBe('list')
+    rememberAdminToken()
+    // Use the real mutation path without starting the dashboard's periodic refresh.
+    const admin = createHookRunner(() => useAdminController(false, { onSettingsChange: initial.setSettings }))
+    const controller = admin.render()
+    return { home, fetch, controller }
+  }
+
+  const updated = { settings: { site_title: 'Zeno', home_view: 'bars', revision: 1 } }
+
+  it('clears both the stored and retained pick only after the site default save is confirmed', async () => {
+    const { home, fetch, controller } = openSettings()
+    const patch = deferred<Response>()
+    fetch.mockReturnValueOnce(patch.promise)
+    const save = controller.updateAdminSettingsDetails({ expectedRevision: 0, homeView: 'bars' })
+    expect(storedHomeView()).toBe('list')
+    patch.resolve(Response.json(updated))
+    await save
+    expect(storedHomeView()).toBeNull()
+    expect(home.render().homeView).toBe('bars')
+    expect(loadStoredPublicSettings()?.homeView).toBe('bars')
+    home.render().setSettings({ ...defaultSettings, homeView: 'card' })
+    expect(home.render().homeView).toBe('card')
+  })
+
+  it('preserves the pick on unrelated saves, even if the returned settings include another default', async () => {
+    const { home, fetch, controller } = openSettings()
+    fetch.mockResolvedValueOnce(Response.json(updated))
+    await controller.updateAdminSettingsDetails({ expectedRevision: 0, siteTitle: 'Zeno' })
+    expect(home.render().settings.homeView).toBe('bars')
+    expect(home.render().homeView).toBe('list')
+    expect(storedHomeView()).toBe('list')
+  })
+
+  it.each([409, 500])('keeps the manual pick after a %i, including the conflict reload', async status => {
+    const { home, fetch, controller } = openSettings()
+    fetch.mockResolvedValueOnce(new Response(null, { status })).mockResolvedValueOnce(Response.json(updated))
+    await expect(controller.updateAdminSettingsDetails({ expectedRevision: 0, homeView: 'bars' })).rejects.toThrow()
+    expect(home.render().settings.homeView).toBe(status === 409 ? 'bars' : 'card')
+    expect(home.render().homeView).toBe('list')
+    expect(storedHomeView()).toBe('list')
+  })
+
+  it('ignores a late successful PATCH after the saving session expires', async () => {
+    const { home, fetch, controller } = openSettings()
+    const patch = deferred<Response>()
+    fetch.mockReturnValueOnce(patch.promise)
+    const save = controller.updateAdminSettingsDetails({ expectedRevision: 0, homeView: 'bars' })
+    clearStoredAdminToken()
+    patch.resolve(Response.json(updated))
+    await expect(save).resolves.toBeUndefined()
+    expect(home.render().homeView).toBe('list')
+    expect(storedHomeView()).toBe('list')
   })
 })
 

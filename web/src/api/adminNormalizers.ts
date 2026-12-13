@@ -43,6 +43,7 @@ export function serializeAdminSettingsUpdate(input: AdminSettingsUpdateInput) {
     ...(input.shadowStrength !== undefined ? { shadow_strength: input.shadowStrength } : {}),
     ...(input.backgroundOverlay !== undefined ? { background_overlay: input.backgroundOverlay } : {}),
     ...(input.themeColor !== undefined ? { theme_color: input.themeColor } : {}),
+    ...(input.homeView !== undefined ? { home_view: input.homeView } : {}),
     ...(input.customCode !== undefined ? { custom_code: input.customCode } : {}),
   }
 }

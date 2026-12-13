@@ -1,4 +1,4 @@
-import type { AdminSettings, HomeCardNode, LatencyPoint, ServiceTarget } from '../types'
+import { isHomeView, type AdminSettings, type HomeCardNode, type LatencyPoint, type ServiceTarget } from '../types'
 import { normalizeCurrencyRates } from '../lib/currency'
 import type { ApiLatencyPoint, ApiLatencySummary, ApiNode, ApiServiceTarget, ApiSettings, ApiSummaryResponse, SummaryData } from './apiTypes'
 
@@ -21,6 +21,7 @@ export function normalizeSettings(input: ApiSettings): AdminSettings {
     shadowStrength: input.shadow_strength ?? 0.2,
     backgroundOverlay: input.background_overlay ?? 0,
     themeColor: input.theme_color ?? '#2563eb',
+    homeView: isHomeView(input.home_view) ? input.home_view : 'card',
     customCode: input.custom_code ?? '',
     revision: Number.isSafeInteger(input.revision) && (input.revision ?? -1) >= 0 ? input.revision! : 0,
     updatedAt: input.updated_at,

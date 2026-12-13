@@ -79,6 +79,14 @@ func TestSettingsDecoderRejectsInvalidValues(t *testing.T) {
 		t.Fatalf("invalid preset was stored: %s", settings.AppearancePreset)
 	}
 
+	for _, value := range []string{"", "grid"} {
+		settings = defaultSiteSettings()
+		decoder.decode(&settings, settingKeyHomeView, value)
+		if settings.HomeView != "card" {
+			t.Fatalf("stored home view %q decoded as %q, want card", value, settings.HomeView)
+		}
+	}
+
 	settings = defaultSiteSettings()
 	decoder.decode(&settings, settingKeyCardOpacity, "not-a-number")
 	if settings.CardOpacity != defaultSiteSettings().CardOpacity {
@@ -116,6 +124,9 @@ func TestSiteSettingsRoundTripThroughStore(t *testing.T) {
 	defer func() { _ = store.Close() }()
 
 	ctx := context.Background()
+	if _, err := store.UpdateAdminSettings(ctx, AdminSettingsUpdateRequest{HomeView: stringPtr("list")}); err != nil {
+		t.Fatalf("set home view: %v", err)
+	}
 	title := "Round Trip"
 	if _, err := store.UpdateAdminSettings(ctx, AdminSettingsUpdateRequest{SiteTitle: &title}); err != nil {
 		t.Fatalf("update settings: %v", err)
@@ -124,7 +135,14 @@ func TestSiteSettingsRoundTripThroughStore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load settings: %v", err)
 	}
-	if loaded.SiteTitle != title {
-		t.Fatalf("round trip lost the title: %s", loaded.SiteTitle)
+	if loaded.SiteTitle != title || loaded.HomeView != "list" {
+		t.Fatalf("title-only update lost settings: %+v", loaded)
+	}
+	reset, err := store.UpdateAdminSettings(ctx, AdminSettingsUpdateRequest{HomeView: stringPtr("card")})
+	if err != nil {
+		t.Fatalf("reset home view: %v", err)
+	}
+	if reset.SiteTitle != title || reset.HomeView != "card" {
+		t.Fatalf("home-view-only update lost settings: %+v", reset)
 	}
 }

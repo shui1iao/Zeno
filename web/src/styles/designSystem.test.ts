@@ -106,7 +106,7 @@ describe('components reuse the shared primitives', () => {
 
   it('shares status dots, pills and wells across home, detail and admin', () => {
     expect(source('ServerCard.tsx')).toContain('z-pill node-uptime')
-    expect(source('ServerCard.tsx')).toContain('className="node-footer-grid z-well"')
+    expect(source('ServerCard.tsx')).toContain('className="node-readouts z-well"')
     expect(source('LatencyDetail.tsx')).toContain('z-pill detail-status-pill')
     expect(source('ServerList.tsx')).toContain('z-dot server-list-dot')
     expect(source('admin/AdminNodeWorkspace.tsx')).toContain('z-dot admin-node-live-dot')

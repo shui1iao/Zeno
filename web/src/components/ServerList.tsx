@@ -6,14 +6,13 @@ import type { CurrencyCode, CurrencyRates } from '../lib/currency'
 import {
   formatLatency,
   ServerFlag,
-  formatOnlineDays,
-  formatRate,
-  formatUsagePercent,
+  NetworkRates,
+  hourlyTone,
+  formatCardPercent,
   historyStripSummary,
   historyTitle,
   historyTone,
   nodeCardReadings,
-  nodeVisualStatus,
   osAssetFor,
   osKindFor,
   sameServerCardProps,
@@ -42,9 +41,11 @@ export default function ServerListView({ nodes, displayCurrency, exchangeRates, 
 }
 
 const ServerListRow = memo(function ServerListRow({ node, displayCurrency = 'CNY', exchangeRates: inputExchangeRates = { CNY: 1 }, onOpen, onIntent }: ServerCardProps) {
-  const { memoryPercent, diskPercent, trafficPercent, trafficText, latency, lossText, hourlyHistory, expiryText, billingText, offline } = nodeCardReadings(node, displayCurrency, inputExchangeRates)
+  const {
+    memoryPercent, diskPercent, trafficPercent, trafficText, latency, lossText, hourlyHistory,
+    expiryText, billingText, offline, expiryDue, status: visualStatus, statusText, hasHistory,
+  } = nodeCardReadings(node, displayCurrency, inputExchangeRates)
   const latencyValue = latency?.avgMs ?? null
-  const visualStatus = nodeVisualStatus(node.status)
   const openHandlers = useNodeOpenHandlers(node.id, onOpen, onIntent)
   const latencyTone = historyTone('latency', latencyValue)
   const lossTone = historyTone('loss', latency?.lossPercent ?? null)
@@ -57,15 +58,14 @@ const ServerListRow = memo(function ServerListRow({ node, displayCurrency = 'CNY
           <b>{node.displayName}</b>
           <img alt={node.os || 'linux'} className="node-os" data-os={osKindFor(node.os)} src={osAssetFor(node.os)} />
         </div>
-        <div className={`server-list-sub${offline ? ' is-offline' : ''}`}>{offline ? '离线' : `${visualStatus === 'warning' ? '异常 · ' : ''}${formatOnlineDays(node.uptimeSeconds)}`}</div>
+        <div className={`server-list-sub${offline ? ' is-offline' : ''}`}>{statusText}</div>
       </div>
-      <ListMeter className="server-list-cpu" label="CPU" percent={node.cpuPercent} text={formatUsagePercent(node.cpuPercent)} />
-      <ListMeter className="server-list-memory" label="内存" percent={memoryPercent} text={formatUsagePercent(memoryPercent)} />
-      <ListMeter className="server-list-disk" label="存储" percent={diskPercent} text={formatUsagePercent(diskPercent)} />
-      <ListMeter className="server-list-traffic" label="流量" percent={trafficPercent} text={trafficText} compactText={trafficPercent === null ? '--' : `${trafficPercent.toFixed(1)}%`} />
+      <ListMeter className="server-list-cpu" label="CPU" percent={node.cpuPercent} text={formatCardPercent(node.cpuPercent)} />
+      <ListMeter className="server-list-memory" label="内存" percent={memoryPercent} text={formatCardPercent(memoryPercent)} />
+      <ListMeter className="server-list-disk" label="存储" percent={diskPercent} text={formatCardPercent(diskPercent)} />
+      <ListMeter className="server-list-traffic" label="流量" percent={trafficPercent} text={trafficText} compactText={trafficPercent === null ? '--' : `${trafficPercent.toFixed(1)}\u202f%`} />
       <div className="server-list-cell server-list-net">
-        <span className="metric-up"><span className="metric-icon"><ArrowUpIcon /></span>{formatRate(node.netOutSpeedBps)}</span>
-        <span className="metric-down"><span className="metric-icon"><ArrowDownIcon /></span>{formatRate(node.netInSpeedBps)}</span>
+        <NetworkRates node={node} />
       </div>
       <div className="server-list-cell server-list-health">
         <div className="server-list-health__text">
@@ -74,16 +74,14 @@ const ServerListRow = memo(function ServerListRow({ node, displayCurrency = 'CNY
           <span> · 丢包 </span>
           <strong className={`is-${lossTone}`}>{lossText}</strong>
         </div>
-        {hourlyHistory.some(point => point.latencyMs != null || point.lossPercent != null) && <div className="health-history-strip server-list-strip" role="img" aria-label={historyStripSummary('latency', '延迟', hourlyHistory)}>
-          {hourlyHistory.map((point, index) => {
-            const tones = [historyTone('latency', point.latencyMs), historyTone('loss', point.lossPercent)]
-            const tone = tones.includes('danger') ? 'danger' : tones.includes('warning') ? 'warning' : tones[0]
-            return <span key={`${point.startedAt || 'empty'}-${index}`} className={`history-cell is-${tone}`} title={`${historyTitle('latency', point)} · ${historyTitle('loss', point).split(' · ')[1]}`} />
-          })}
+        {hasHistory && <div className="health-history-strip server-list-strip" role="img" aria-label={historyStripSummary('latency', '延迟', hourlyHistory)}>
+          {hourlyHistory.map((point, index) => (
+            <span key={`${point.startedAt || 'empty'}-${index}`} className={`history-cell is-${hourlyTone(point)}`} title={historyTitle(point)} />
+          ))}
         </div>}
       </div>
       <div className="server-list-cell server-list-expiry">
-        <div>{expiryText}</div>
+        <div className={expiryDue ? 'is-due' : undefined}>{expiryText}</div>
         <div className="server-list-sub">{billingText}</div>
       </div>
     </div>
@@ -116,12 +114,4 @@ function ListMeter({ className, label, percent, text, compactText }: { className
       <UsageTrack label={label} percent={percent} />
     </div>
   )
-}
-
-function ArrowUpIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
-}
-
-function ArrowDownIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" /></svg>
 }

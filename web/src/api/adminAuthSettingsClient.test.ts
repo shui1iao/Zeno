@@ -102,6 +102,7 @@ describe('fetchSettings', () => {
       shadow_strength: 0.34,
       background_overlay: 0.08,
       theme_color: '#6366f1',
+      home_view: 'list',
       custom_code: '<style>.home-top-card { border-color: #2563eb; }</style><script>window.ZenoCustomLoaded = true;</script>',
       updated_at: '2026-07-04T12:00:00Z',
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
@@ -110,6 +111,7 @@ describe('fetchSettings', () => {
     const settings = await fetchPublicSettings()
 
     expect(settings.siteTitle).toBe('水饺监控')
+    expect(settings.homeView).toBe('list')
     expect(settings.logoUrl).toBe('/assets/logo/custom.png')
     expect(settings).not.toHaveProperty('avatarUrl')
     expect(settings.desktopBackgroundUrl).toBe('https://example.com/desktop-bg.webp')
@@ -141,6 +143,7 @@ describe('fetchSettings', () => {
         shadow_strength: 0.34,
         background_overlay: 0.08,
         theme_color: '#6366f1',
+        home_view: 'bars',
         custom_code: '<style>.home-top-card { border-color: #2563eb; }</style><script>window.ZenoCustomLoaded = true;</script>',
         revision: 4,
         updated_at: '2026-07-04T12:00:00Z',
@@ -148,7 +151,7 @@ describe('fetchSettings', () => {
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
     globalThis.fetch = fetchMock as unknown as typeof fetch
 
-    await fetchAdminSettings('admin-pass')
+    expect((await fetchAdminSettings('admin-pass')).homeView).toBe('bars')
     const settings = await updateAdminSettings('admin-pass', {
       expectedRevision: 4,
       siteTitle: '水饺监控',
@@ -166,6 +169,7 @@ describe('fetchSettings', () => {
       shadowStrength: 0.34,
       backgroundOverlay: 0.08,
       themeColor: '#6366f1',
+      homeView: 'bars',
       customCode: '<style>.home-top-card { border-color: #2563eb; }</style><script>window.ZenoCustomLoaded = true;</script>',
     })
 
@@ -214,10 +218,22 @@ describe('fetchSettings', () => {
         shadow_strength: 0.34,
         background_overlay: 0.08,
         theme_color: '#6366f1',
+        home_view: 'bars',
         custom_code: '<style>.home-top-card { border-color: #2563eb; }</style><script>window.ZenoCustomLoaded = true;</script>',
       }),
     })
+    expect(settings.homeView).toBe('bars')
     expect(settings.revision).toBe(4)
+  })
+
+  it.each([undefined, 'legacy'])('falls back to ring cards for a %s site layout on read', async (home_view) => {
+    globalThis.fetch = async () => Response.json({ site_title: 'Zeno', home_view })
+    expect((await fetchPublicSettings()).homeView).toBe('card')
+  })
+
+  it.each([undefined, 'legacy', 'bars'])('does not mistake a %s response for a confirmed switch to card', async (home_view) => {
+    globalThis.fetch = async () => Response.json({ settings: { home_view } })
+    await expect(updateAdminSettings('admin-pass', { expectedRevision: 4, homeView: 'card' })).rejects.toThrow('未确认首页样式')
   })
 
   it('returns the latest settings with a typed conflict error', async () => {

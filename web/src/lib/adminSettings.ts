@@ -1,4 +1,5 @@
 import type { AdminSettingsUpdateInput } from '../api/adminClient'
+import { isHomeView } from '../types'
 
 const maxSettingsCustomCodeLength = 60000
 
@@ -21,6 +22,7 @@ export function validateAdminSettingsInput(input: AdminSettingsUpdateInput): str
   if (!validSettingsNumber(input.shadowStrength, 0, 1)) return '阴影强度无效。'
   if (!validSettingsNumber(input.backgroundOverlay, 0, 0.8)) return '背景遮罩无效。'
   if (input.themeColor !== undefined && !/^#[0-9a-fA-F]{6}$/.test(input.themeColor)) return '主题色无效。'
+  if (input.homeView !== undefined && !isHomeView(input.homeView)) return '首页样式无效。'
   if (customCodeLength(input.customCode ?? '') > maxSettingsCustomCodeLength) return '自定义代码不能超过 60000 字。'
   return null
 }

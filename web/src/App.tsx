@@ -1,9 +1,9 @@
-import { Activity, lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, startTransition } from 'react'
+import { Activity, lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { ServerCard } from './components/ServerCard'
 import { normalizeRegionCode } from './components/ServerFlag'
 import { applyCustomCode } from './lib/customCode'
 import { availableCurrencyOptions, billingCycleMonths, convertCurrencyAmount, normalizeCurrencyRates, rememberHomeCurrency, storedHomeCurrency, type CurrencyCode, type CurrencyRates } from './lib/currency'
-import type { AdminSettings, AdminTheme, HomeCardNode } from './types'
+import type { AdminSettings, AdminTheme, HomeCardNode, HomeView } from './types'
 import { DashboardHeader, type DashboardHeaderProps } from './components/DashboardHeader'
 import { AdminDashboardLoadError, AdminModuleErrorBoundary } from './components/admin/AdminDashboardBoundary'
 import { applyDocumentBranding, settingsForChrome, shellStyleForSettings, storedBackgroundEnabled, storedThemeOverride, useDocumentTheme } from './lib/appearance'
@@ -11,7 +11,7 @@ import { useAdminAccess } from './hooks/useAdminAccess'
 import { usePublicSettings } from './hooks/usePublicSettings'
 import { RestoreHomePosition, useDashboardRouter } from './hooks/useDashboardRouter'
 import { useSummaryController } from './hooks/useSummaryController'
-import { HomeRegionFilter, HomeTopPanel, rememberHomeView, storedHomeView, type HomeView } from './components/HomeOverviewPanel'
+import { HomeRegionFilter, HomeTopPanel } from './components/HomeOverviewPanel'
 import type { AdminDashboardContainerProps } from './components/admin/AdminDashboard'
 import type { NodeDetailRouteProps } from './components/NodeDetailRoute'
 import type { DashboardRoute } from './lib/route'
@@ -135,17 +135,23 @@ export function DashboardRouteState({
 }
 
 const skeletonMetrics = [
-  ['status', '在线节点'], ['rate home-summary__metric--upload', '上传'], ['rate home-summary__metric--download', '下载'],
-  ['cost', '月均消费'], ['total home-summary__metric--upload', '累计发送'], ['total home-summary__metric--download', '累计接收'],
+  ['在线节点', '月均消费', '月均'], ['上传', '累计发送', '已发'], ['下载', '累计接收', '已收'],
 ] as const
 
 function HomeSummarySkeleton({ label }: { label: string }) {
   return (
     <section className="home-summary z-well is-skeleton" aria-label={label}>
-      {skeletonMetrics.map(([kind, text]) => (
-        <div key={text} className={`home-summary__metric home-summary__metric--${kind}`}>
-          <div className="home-summary__metric-label"><span className="home-summary__metric-icon" aria-hidden="true" /><span>{text}</span></div>
-          <div className="home-summary__metric-value"><strong>--</strong></div>
+      {skeletonMetrics.map(([text, detail, compact]) => (
+        <div key={text} className="home-summary__group" aria-hidden="true">
+          <div className="home-summary__metric">
+            <div className="home-summary__metric-label"><span className="home-summary__metric-icon" /><span className="home-summary__wide">{text}</span></div>
+            <div className="home-summary__metric-value"><strong>--</strong></div>
+          </div>
+          <div className="home-summary__metric">
+            <span className="home-summary__wide">{detail}</span>
+            <span className="home-summary__compact">{compact}</span>
+            <span>--</span>
+          </div>
         </div>
       ))}
     </section>
@@ -215,7 +221,7 @@ export function shouldPreloadNodeDetailRoute(routeKind: DashboardRoute['kind'], 
 export function App() {
   const { state, summaryRef, homeRealtimeNodes } = useSummaryController()
   const { route, top, navigateHome, navigateAdmin, navigateNode } = useDashboardRouter()
-  const { settings, settingsReady, setSettings } = usePublicSettings()
+  const { settings, settingsReady, setSettings, homeView, changeHomeView } = usePublicSettings()
   const { adminToken, setAdminToken, expireAdminSession } = useAdminAccess()
   const [AdminDashboardRoute, setAdminDashboardRoute] = useState<ComponentType<AdminDashboardContainerProps>>(() => preloadedAdminDashboard ?? LazyAdminDashboard)
   const [NodeDetailRouteComponent, setNodeDetailRouteComponent] = useState<ComponentType<NodeDetailRouteProps>>(() => preloadedNodeDetailRoute ?? LazyNodeDetailRoute)
@@ -451,7 +457,7 @@ export function App() {
         <Activity mode={route.kind === 'home' ? 'visible' : 'hidden'}>
           <RetainedHome>
             {route.kind === 'home' && (
-              <HomeSurface top={top} header={headerProps} nodes={homeRealtimeNodes ?? state.data.nodes} rawExchangeRates={state.data.exchangeRates} onOpenNode={navigateNode} />
+              <HomeSurface top={top} header={headerProps} homeView={homeView} changeHomeView={changeHomeView} nodes={homeRealtimeNodes ?? state.data.nodes} rawExchangeRates={state.data.exchangeRates} onOpenNode={navigateNode} />
             )}
           </RetainedHome>
         </Activity>
@@ -464,8 +470,10 @@ export function App() {
 // while this boundary keeps its last visible child instead of reconciling live frames.
 const RetainedHome = memo(({ children }: { children: ReactNode }) => children, (_, next) => !next.children)
 
-function HomeSurface({ header, nodes, rawExchangeRates, onOpenNode, top }: {
+function HomeSurface({ header, homeView, changeHomeView, nodes, rawExchangeRates, onOpenNode, top }: {
   top: number
+  homeView: HomeView
+  changeHomeView: (view: HomeView) => void
   header: DashboardHeaderProps & { settings: AdminSettings }
   nodes: HomeCardNode[]
   rawExchangeRates: CurrencyRates
@@ -473,7 +481,6 @@ function HomeSurface({ header, nodes, rawExchangeRates, onOpenNode, top }: {
 }) {
   const [homeRegion, setHomeRegion] = useState('ALL')
   const [homeCurrency, setHomeCurrency] = useState<CurrencyCode>(storedHomeCurrency)
-  const [homeView, setHomeView] = useState<HomeView>(storedHomeView)
   const homeNodes = useMemo(() => orderHomeNodes(nodes), [nodes])
   const homeRegionCountMap = useMemo(() => homeRegionCounts(homeNodes), [homeNodes])
   const activeHomeRegion = homeRegionCountMap[homeRegion] ? homeRegion : 'ALL'
@@ -490,11 +497,6 @@ function HomeSurface({ header, nodes, rawExchangeRates, onOpenNode, top }: {
   const changeHomeCurrency = useCallback((currency: CurrencyCode) => {
     rememberHomeCurrency(currency)
     setHomeCurrency(currency)
-  }, [])
-  const changeHomeView = useCallback((view: HomeView) => {
-    rememberHomeView(view)
-    // Keep the current view on screen until the other one is ready; never blank the page.
-    startTransition(() => setHomeView(view))
   }, [])
   // Fetch the list-view chunk while idle so the first switch is instant.
   useEffect(() => {
@@ -536,7 +538,7 @@ function HomeSurface({ header, nodes, rawExchangeRates, onOpenNode, top }: {
           <LazyServerListView nodes={visibleHomeNodes} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={onOpenNode} onIntent={preloadNodeIntent} />
         ) : (
           <section className="server-card-list" aria-label="server cards">
-            {visibleHomeNodes.map((node) => <ServerCard key={node.id} node={node} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={onOpenNode} onIntent={preloadNodeIntent} />)}
+            {visibleHomeNodes.map((node) => <ServerCard key={node.id} node={node} variant={homeView === 'bars' ? 'bars' : 'rings'} displayCurrency={activeHomeCurrency} exchangeRates={exchangeRates} onOpen={onOpenNode} onIntent={preloadNodeIntent} />)}
           </section>
         )}
       </Suspense>

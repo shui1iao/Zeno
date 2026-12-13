@@ -1,47 +1,6 @@
-import { type CSSProperties, type RefObject, useLayoutEffect, useState } from 'react'
-import { calculateAnchoredPopoverStyle, measureAnchoredPopoverHeight, type RectLike, type ViewportSize } from '../lib/anchoredPopover'
-
-/** All portaled menus track the same ancestor scroll and window resize events. */
-function trackAnchor(update: () => void) {
-  update()
-  window.addEventListener('resize', update)
-  window.addEventListener('scroll', update, true)
-  return () => {
-    window.removeEventListener('resize', update)
-    window.removeEventListener('scroll', update, true)
-  }
-}
-
-interface Anchor {
-  open: boolean
-  triggerRef: RefObject<HTMLButtonElement | null>
-  popoverRef: RefObject<HTMLDivElement | null>
-}
-
-/** Header and install menus are anchored to the layout viewport. */
-export function useWindowPopoverPosition({ open, triggerRef, popoverRef, position, settleMs }: Anchor & {
-  position: (rect: RectLike, viewport: ViewportSize, element: HTMLDivElement | null) => CSSProperties
-  settleMs?: number
-}) {
-  const [style, setStyle] = useState<CSSProperties>({})
-  useLayoutEffect(() => {
-    if (!open) return
-    const update = () => {
-      const rect = triggerRef.current?.getBoundingClientRect()
-      if (rect) setStyle(position(rect, { width: window.innerWidth, height: window.innerHeight }, popoverRef.current))
-    }
-    const stop = trackAnchor(update)
-    if (!settleMs) return stop
-    const frame = window.requestAnimationFrame(update)
-    const timer = window.setTimeout(update, settleMs)
-    return () => {
-      window.cancelAnimationFrame(frame)
-      window.clearTimeout(timer)
-      stop()
-    }
-  }, [open, triggerRef, popoverRef, position, settleMs])
-  return style
-}
+import { type CSSProperties, useLayoutEffect, useState } from 'react'
+import { calculateAnchoredPopoverStyle, measureAnchoredPopoverHeight, type RectLike } from '../lib/anchoredPopover'
+import { trackAnchor, type Anchor } from './useWindowPopoverPosition'
 
 type Alignment = 'start' | 'center' | 'end'
 export function useAnchoredPopoverPosition({ open, triggerRef, popoverRef, width, fallbackHeight, margin = 12, gap = 8, align = 'start', refreshKey = '' }: Anchor & {

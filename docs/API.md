@@ -260,6 +260,8 @@ Controller 对下发给单个节点的探针配置做资源上限：最多 32 �
 
 读取公开站点配置。首页启动时会先读取该接口，用于品牌标题、头像/Logo、主题、Agent 接入 URL、电脑端/手机端背景图，以及管理员配置的自定义 CSS。头像/Logo 只用 `logo_url` 一个字段，不再拆出额外头像字段。图片字段只保存 URL / 站内静态路径，不存图片二进制。响应只包含公开展示字段，不包含 Admin token、Agent token、token hash、通知渠道凭据、secret 或 credential 原文。
 
+`home_view` 指定首页默认视图：`card`（环形卡片，默认）、`bars`（横条卡片）或 `list`（列表）。浏览器在首页手选的视图优先；没有有效的本机选择时跟随站点设置。旧配置缺少该字段或存储值无效时回退到 `card`。
+
 默认值：
 
 ```json
@@ -279,15 +281,17 @@ Controller 对下发给单个节点的探针配置做资源上限：最多 32 �
   "shadow_strength": 0.2,
   "background_overlay": 0,
   "theme_color": "#2563eb",
-  "custom_code": ""
+  "home_view": "card",
+  "custom_code": "",
+  "revision": 0
 }
 ```
 
 ### GET /api/public/v1/summary
 
-首页使用，返回节点卡片所需数据。节点按后台 `display_order ASC, id ASC` 排序；`expiry_label` 来自后台节点的 `expiry_date`。配置续费金额后，节点同时返回原币种金额、账单周期和按最近一次成功汇率折算的人民币月均消费；永久节点不计入月均消费。`exchange_rates` 表示 1 单位币种可兑换的人民币金额，供首页顶部和服务器卡片跟随用户选择的展示单位换算；默认选择 CNY。Controller 每天从 Google Finance 获取各币种兑人民币的当天汇率并持久缓存，刷新失败时继续使用上次成功值。
+首页概览、环形卡片、横条卡片和列表共用此响应。节点按后台 `display_order ASC, id ASC` 排序。`expiry_label` 为到期提示：永久节点返回“永久”，可按账单周期推算时返回距下次到期的“余 N 天”，否则保留原到期日期；未设日期的非永久节点省略该字段。配置续费金额后，节点返回原币种金额和账单周期；非永久节点在金额、周期和汇率有效时返回人民币月均消费 `monthly_cost_cny`。`exchange_rates` 表示 1 单位币种可兑换的人民币金额，供首页概览和节点账单跟随用户选择的展示单位换算；默认选择 CNY。Controller 每天从 Google Finance 获取各币种兑人民币的当天汇率并持久缓存，刷新失败时继续使用上次成功值。
 
-节点响应示例：
+响应示例（节选）：
 
 ```json
 {
@@ -296,12 +300,15 @@ Controller 对下发给单个节点的探针配置做资源上限：最多 32 �
       "id": "example-node-a",
       "display_name": "Example Node A",
       "status": "online",
+      "os": "linux",
       "country_code": "HK",
-      "expiry_label": "2026-08-01",
+      "cpu_cores": 2,
+      "uptime_seconds": 864000,
+      "expiry_label": "余 28 天",
       "renewal_amount": 20,
       "renewal_currency": "USD",
       "billing_cycle": "年",
-      "monthly_cost_cny": 11.75,
+      "monthly_cost_cny": 11.97,
       "cpu_percent": 12.5,
       "memory_used_bytes": 1073741824,
       "memory_total_bytes": 2147483648,
@@ -344,7 +351,9 @@ Controller 对下发给单个节点的探针配置做资源上限：最多 32 �
 
 `monthly_period_start` / `monthly_period_end` 是当前流量计费周期的 UTC 日期范围，按该节点 `monthly_reset_day` 计算；`monthly_billable_bytes` 也取同一周期。
 
-`net_in_total_bytes` / `net_out_total_bytes` 保留 Agent 当前网卡 counter，供节点详情和状态历史使用，服务器重启后可能归零。`net_in_lifetime_bytes` / `net_out_lifetime_bytes` 由 Controller 持久化累计：首次有效样本保留当时 counter，之后按 counter delta 累计；服务器、Agent 或网卡重启使 counter 降低时，重置后的较小 counter 会作为重置后已产生的流量计入永久累计，并成为下一次采样的基线。首页顶部“接收 / 发送”使用 lifetime 字段；旧缓存缺少字段时临时回退到 raw counter。
+`net_in_total_bytes` / `net_out_total_bytes` 保留 Agent 当前网卡 counter，供节点详情和状态历史使用，服务器重启后可能归零。`net_in_lifetime_bytes` / `net_out_lifetime_bytes` 由 Controller 持久化累计：首次有效样本保留当时 counter，之后按 counter delta 累计；服务器、Agent 或网卡重启使 counter 降低时，重置后的较小 counter 会作为重置后已产生的流量计入永久累计，并成为下一次采样的基线。首页概览的“累计发送 / 累计接收”（手机为“已发 / 已收”）使用 lifetime 字段；旧缓存缺少字段时临时回退到 raw counter。
+
+`nodes[].latency_summary` 是节点首页探测目标的摘要，目标未分配、未启用或近 24 小时无结果时省略。`avg_ms` 取最新一轮平均延迟（缺失时回退到该轮 `median_ms`），`loss_percent` 取近 24 小时各轮丢包率的平均值。`hourly_history` 按 UTC 整点从早到晚给出含当前小时的 12 个时段，每项含 `started_at`、小时平均延迟 `latency_ms` 和小时平均丢包率 `loss_percent`，无样本的读数为 `null`。卡片的延迟折线和列表的历史色带都使用这组数据。
 
 `services` 是公开 summary 中的探针目标摘要，服务器详情页用它的顺序为延迟曲线取色。它按后台探针目标显示顺序返回有效目标，`assigned_node_count` 是分配且启用的节点数量，`reporting_node_count` 是最近 24 小时内有上报的节点数量，延迟/丢包取该服务最新一条探测结果；公开 DTO 不返回探测地址或端口，完整端点只在管理员接口中可见；前台首页不单独展示监控服务列表。
 
@@ -498,6 +507,7 @@ X-Admin-Token: <admin-token>
     "shadow_strength": 0.2,
     "background_overlay": 0,
     "theme_color": "#2563eb",
+    "home_view": "card",
     "custom_code": "",
     "revision": 0,
     "updated_at": "2026-07-04T12:00:00Z"
@@ -529,6 +539,7 @@ X-Admin-Token: <admin-token>
   "shadow_strength": 0.3,
   "background_overlay": 0.05,
   "theme_color": "#2563eb",
+  "home_view": "bars",
   "custom_code": "<style>.home-top-card { border-color: #2563eb; }</style>"
 }
 ```
@@ -538,6 +549,7 @@ X-Admin-Token: <admin-token>
 - `expected_revision` 必填且必须是非负整数；与当前 revision 不一致时返回 `409 settings changed`，数据库不会写入任何字段。客户端应重新读取设置、保留本地草稿，并由用户决定是否载入最新版后重试。revision 不使用秒级时间戳，因此同一秒内的连续保存也能可靠区分。
 - `site_title` 不能为空，最长 64 个字符。
 - `theme` 只能是 `system`、`dark` 或 `light`。
+- `home_view` 可省略，省略时保留原值。服务端去除首尾空白并转为小写后只接受 `card`、`bars`、`list`，其他字符串返回 `400 bad request`。成功时与 GET 一样在 `settings` 中返回保存后的配置。后台界面成功更改“首页样式”后会清除当前浏览器的手选视图，不影响其他浏览器的选择。
 - `agent_controller_url` 可为空；非空时不得包含用户名密码、query 或 fragment。远程地址默认使用 `https://`；真实 loopback host 可使用 `http://`，没有反向代理时也允许 `http://<直接 IP>:<显式端口>`。后台复制命令前会再次确认风险，生成的命令显式传入 `ZENO_ALLOW_INSECURE_HTTP=1`，安装器再把 runtime opt-in 持久化；enrollment/runtime bearer token 仍会明文传输。主机名 HTTP 和没有显式端口的远程 HTTP 会被拒绝。为空时可回退到当前后台地址，但仍执行同一规则。
 - `logo_url` 必须是站内绝对路径（如 `/assets/logo/id.png`）或 `https://` URL；当前首页/后台头部头像与 Logo 都使用这一字段。
 - `background_url` 是旧兼容字段，当前等价于电脑端背景图；`background_url`、`desktop_background_url`、`mobile_background_url` 均可为空，非空时必须是站内绝对路径或 `https://` URL。手机端背景留空时前端跟随电脑端背景。

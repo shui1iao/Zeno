@@ -53,6 +53,7 @@ func adminSettingsTextBindings(update AdminSettingsUpdateRequest) []adminSetting
 		{settingKeyAppearancePreset, update.AppearancePreset},
 		{settingKeyThemeColor, update.ThemeColor},
 		{settingKeyCustomCode, update.CustomCode},
+		{settingKeyHomeView, update.HomeView},
 	}
 }
 

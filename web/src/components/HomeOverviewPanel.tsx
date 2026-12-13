@@ -1,4 +1,4 @@
-import { memo, useCallback, useId, useRef, type ReactNode } from 'react'
+import { memo, useCallback, useId, useRef, useState, type ReactNode } from 'react'
 import { DashboardHeader } from './DashboardHeader'
 import { ServerFlag } from './ServerFlag'
 import { SlidingSelector } from './SlidingSelector'
@@ -6,13 +6,10 @@ import HomeStatusMatrix from './HomeStatusMatrix'
 import { availableCurrencyOptions, formatCurrencyAmount, normalizeCurrencyCode, normalizeCurrencyRates, type CurrencyCode, type CurrencyRates } from '../lib/currency'
 import { defaultSettings } from '../lib/appearance'
 import { byteUnits, scaleBytes } from '../lib/format'
-import type { AdminSettings, AdminTheme, HomeCardNode } from '../types'
-import { OverlaySurface } from './OverlaySurface'
-import { routeMenuPortal, useRouteMenuOpen } from './routeMenu'
-import { useAnchoredPopover } from '../hooks/useAnchoredPopover'
-import { useAnchoredPopoverPosition } from '../hooks/useAnchoredPopoverPosition'
+import type { AdminSettings, AdminTheme, HomeCardNode, HomeView } from '../types'
+import { useRouteMenuOpen } from './routeMenu'
 
-// Rates trim trailing zeros (1.5 MB/s); cumulative totals always show two
+// Rates trim trailing zeros (1.5 MB / s); cumulative totals always show two
 // decimals so that the two counters line up.
 function byteParts(value: number, trimZeros: boolean): { value: string; unit: string } {
   if (!Number.isFinite(value) || value <= 0) return { value: '0', unit: 'B' }
@@ -23,7 +20,7 @@ function byteParts(value: number, trimZeros: boolean): { value: string; unit: st
 
 function compactRateParts(value: number): { value: string; unit: string } {
   const parts = byteParts(value, true)
-  return { value: parts.value, unit: `${parts.unit}/s` }
+  return { value: parts.value, unit: `${parts.unit}\u202f/\u202fs` }
 }
 
 function totalBytesParts(value: number): { value: string; unit: string } {
@@ -80,25 +77,12 @@ export function HomeTopPanel({ settings = defaultSettings, onHome, onAdmin, onAd
   )
 }
 
-export type HomeView = 'card' | 'list'
-
-export const homeViewStorageKey = 'zeno_home_view'
-
-export function storedHomeView(): HomeView {
-  // No window (SSR/tests) or blocked storage both land in the catch.
-  try {
-    return localStorage.getItem(homeViewStorageKey) === 'list' ? 'list' : 'card'
-  } catch {
-    return 'card'
-  }
-}
-
-export function rememberHomeView(view: HomeView): void {
-  try { localStorage.setItem(homeViewStorageKey, view) } catch { /* storage unavailable */ }
-}
+export type { HomeView } from '../types'
+export { homeViewStorageKey, rememberHomeView, storedHomeView } from '../lib/homeView'
 
 const homeViewOptions = [
-  { value: 'card' as const, ariaLabel: '卡片视图', title: '卡片视图', content: <ViewGridIcon /> },
+  { value: 'card' as const, ariaLabel: '环形卡片', title: '环形卡片', content: <ViewRingsIcon /> },
+  { value: 'bars' as const, ariaLabel: '横条卡片', title: '横条卡片', content: <ViewBarsIcon /> },
   { value: 'list' as const, ariaLabel: '列表视图', title: '列表视图', content: <ViewListIcon /> },
 ]
 
@@ -144,13 +128,19 @@ export const HomeRegionFilter = memo(function HomeRegionFilter({ activeRegion, o
   )
 })
 
-function ViewGridIcon() {
+function ViewRingsIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4" y="4" width="7" height="7" rx="1.6" />
-      <rect x="13" y="4" width="7" height="7" rx="1.6" />
-      <rect x="4" y="13" width="7" height="7" rx="1.6" />
-      <rect x="13" y="13" width="7" height="7" rx="1.6" />
+      <path d="M4.6 17.5a8.5 8.5 0 1 1 14.8 0" />
+      <path d="m12 13 3.6-3.6" />
+    </svg>
+  )
+}
+
+function ViewBarsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16M4 12h10M4 17h13" />
     </svg>
   )
 }
@@ -173,89 +163,53 @@ function HomeTrafficDirectionIcon({ direction }: { direction: 'upload' | 'downlo
   )
 }
 
-function HomeMonthlyCostIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3" y="6" width="18" height="12" rx="2" />
-      <circle cx="12" cy="12" r="2.5" />
-      <path d="M7 9h.01M17 15h.01" />
-    </svg>
-  )
-}
-
-function HomeTrafficTotalIcon({ direction }: { direction: 'upload' | 'download' }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
-      <path d="M7 17h.01M10 17h.01" />
-      <path d={direction === 'upload' ? 'M12 12V3' : 'M12 3v9'} />
-      <path d={direction === 'upload' ? 'm8.5 6.5 3.5-3.5 3.5 3.5' : 'm8.5 8.5 3.5 3.5 3.5-3.5'} />
-    </svg>
-  )
-}
-
-interface HomeTrafficSummaryProps {
-  direction: 'upload' | 'download'
-  kind: 'rate' | 'total'
-  rate: ReturnType<typeof compactRateParts>
-  total: ReturnType<typeof totalBytesParts>
-}
-
-function HomeTrafficSummary({ direction, kind, rate, total }: HomeTrafficSummaryProps) {
+function HomeTrafficSummary({ direction, speed, bytes }: { direction: 'upload' | 'download'; speed: number; bytes: number }) {
   const isUpload = direction === 'upload'
-  if (kind === 'rate') {
-    return (
+  const rate = compactRateParts(speed)
+  const total = totalBytesParts(bytes)
+  return (
+    <div className="home-summary__group">
       <div className={`home-summary__metric home-summary__metric--rate home-summary__metric--${direction}`} aria-label={isUpload ? 'upload rate' : 'download rate'}>
         <div className="home-summary__metric-label">
           <span className="home-summary__metric-icon"><HomeTrafficDirectionIcon direction={direction} /></span>
-          <span>{isUpload ? '上传' : '下载'}</span>
+          <span className="home-summary__wide">{isUpload ? '上传' : '下载'}</span>
         </div>
         <div className="home-summary__metric-value home-summary__metric-value--rate">
           <strong>{rate.value}</strong>
           <span>{rate.unit}</span>
         </div>
       </div>
-    )
-  }
-  return (
-    <div className={`home-summary__metric home-summary__metric--total home-summary__metric--${direction}`} aria-label={isUpload ? 'total sent' : 'total received'}>
-      <div className="home-summary__metric-label">
-        <span className="home-summary__metric-icon home-summary__metric-icon--total"><HomeTrafficTotalIcon direction={direction} /></span>
-        <span>{isUpload ? '累计发送' : '累计接收'}</span>
-      </div>
-      <div className="home-summary__metric-value home-summary__metric-value--total">
-        <strong>{total.value}</strong>
-        <span>{total.unit}</span>
+      <div className={`home-summary__metric home-summary__metric--total home-summary__metric--${direction}`} aria-label={isUpload ? 'total sent' : 'total received'}>
+        <span className="home-summary__wide">{isUpload ? '累计发送' : '累计接收'}</span>
+        <span className="home-summary__compact">{isUpload ? '已发' : '已收'}</span>
+        <span className="home-summary__metric-value">{total.value}&#8239;{total.unit}</span>
       </div>
     </div>
   )
 }
 
-interface HomeCurrencyMenuProps {
+export interface HomeCurrencyMenuProps {
   value: CurrencyCode
   options: ReadonlyArray<{ value: CurrencyCode; label: string; shortLabel: string; flagCode: string }>
   onChange?: (currency: CurrencyCode) => void
 }
 
-const currencyPopoverWidth = () => 248
-const currencyPopoverAlign = (width: number) => width <= 767 ? 'center' as const : 'end' as const
+// The closed currency button needs no overlay positioning or listbox handlers.
+const loadCurrencyPopover = () => import('./HomeCurrencyPopover')
 
 function HomeCurrencyMenu({ value, options, onChange }: HomeCurrencyMenuProps) {
   const [open, setOpen] = useRouteMenuOpen()
   const menuId = useId()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
-  const popoverRef = useRef<HTMLDivElement | null>(null)
-  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value))
-  const selectedOption = options[selectedIndex]
+  const [Popover, setPopover] = useState<typeof import('./HomeCurrencyPopover').default | null>(null)
+  const [failed, setFailed] = useState(false)
+  const prepare = () => {
+    if (Popover) return
+    void loadCurrencyPopover().then(module => setPopover(() => module.default), () => setFailed(true))
+  }
+  const selectedOption = options.find(option => option.value === value) ?? options[0]
 
   const dismiss = useCallback(() => setOpen(false), [])
-  const layer = useAnchoredPopover(open, triggerRef, popoverRef, dismiss, 'listbox')
-  const position = useAnchoredPopoverPosition({ open: layer.active, triggerRef, popoverRef, width: currencyPopoverWidth, fallbackHeight: Math.ceil(options.length / 2) * 38 + 14, margin: 8, gap: 7, align: currencyPopoverAlign })
-  const selectCurrency = (currency: CurrencyCode) => {
-    onChange?.(currency)
-    setOpen(false)
-  }
-
   return (
     <div className="home-currency-menu">
       <button
@@ -267,70 +221,52 @@ function HomeCurrencyMenu({ value, options, onChange }: HomeCurrencyMenuProps) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={menuId}
-        onClick={() => setOpen(current => !current)}
+        onPointerEnter={prepare}
+        onFocus={prepare}
+        onBlur={Popover ? undefined : dismiss}
+        onClick={() => { prepare(); setOpen(current => !current) }}
         onKeyDown={(event) => {
+          if (!Popover && event.key === 'Escape') dismiss()
           if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
           event.preventDefault()
+          prepare()
           setOpen(true)
         }}
       >
         <span className="home-currency-select__value">{selectedOption?.shortLabel ?? value}</span>
       </button>
-      {layer.present && routeMenuPortal(
-        <OverlaySurface ref={popoverRef} id={menuId} className="home-currency-popover" role="listbox" aria-label="金额单位" style={position.style} tabIndex={-1} data-anchored-overlay="" data-side={position.side} data-overlay-state={layer.state} onAnimationEnd={event => { if (event.target === event.currentTarget && layer.state === 'closed') layer.finishExit() }} inert={!layer.active} aria-hidden={!layer.active || undefined}>
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="option"
-              tabIndex={-1}
-              aria-selected={option.value === value}
-              data-active={option.value === value}
-              onClick={() => selectCurrency(option.value)}
-            >
-              <ServerFlag countryCode={option.flagCode} className="home-currency-option__flag" />
-              <span className="home-currency-option__name">{option.label.replace(` ${option.value}`, '')}</span>
-              <span className="home-currency-option__code">{option.shortLabel}</span>
-            </button>
-          ))}
-        </OverlaySurface>,
-        triggerRef.current,
-      )}
+      {Popover ? (
+        <Popover open={open} dismiss={dismiss} triggerRef={triggerRef} menuId={menuId} options={options} value={value} onChange={onChange} />
+      ) : open && failed && <span role="alert">币种加载失败，请刷新重试</span>}
     </div>
   )
 }
 
 export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, onlineCount, monthlyCost, displayCurrency = 'CNY', totalUp, totalDown, upSpeed, downSpeed, nodes, onOpenNode }: HomeOverviewPanelProps) {
-  const uploadRate = compactRateParts(upSpeed)
-  const downloadRate = compactRateParts(downSpeed)
   const activeCurrency = normalizeCurrencyCode(displayCurrency)
-  const monthlyCostText = formatCurrencyAmount(monthlyCost, activeCurrency, { fixed: true, spaced: true })
+  const monthlyCostText = formatCurrencyAmount(monthlyCost, activeCurrency, { fixed: true, spaced: true }).replace(' ', '\u202f')
   return (
     <section className="home-summary z-well" aria-label="server overview">
-      <div className="home-summary__metric home-summary__metric--status" aria-label="服务器在线摘要">
-        <div className="home-summary__metric-label">
-          <span className="home-summary__status-dot" aria-hidden="true"><i className={`z-dot ${onlineCount > 0 ? 'is-online' : 'is-offline'}`} /></span>
-          <span>在线节点</span>
+      <div className="home-summary__group">
+        <div className="home-summary__metric home-summary__metric--status" aria-label="服务器在线摘要">
+          <div className="home-summary__metric-label">
+            <span className="home-summary__status-dot" aria-hidden="true"><i className={`z-dot ${onlineCount > 0 ? 'is-online' : 'is-offline'}`} /></span>
+            <span className="home-summary__wide">在线节点</span>
+          </div>
+          <div className="home-summary__metric-value home-summary__metric-value--status">
+            <strong>{onlineCount}</strong>
+            <span>/&#8239;{totalCount}</span>
+            {nodes && <HomeStatusMatrix nodes={nodes} onOpenNode={onOpenNode} />}
+          </div>
         </div>
-        <div className="home-summary__metric-value home-summary__metric-value--status">
-          <strong>{onlineCount}</strong>
-          <span>/ {totalCount}</span>
-          {nodes && <HomeStatusMatrix nodes={nodes} onOpenNode={onOpenNode} />}
-        </div>
-      </div>
-      <HomeTrafficSummary direction="upload" kind="rate" rate={uploadRate} total={totalBytesParts(totalUp)} />
-      <HomeTrafficSummary direction="download" kind="rate" rate={downloadRate} total={totalBytesParts(totalDown)} />
-      <div className="home-summary__metric home-summary__metric--cost" aria-label="月均消费">
-        <div className="home-summary__metric-label">
-          <span className="home-summary__metric-icon"><HomeMonthlyCostIcon /></span>
-          <span>月均消费</span>
-        </div>
-        <div className="home-summary__metric-value home-summary__metric-value--cost">
-          <strong>{monthlyCostText}</strong>
+        <div className="home-summary__metric home-summary__metric--cost" aria-label="月均消费">
+          <span className="home-summary__wide">月均消费</span>
+          <span className="home-summary__compact">月均</span>
+          <span className="home-summary__metric-value">{monthlyCostText}</span>
         </div>
       </div>
-      <HomeTrafficSummary direction="upload" kind="total" rate={uploadRate} total={totalBytesParts(totalUp)} />
-      <HomeTrafficSummary direction="download" kind="total" rate={downloadRate} total={totalBytesParts(totalDown)} />
+      <HomeTrafficSummary direction="upload" speed={upSpeed} bytes={totalUp} />
+      <HomeTrafficSummary direction="download" speed={downSpeed} bytes={totalDown} />
     </section>
   )
 })

@@ -1,4 +1,4 @@
-import type { AdminAlertRule, AdminNode, AdminNotificationChannel, AdminProbeTarget, AdminTheme, AppearancePreset, HomeCardNode, LatencyPoint, ProbeType, ServiceTarget, StatePoint } from '../types'
+import type { AdminAlertRule, AdminNode, AdminNotificationChannel, AdminProbeTarget, AdminTheme, AppearancePreset, HomeCardNode, HomeView, LatencyPoint, ProbeType, ServiceTarget, StatePoint } from '../types'
 import type { CurrencyRates } from '../lib/currency'
 
 export interface ApiSettings {
@@ -17,6 +17,7 @@ export interface ApiSettings {
   shadow_strength?: number
   background_overlay?: number
   theme_color?: string
+  home_view?: HomeView
   custom_code?: string
   revision?: number
   updated_at?: string
@@ -376,6 +377,7 @@ export interface AdminSettingsUpdateInput {
   shadowStrength?: number
   backgroundOverlay?: number
   themeColor?: string
+  homeView?: HomeView
   customCode?: string
 }
 

@@ -14,7 +14,7 @@ import type { AdminNode, AdminNodeInstallCommand, AdminSettings } from '../types
 interface AdminControllerOptions {
   initialSettings?: AdminSettings
   onTokenChange?: (token: string) => void
-  onSettingsChange?: (settings: AdminSettings) => void
+  onSettingsChange?: (settings: AdminSettings, resetHomeView?: boolean) => void
 }
 
 export function useAdminController(isAdminRoute: boolean, { initialSettings = defaultSettings, onTokenChange, onSettingsChange }: AdminControllerOptions = {}) {
@@ -29,9 +29,9 @@ export function useAdminController(isAdminRoute: boolean, { initialSettings = de
   const [settings, setSettings] = useState<AdminSettings>(initialSettings)
   const onSettingsChangeRef = useRef(onSettingsChange)
   onSettingsChangeRef.current = onSettingsChange
-  const commitServerSettings = (nextSettings: AdminSettings) => {
+  const commitServerSettings = (nextSettings: AdminSettings, resetHomeView = false) => {
     setSettings(nextSettings)
-    onSettingsChangeRef.current?.(nextSettings)
+    onSettingsChangeRef.current?.(nextSettings, resetHomeView)
   }
 
   const commitAdminToken = (token: string) => {
@@ -343,7 +343,9 @@ export function useAdminController(isAdminRoute: boolean, { initialSettings = de
   const updateAdminSettingsDetails = (input: AdminSettingsUpdateInput): Promise<AdminSettings | undefined> => runAdminMutation(
     (requestToken, signal) => updateAdminSettings(requestToken, input, signal),
     (updatedSettings) => {
-      commitServerSettings(updatedSettings)
+      // Only the active mutation lease may clear this browser's manual pick.
+      const changedHomeView = input.homeView === updatedSettings.homeView && updatedSettings.homeView !== settings.homeView
+      commitServerSettings(updatedSettings, changedHomeView)
       return updatedSettings
     },
   ).catch((error: unknown) => {

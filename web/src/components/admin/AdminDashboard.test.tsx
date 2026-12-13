@@ -263,6 +263,14 @@ describe('AdminDashboard', () => {
     expect(html).toContain('保存账户')
   })
 
+  it.each(['card', 'bars', 'list'] as const)('shows the saved %s site default in the shared home selector', (homeView) => {
+    const html = renderToStaticMarkup(<AdminSettingsSection settings={{ ...settings, homeView }} onUpdate={() => {}} />)
+    expect(html).toContain(`name="home-view" value="${homeView}"`)
+    const selector = html.split('aria-label="首页默认样式"')[1].split('</div>')[0]
+    expect(selector.match(/data-value="(card|bars|list)"/g)).toHaveLength(3)
+    expect(selector).toContain(`data-active="true" data-value="${homeView}" aria-pressed="true"`)
+  })
+
   it('renders settings as a lightweight appearance configuration page', () => {
     const dashboard = renderAdmin('settings')
     const html = renderToStaticMarkup(<AdminSettingsSection settings={settings} onUpdate={() => {}} />)

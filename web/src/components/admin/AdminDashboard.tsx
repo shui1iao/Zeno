@@ -61,7 +61,7 @@ export interface AdminDashboardContainerProps {
   settings?: AdminSettings
   chromeSettings?: AdminSettings
   onAdminTokenChange?: (token: string) => void
-  onSettingsChange?: (settings: AdminSettings) => void
+  onSettingsChange?: (settings: AdminSettings, resetHomeView?: boolean) => void
   onReadyStateChange?: (ready: boolean) => void
   onThemeChange?: (theme: AdminTheme) => void
   onBackgroundToggle?: () => void

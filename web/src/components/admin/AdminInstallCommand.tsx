@@ -5,7 +5,7 @@ import { useOverlayOwnerActive } from '../../hooks/useOverlayPresence'
 import type { AdminNodeInstallCommand } from '../../types'
 import { OverlaySurface } from '../OverlaySurface'
 import { calculateAnchoredPopoverStyle, measureAnchoredPopoverHeight, type RectLike, type ViewportSize } from '../../lib/anchoredPopover'
-import { useWindowPopoverPosition } from '../../hooks/useAnchoredPopoverPosition'
+import { useWindowPopoverPosition } from '../../hooks/useWindowPopoverPosition'
 import { AdminFormSection, adminErrorText } from './AdminPrimitives'
 
 export const AdminInstallSurfaceActive = createContext(true)

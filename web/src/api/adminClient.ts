@@ -42,6 +42,10 @@ export async function updateAdminSettings(adminToken: string, input: AdminSettin
     throw new Error(`admin settings update failed: ${response.status}`)
   }
   const data = await response.json() as ApiAdminSettingsResponse
+  // The legacy read fallback ('card') is not confirmation of a requested change.
+  if (input.homeView !== undefined && data.settings.home_view !== input.homeView) {
+    throw new Error('服务端未确认首页样式，请刷新后重试。')
+  }
   return normalizeSettings(data.settings)
 }
 

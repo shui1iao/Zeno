@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
+import { startTransition, useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
 import { fetchPublicSettings } from '../api/summaryClient'
 import { defaultSettings } from '../lib/appearance'
+import { forgetHomeView, rememberHomeView, storedHomeView } from '../lib/homeView'
 import { isFiniteNumber } from '../lib/number'
-import type { AdminSettings } from '../types'
+import { isHomeView, type AdminSettings, type HomeView } from '../types'
 
 export const publicSettingsCacheKey = 'zeno_public_settings_v1'
 
@@ -40,6 +41,7 @@ export function normalizeStoredPublicSettings(parsed: unknown): AdminSettings | 
     shadowStrength: finiteNumberOrDefault(record.shadowStrength, defaultSettings.shadowStrength),
     backgroundOverlay: finiteNumberOrDefault(record.backgroundOverlay, defaultSettings.backgroundOverlay),
     themeColor: record.themeColor,
+    homeView: isHomeView(record.homeView) ? record.homeView : defaultSettings.homeView,
     customCode: stringOrDefault(record.customCode, defaultSettings.customCode),
     revision,
     updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : undefined,
@@ -70,8 +72,20 @@ export function usePublicSettings() {
   const [settingsReady, setSettingsReady] = useState(() => cached !== null)
   const writeEpochRef = useRef(0)
 
-  const setSettings = useCallback((action: SetStateAction<AdminSettings>) => {
+  // Home stays mounted while hidden. Keep its override here so a confirmed
+  // admin change can reset it without remounting the region and currency controls.
+  const [pickedHomeView, setPickedHomeView] = useState(storedHomeView)
+  const changeHomeView = useCallback((view: HomeView) => {
+    rememberHomeView(view)
+    startTransition(() => setPickedHomeView(view))
+  }, [])
+
+  const setSettings = useCallback((action: SetStateAction<AdminSettings>, resetHomeView = false) => {
     writeEpochRef.current += 1
+    if (resetHomeView) {
+      forgetHomeView()
+      setPickedHomeView(null)
+    }
     setSettingsState((current) => {
       const next = typeof action === 'function' ? action(current) : action
       rememberPublicSettings(next)
@@ -95,5 +109,5 @@ export function usePublicSettings() {
     return () => { cancelled = true }
   }, [])
 
-  return { settings, settingsReady, setSettings }
+  return { settings, settingsReady, setSettings, homeView: pickedHomeView ?? settings.homeView, changeHomeView }
 }

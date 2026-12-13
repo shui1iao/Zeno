@@ -1,8 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { defaultSettings, resolvedTheme, themeOptions } from '../lib/appearance'
 import type { AdminSettings, AdminTheme } from '../types'
-import { useWindowPopoverPosition } from '../hooks/useAnchoredPopoverPosition'
-import { anchoredLeft, type RectLike, type ViewportSize } from '../lib/anchoredPopover'
+import { useWindowPopoverPosition } from '../hooks/useWindowPopoverPosition'
+import { anchoredLeft, type RectLike, type ViewportSize } from '../lib/popoverBounds'
 import { OverlaySurface } from './OverlaySurface'
 import { routeMenuPortal, useRouteMenuOpen } from './routeMenu'
 
