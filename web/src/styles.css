@@ -365,7 +365,11 @@ svg { display: block; }
   font-weight: var(--z-fw-strong);
   letter-spacing: -.02em;
 }
-.home-summary__metric-value--rate { flex-wrap: wrap; row-gap: 0; }
+/* Live rates sit in fixed slots (4-digit number, widest unit) so the readings
+   and everything after them stay put as speeds change. */
+.home-summary__metric-value--rate { flex-wrap: nowrap; }
+.home-summary__metric-value--rate strong { min-width: 4ch; text-align: right; }
+.home-summary__metric-value--rate > span { min-width: 2.9em; }
 @media (max-width: 1023px) {
   .home-top-card .home-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .home-summary__group { flex-direction: column; align-items: flex-start; gap: 5px; }
@@ -590,7 +594,7 @@ svg { display: block; }
 .usage-ring--cpu, .usage-bar--cpu { --glyph: url('./styles/metrics/cpu.svg?inline'); --glyph-color: light-dark(#0ea5e9, #38bdf8); }
 .usage-ring--memory, .usage-bar--memory { --glyph: url('./styles/metrics/memory.svg?inline'); --glyph-color: var(--metric-green); }
 .usage-ring--disk, .usage-bar--disk { --glyph: url('./styles/metrics/disk.svg?inline'); --glyph-color: var(--metric-purple); }
-.usage-ring--traffic, .usage-bar--traffic { --glyph: url('./styles/metrics/traffic.svg?inline'); --glyph-color: light-dark(#6366f1, #818cf8); }
+.usage-ring--traffic, .usage-bar--traffic { --glyph: url('./styles/metrics/quota.svg?inline'); --glyph-color: light-dark(#6366f1, #818cf8); }
 
 /* Bar cards: one full-width row per resource. */
 .node-usage-grid--bars { grid-template-columns: minmax(0, 1fr); row-gap: 11px; }
@@ -1096,11 +1100,10 @@ svg { display: block; }
   box-shadow: inset 0 1px var(--home-divider);
   padding-top: 14px;
 }
-/* Two blocks, both left-aligned: network from the card's left edge, billing
-   from a fixed second column (a little narrower, its values are shorter). */
-/* The network line never wraps (its column grows if speeds are long); billing
-   keeps the second column start and wraps only as a last resort. */
-.node-pairs { display: grid; grid-template-columns: minmax(max-content, 1.06fr) minmax(0, .94fr); gap: 0 12px; }
+/* Network hugs the left edge and never wraps; billing ends at the right edge
+   (text still left-aligned in its block) and wraps only as a last resort.
+   The spare width sits between them. */
+.node-pairs { display: grid; grid-template-columns: max-content minmax(0, max-content); justify-content: space-between; gap: 0 18px; }
 .node-speed .node-col__pair { flex-wrap: nowrap; }
 .node-col { min-width: 0; display: grid; grid-auto-rows: min-content; justify-items: start; text-align: left; }
 .node-col__head { position: relative; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 4px; padding-inline-start: 18px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 16px; white-space: nowrap; }
@@ -1110,13 +1113,17 @@ svg { display: block; }
 .node-col__head--bill::before { content: none; }
 .node-col__head svg { width: 12px; height: 12px; fill: none; stroke: var(--metric-gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .node-col__value { max-width: 100%; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; color: var(--foreground); line-height: 19px; white-space: nowrap; text-overflow: ellipsis; }
-/* Network and billing: a title line, then both values on one line. */
-/* Long values (five-year plans, MB/s speeds) wrap to a second line instead
-   of being clipped. */
+/* Network and billing: a title line, then both values on one line. Long
+   billing values (five-year plans) wrap instead of being clipped. */
 .node-col__pair { flex-wrap: wrap; gap: 0 10px; overflow: visible; white-space: normal; }
 .server-list-net > span, .node-col__pair > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .node-bill .node-col__pair > span { display: block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .node-col__pair > .is-due { color: var(--z-bad); }
+/* Fixed slots: number right-aligned in 4 digits, unit after it, so arrows and
+   numbers stay put whatever the speed. */
+.node-col__pair > .node-rate, .server-list-net > .node-rate { gap: 0; }
+.node-rate__num { min-width: 4ch; margin-inline-start: 4px; text-align: right; font-variant-numeric: tabular-nums; }
+.node-rate__unit { min-width: 3.1em; padding-inline-start: .25em; text-align: left; }
 .node-col__arrow { flex: none; width: 12px; height: 12px; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .node-col__arrow.is-up { stroke: var(--metric-blue); }
 .node-col__arrow.is-down { stroke: var(--metric-purple); }
@@ -1125,29 +1132,32 @@ svg { display: block; }
 .node-health-row__readings { display: flex; align-items: baseline; gap: 10px; }
 .node-health-row__value { flex: none; color: var(--foreground); font-weight: var(--z-fw-strong); white-space: nowrap; }
 .node-health-row__loss { flex: none; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
-.node-health-row.is-empty { justify-content: center; }
-.node-health-row.is-empty .node-col { justify-items: center; }
+/* No monitoring: the title stays on the left like every other block; only
+   "暂无数据" sits centred across the card. */
+.node-health-row.is-empty .node-col { flex: 1 1 auto; }
+.node-health-row.is-empty .node-health-row__empty { justify-self: center; }
 .node-health-row__empty { color: var(--muted); }
 .node-spark { flex: 1 1 0; min-width: 0; height: 30px; color: var(--spark-color); }
 .node-spark path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.node-spark .spark-area { fill: currentColor; fill-opacity: .12; stroke: none; }
+.node-spark .spark-area { fill: currentColor; fill-opacity: .08; stroke: none; }
 .node-spark .spark-dot { stroke-width: 4.5; }
 .node-spark .spark-tick { stroke-width: 3; }
-.node-spark .is-warning { color: var(--z-warn); }
-.node-spark .is-danger { color: var(--z-bad); }
+.node-spark .is-good { color: var(--spark-color); }
+.node-spark.is-warning, .node-spark .is-warning { color: var(--z-warn); }
+.node-spark.is-danger, .node-spark .is-danger { color: var(--z-bad); }
 @media (max-width: 365px) {
   .region-filter-buttons > button { gap: 3px; padding-inline: 2px; }
   .home-view-toggle { grid-template-columns: repeat(3, 32px); }
   .kulin-node-card { padding-inline: 12px; }
 }
 @container (max-width: 340px) {
-  .node-pairs { grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr); column-gap: 8px; }
+  .node-pairs { column-gap: 16px; }
   .node-col__pair { column-gap: 7px; }
 }
 @container (max-width: 295px) {
   .node-usage-grid { column-gap: 6px; }
   .usage-ring__dial { width: 52px; height: 52px; }
-  .node-pairs { grid-template-columns: minmax(max-content, .94fr) minmax(0, 1.06fr); }
+  .node-pairs { column-gap: 12px; }
   .node-col__pair { column-gap: 6px; font-size: 11px; }
   .node-col__pair > span { gap: 4px; }
   .node-health-row { gap: 8px; }

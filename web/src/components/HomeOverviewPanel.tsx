@@ -5,26 +5,16 @@ import { SlidingSelector } from './SlidingSelector'
 import HomeStatusMatrix from './HomeStatusMatrix'
 import { availableCurrencyOptions, formatCurrencyAmount, normalizeCurrencyCode, normalizeCurrencyRates, type CurrencyCode, type CurrencyRates } from '../lib/currency'
 import { defaultSettings } from '../lib/appearance'
-import { byteUnits, scaleBytes } from '../lib/format'
+import { byteUnits, rateParts, scaleBytes } from '../lib/format'
 import type { AdminSettings, AdminTheme, HomeCardNode, HomeView } from '../types'
 import { useRouteMenuOpen } from './routeMenu'
 
-// Rates trim trailing zeros (1.5 MB / s); cumulative totals always show two
-// decimals so that the two counters line up.
-function byteParts(value: number, trimZeros: boolean): { value: string; unit: string } {
+// Cumulative totals always show two decimals so that the two counters line up.
+// Live rates use the shared fixed-width rateParts.
+function totalBytesParts(value: number): { value: string; unit: string } {
   if (!Number.isFinite(value) || value <= 0) return { value: '0', unit: 'B' }
   const { size, power } = scaleBytes(value)
-  const fixed = size.toFixed(power === 0 ? 0 : 2)
-  return { value: trimZeros && power > 0 ? fixed.replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') : fixed, unit: byteUnits[power] }
-}
-
-function compactRateParts(value: number): { value: string; unit: string } {
-  const parts = byteParts(value, true)
-  return { value: parts.value, unit: `${parts.unit}\u202f/\u202fs` }
-}
-
-function totalBytesParts(value: number): { value: string; unit: string } {
-  return byteParts(value, false)
+  return { value: size.toFixed(power === 0 ? 0 : 2), unit: byteUnits[power] }
 }
 
 interface HomeOverviewPanelProps {
@@ -165,7 +155,7 @@ function HomeTrafficDirectionIcon({ direction }: { direction: 'upload' | 'downlo
 
 function HomeTrafficSummary({ direction, speed, bytes }: { direction: 'upload' | 'download'; speed: number; bytes: number }) {
   const isUpload = direction === 'upload'
-  const rate = compactRateParts(speed)
+  const rate = rateParts(Number.isFinite(speed) && speed > 0 ? speed : 0)
   const total = totalBytesParts(bytes)
   return (
     <div className="home-summary__group">
@@ -175,7 +165,7 @@ function HomeTrafficSummary({ direction, speed, bytes }: { direction: 'upload' |
           <span className="home-summary__wide">{isUpload ? '上传' : '下载'}</span>
         </div>
         <div className="home-summary__metric-value home-summary__metric-value--rate">
-          <strong>{rate.value}</strong>
+          <strong>{rate.number}</strong>
           <span>{rate.unit}</span>
         </div>
       </div>

@@ -18,6 +18,23 @@ export function scaleBytes(magnitude: number, maxPower = byteUnits.length - 1): 
   return { size, power }
 }
 
+/**
+ * Live speed as at most four characters plus a unit (4.47 / 13.2 / 128 / 0.98 MB),
+ * so callers can give the number a fixed slot and nothing shifts as speeds change.
+ */
+export function rateParts(value: number | null | undefined): { number: string; unit: string } {
+  if (value === null || value === undefined || !Number.isFinite(value) || value < 0) return { number: missingValue, unit: '' }
+  let { size, power } = scaleBytes(value)
+  if (size >= 999.5 && power < byteUnits.length - 1) {
+    size /= 1024
+    power += 1
+  }
+  // PB is the top unit; anything beyond 9999 PB/s is not a real link speed.
+  if (power === byteUnits.length - 1 && size >= 9999.5) return { number: '9999', unit: `${byteUnits[power]}\u202f/\u202fs` }
+  const decimals = power === 0 ? 0 : size < 9.995 ? 2 : size < 99.95 ? 1 : 0
+  return { number: size.toFixed(decimals), unit: `${byteUnits[power]}\u202f/\u202fs` }
+}
+
 export function formatBytes(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return missingValue
   if (value === 0) return '0 B'

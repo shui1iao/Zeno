@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, type KeyboardEvent } from 'react'
 import type { HomeCardNode, HourlyLatencyPoint } from '../types'
-import { byteUnits, formatCalendarDate, formatLatency, scaleBytes } from '../lib/format'
+import { byteUnits, formatCalendarDate, formatLatency, rateParts, scaleBytes } from '../lib/format'
 import { convertCurrencyAmount, formatCycleAmount, normalizeCurrencyCode, normalizeCurrencyRates, type CurrencyCode, type CurrencyRates } from '../lib/currency'
 import { isFiniteNumber, isPositiveFinite } from '../lib/number'
 import { ServerFlag } from './ServerFlag'
@@ -73,11 +73,6 @@ function formatKulinBytes(value: number | null | undefined, options: { total?: b
 /** "1.20 GB / 4 GB": the configured total drops a trailing ".00". */
 function formatUsedOfTotal(used: number | null | undefined, total: number | null | undefined): string {
   return `${formatKulinBytes(used)}\u2009/\u2009${formatKulinBytes(total, { total: true })}`
-}
-
-export function formatRate(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '--'
-  return `${formatKulinBytes(value)}\u202f/\u202fs`
 }
 
 const plainCoreLabel = { singular: 'Core', plural: 'Cores' }
@@ -289,7 +284,7 @@ export const ServerCard = memo(function ServerCard({ node, variant = 'rings', di
       </div>
       <div className={`node-health node-health-row${hasHealth ? '' : ' is-empty'}`}>
         <div className="node-col">
-          <span className="node-col__head node-col__head--latency">延迟 · 近 12 小时</span>
+          <span className="node-col__head node-col__head--latency" title="近 12 小时">延迟</span>
           {hasHealth ? (
             <div className="node-health-row__readings">
               <strong className="node-health-row__value">{formatLatency(latency?.avgMs)}</strong>
@@ -452,13 +447,27 @@ function BarMeter({ tone, label, percent, detail }: MeterProps) {
 
 const toneRank: Record<HistoryTone, number> = { empty: 0, good: 1, warning: 2, danger: 3 }
 
+/** The tone most measured hours share; ties go to the calmer tone. */
+function sparkBaseTone(points: HourlyLatencyPoint[], samples: (number | null)[]): HistoryTone {
+  const counts: Record<HistoryTone, number> = { empty: 0, good: 0, warning: 0, danger: 0 }
+  points.forEach((point, index) => { if (samples[index] !== null) counts[hourlyTone(point)] += 1 })
+  return (['good', 'warning', 'danger'] as const).reduce<HistoryTone>((best, tone) => (counts[tone] > counts[best] ? tone : best), 'good')
+}
+
 /** Preserve hourly gaps. A loss-only sample is a tick, never a zero-ms reading. */
 function LatencySparkline({ points }: { points: HourlyLatencyPoint[] }) {
   const samples = points.map(point => point.latencyMs ?? null)
   const values = samples.filter(value => value !== null)
-  const low = values.length ? Math.min(...values) * 0.9 : 0
-  const high = values.length ? Math.max(...values) * 1.05 : 0
-  const span = Math.max(high - low, 1)
+  // Scale to this node's own range so steady lines sit mid-height and small
+  // swings stay visible; a minimum span keeps 1 ms jitter from looking dramatic.
+  const min = values.length ? Math.min(...values) : 0
+  const max = values.length ? Math.max(...values) : 0
+  const mean = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0
+  const span = Math.max(max - min, mean * 0.12, 4) * 1.3
+  const low = (min + max) / 2 - span / 2
+  // The line takes the usual tone, so a steadily far node is one orange line;
+  // dots only mark hours worse than that.
+  const baseTone = sparkBaseTone(points, samples)
   const segments: string[][] = []
   const markers = points.map((point, index) => {
     const x = index * 10
@@ -472,12 +481,13 @@ function LatencySparkline({ points }: { points: HourlyLatencyPoint[] }) {
     const start = samples[index - 1] == null
     if (start) segments.push([])
     segments[segments.length - 1].push(`${x},${y.toFixed(2)}`)
-    if (tone === 'good' && !(start && samples[index + 1] == null)) return null
+    const isolated = start && samples[index + 1] == null
+    if (toneRank[tone] <= toneRank[baseTone] && !isolated) return null
     return <path key={index} className={`spark-dot is-${tone}`} d={`M${x} ${y}h0`} />
   })
   const label = `${historyStripSummary('latency', '延迟', points)}；${historyStripSummary('loss', '丢包', points)}`
   return (
-    <svg className="node-spark" viewBox="-2 0 114 30" preserveAspectRatio="none" role="img" aria-label={label}>
+    <svg className={`node-spark${baseTone === 'good' ? '' : ` is-${baseTone}`}`} viewBox="-2 0 114 30" preserveAspectRatio="none" role="img" aria-label={label}>
       {segments.map((segment, index) => {
         if (segment.length < 2) return null
         const line = `M${segment.join(' L')}`
@@ -498,19 +508,26 @@ function LatencySparkline({ points }: { points: HourlyLatencyPoint[] }) {
   )
 }
 
+/** Fixed number and unit slots keep the arrows and numbers in place. */
+function RateValue({ direction, value }: { direction: 'up' | 'down'; value: number | null | undefined }) {
+  const { number, unit } = rateParts(value)
+  const text = unit ? `${number}\u202f${unit}` : number
+  return (
+    <span className="node-rate" aria-label={`${direction === 'up' ? '上传' : '下载'} ${text}`}>
+      <svg className={`node-col__arrow is-${direction}`} viewBox="0 0 24 24" aria-hidden="true">
+        <path d={direction === 'up' ? 'M12 19V5m-6 6 6-6 6 6' : 'M12 5v14m6-6-6 6-6-6'} />
+      </svg>
+      <span className="node-rate__num">{number}</span>
+      <span className="node-rate__unit">{unit}</span>
+    </span>
+  )
+}
+
 export function NetworkRates({ node }: { node: Pick<HomeCardNode, 'netOutSpeedBps' | 'netInSpeedBps'> }) {
-  const upload = formatRate(node.netOutSpeedBps)
-  const download = formatRate(node.netInSpeedBps)
   return (
     <>
-      <span aria-label={`上传 ${upload}`}>
-        <svg className="node-col__arrow is-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
-        {upload}
-      </span>
-      <span aria-label={`下载 ${download}`}>
-        <svg className="node-col__arrow is-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m6-6-6 6-6-6" /></svg>
-        {download}
-      </span>
+      <RateValue direction="up" value={node.netOutSpeedBps} />
+      <RateValue direction="down" value={node.netInSpeedBps} />
     </>
   )
 }
