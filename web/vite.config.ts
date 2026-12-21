@@ -12,6 +12,10 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rollupOptions: {
       output: {
+        // Keep the shared React runtime cacheable across route and app changes.
+        codeSplitting: {
+          groups: [{ name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
+        },
         entryFileNames: `${namePattern}.js`,
         chunkFileNames: `${namePattern}.js`,
         assetFileNames: `${namePattern}.[ext]`,
