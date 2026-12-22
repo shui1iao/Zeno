@@ -1112,10 +1112,11 @@ svg { display: block; }
 .node-col__head--bill::before { content: none; }
 .node-col__head svg { width: 12px; height: 12px; fill: none; stroke: var(--metric-gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .node-col__value { max-width: 100%; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; color: var(--foreground); line-height: 19px; white-space: nowrap; text-overflow: ellipsis; }
-/* Network and billing: a title line, then both values on one line. Long
-   billing values (five-year plans) wrap instead of being clipped. */
+/* Keep the amount and remaining days together, with wrapping as a fallback
+   for unusually long bills or enlarged text. */
 .node-col__pair { flex-wrap: wrap; gap: 0 10px; overflow: visible; white-space: normal; }
 .server-list-net > span, .node-col__pair > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.node-bill .node-col__pair { column-gap: 6px; letter-spacing: -.02em; }
 .node-bill .node-col__pair > span { display: block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .node-col__pair > .is-due { color: var(--z-bad); }
 /* Fixed slots: number right-aligned in 4 digits, unit after it, so arrows and
@@ -1150,14 +1151,17 @@ svg { display: block; }
   .kulin-node-card { padding-inline: 12px; }
 }
 @container (max-width: 340px) {
-  .node-pairs { column-gap: 16px; }
-  .node-col__pair { column-gap: 7px; }
+  .node-pairs { column-gap: 12px; }
+  .node-col__pair { column-gap: 7px; font-size: clamp(10px, 3.6cqi, 12px); }
 }
 @container (max-width: 295px) {
   .node-usage-grid { column-gap: 6px; }
   .usage-ring__dial { width: 52px; height: 52px; }
-  .node-pairs { column-gap: 12px; }
-  .node-col__pair { column-gap: 6px; font-size: 11px; }
+  .node-pairs { column-gap: 8px; }
+  .node-col__pair { column-gap: 4px; }
+  .node-speed .node-rate__num { margin-inline-start: 2px; }
+  .node-speed .node-rate__unit { min-width: 2.9em; padding-inline-start: .15em; }
+  .node-bill .node-col__pair { column-gap: 4px; word-spacing: -.15em; }
   .node-col__pair > span { gap: 4px; }
   .node-health-row { gap: 8px; }
 }

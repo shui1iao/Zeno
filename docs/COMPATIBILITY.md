@@ -8,8 +8,9 @@
 
 | Controller | Agent | 状态 | 说明 |
 | --- | --- | --- | --- |
-| v1.0.44 | v0.6.9 | 支持 | 当前稳定组合 |
-| v1.0.43 | v0.6.9 | 支持 | 上一稳定组合 |
+| v1.0.45 | v0.6.9 | 支持 | 当前稳定组合 |
+| v1.0.44 | v0.6.9 | 支持 | 上一稳定组合 |
+| v1.0.43 | v0.6.9 | 支持 | 更早稳定组合 |
 | v1.0.42 | v0.6.9 | 支持 | 更早稳定组合 |
 | v1.0.41 | v0.6.9 | 支持 | 更早稳定组合 |
 | v1.0.39 | v0.6.9 | 支持 | 更早稳定组合 |
@@ -67,8 +68,9 @@
 
 | Controller | Agent | Status | Notes |
 | --- | --- | --- | --- |
-| v1.0.44 | v0.6.9 | Supported | Current stable combination |
-| v1.0.43 | v0.6.9 | Supported | Previous stable combination |
+| v1.0.45 | v0.6.9 | Supported | Current stable combination |
+| v1.0.44 | v0.6.9 | Supported | Previous stable combination |
+| v1.0.43 | v0.6.9 | Supported | Older stable combination |
 | v1.0.42 | v0.6.9 | Supported | Older stable combination |
 | v1.0.41 | v0.6.9 | Supported | Older stable combination |
 | v1.0.39 | v0.6.9 | Supported | Older stable combination |
