@@ -2,7 +2,7 @@ import { memo, useCallback, useId, useRef, useState, type ReactNode } from 'reac
 import { DashboardHeader } from './DashboardHeader'
 import { ServerFlag } from './ServerFlag'
 import { SlidingSelector } from './SlidingSelector'
-import HomeStatusMatrix from './HomeStatusMatrix'
+import HomeNodeAlerts from './HomeNodeAlerts'
 import { availableCurrencyOptions, formatCurrencyAmount, normalizeCurrencyCode, normalizeCurrencyRates, type CurrencyCode, type CurrencyRates } from '../lib/currency'
 import { defaultSettings } from '../lib/appearance'
 import { byteUnits, rateParts, scaleBytes } from '../lib/format'
@@ -30,7 +30,7 @@ interface HomeOverviewPanelProps {
   totalDown: number
   upSpeed: number
   downSpeed: number
-  /** Ordered home nodes for the status matrix and the attention summary. */
+  /** Ordered home nodes for the abnormal-node alerts. */
   nodes?: ReadonlyArray<HomeCardNode>
   onOpenNode?: (nodeId: string) => void
 }
@@ -237,7 +237,7 @@ export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, o
   const monthlyCostText = formatCurrencyAmount(monthlyCost, activeCurrency, { fixed: true, spaced: true }).replace(' ', '\u202f')
   return (
     <section className="home-summary z-well" aria-label="server overview">
-      <div className="home-summary__group">
+      <div className="home-summary__group home-summary__group--status">
         <div className="home-summary__metric home-summary__metric--status" aria-label="服务器在线摘要">
           <div className="home-summary__metric-label">
             <span className="home-summary__status-dot" aria-hidden="true"><i className={`z-dot ${onlineCount > 0 ? 'is-online' : 'is-offline'}`} /></span>
@@ -246,9 +246,9 @@ export const HomeOverviewPanel = memo(function HomeOverviewPanel({ totalCount, o
           <div className="home-summary__metric-value home-summary__metric-value--status">
             <strong>{onlineCount}</strong>
             <span>/&#8239;{totalCount}</span>
-            {nodes && <HomeStatusMatrix nodes={nodes} onOpenNode={onOpenNode} />}
           </div>
         </div>
+        {nodes && <HomeNodeAlerts nodes={nodes} onOpenNode={onOpenNode} />}
         <div className="home-summary__metric home-summary__metric--cost" aria-label="月均消费">
           <span className="home-summary__wide">月均消费</span>
           <span className="home-summary__compact">月均</span>

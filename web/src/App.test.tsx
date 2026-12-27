@@ -304,7 +304,7 @@ describe('HomeTopPanel', () => {
     expect(html).not.toContain('home-summary__network-board')
     expect(html).not.toContain('home-summary__tile')
     expect(html).toContain('home-summary__status-dot')
-    const groups = html.split('class="home-summary__group"').slice(1)
+    const groups = html.split(/class="home-summary__group(?: home-summary__group--status)?"/).slice(1)
     expect(groups).toHaveLength(3)
     expect(groups[0]).toMatch(/home-summary__metric--status[\s\S]*?home-summary__metric--cost/)
     expect(groups[1]).toMatch(/home-summary__metric--rate home-summary__metric--upload[\s\S]*?home-summary__metric--total home-summary__metric--upload/)

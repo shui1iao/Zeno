@@ -330,7 +330,7 @@ svg { display: block; }
   gap: 7px;
   white-space: nowrap;
 }
-.home-summary__metric + .home-summary__metric { flex: none; gap: 4px; }
+.home-summary__metric ~ .home-summary__metric { flex: none; gap: 4px; }
 .home-summary__metric--upload { --summary-accent: var(--metric-blue); }
 .home-summary__metric--download { --summary-accent: var(--metric-purple); }
 .home-summary__compact { display: none; }
@@ -371,44 +371,41 @@ svg { display: block; }
 .home-summary__metric-value--rate strong { min-width: 4ch; text-align: right; }
 .home-summary__metric-value--rate > span { min-width: 2.9em; }
 @media (max-width: 1023px) {
-  .home-top-card .home-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .home-top-card .home-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 12px; }
   .home-summary__group { flex-direction: column; align-items: flex-start; gap: 5px; }
 }
-.home-summary__matrix {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  gap: 2px;
-  /* Sits on the count's line and takes the rest of it; bars narrow rather than
-     wrap, and once they are at their narrowest the strip scrolls sideways so no
-     node falls out of reach. Block padding keeps hover/focus outlines visible. */
-  flex: 0 1 auto; min-width: 0; align-self: center; margin-left: 6px;
-  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-  padding-block: 4px; margin-block: -4px;
-}
-.home-summary__matrix::-webkit-scrollbar { display: none; }
+/* Nodes that need attention, by name, beside the count. */
+.home-summary__alerts { min-width: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.home-summary__alert { min-width: 0; flex: 0 1 auto; border: 0; font-family: inherit; font-size: var(--z-fs-xs); cursor: pointer; }
+.home-summary__alert > span { min-width: 0; max-width: 11em; overflow: hidden; line-height: 1.4; text-overflow: ellipsis; }
+.home-summary__alert-total.is-offline { color: var(--z-offline); }
+.home-summary__alert-total.is-warning { color: var(--metric-orange, #f97316); }
+.home-summary__alert:focus-visible { outline: none; box-shadow: var(--z-focus-ring); }
 .home-summary__metric-value--status { flex-wrap: nowrap; }
-/* The count never shrinks; only the bars give way. */
-.home-summary__metric-value--status > :not(.home-summary__matrix) { flex: none; }
-.home-summary__matrix > button {
-  position: relative;
-  flex: 0 1 5px;
-  min-width: 2px;
-  width: 5px;
-  height: 14px;
-  padding: 0;
-  border: 0;
-  border-radius: 2px;
-  background: var(--z-good);
-  cursor: pointer;
-  transition: transform var(--z-dur-1) var(--z-ease);
+@media (min-width: 1024px) {
+  /* Readings never give way; a long node name is what shortens. */
+  .home-summary__metric, .home-summary__group:not(.home-summary__group--status) { flex: none; }
+  .home-summary__alerts { margin-block: -3px; }
 }
-.home-summary__matrix > button::after { content: ''; position: absolute; inset: -6px -1px; }
-.home-summary__matrix > button.is-warning { background: var(--z-warn); }
-.home-summary__matrix > button.is-offline { background: var(--z-bad); }
-.home-summary__matrix > button:focus-visible { outline: 2px solid color-mix(in srgb, var(--blue) 60%, transparent); outline-offset: 1px; }
-@media (hover: hover) and (pointer: fine) {
-  .home-summary__matrix > button:hover { transform: scaleY(1.25); }
+@media (min-width: 1024px) and (max-width: 1199px) {
+  /* Several names do not fit beside the readings: status takes its own line. */
+  .home-top-card .home-summary:has(.home-summary__alert + *) { flex-wrap: wrap; row-gap: 12px; }
+  .home-summary:has(.home-summary__alert + *) > .home-summary__group--status { flex: 1 0 100%; }
 }
+@media (max-width: 1023px) {
+  /* The alert shares the count's line as plain red text; several nodes become one count.
+     When both words do not fit, the status wraps out of sight, not the name. */
+  .home-summary__group--status { flex-flow: row wrap; align-items: center; gap: 5px 8px; }
+  .home-summary__group--status > .home-summary__metric { flex: none; }
+  .home-summary__group--status > .home-summary__metric--cost { flex: 1 0 100%; }
+  .home-summary__alerts { flex: 1 1 0; }
+  .home-summary__alert { height: 1.4em; min-height: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0 4px; padding: 0; overflow: hidden; background: none; box-shadow: none; font-size: inherit; line-height: 1.4; }
+  .home-summary__alert > span { max-width: 100%; }
+  .home-summary__alerts > :not(:only-child):not(.home-summary__alert-total) { display: none; }
+}
+@media (min-width: 1024px) { .home-summary__alert-total { display: none; } }
+/* Phones have no room for it: the count and the node's own card say it. */
+@media (max-width: 767px) { .home-summary__alerts { display: none; } }
 
 /* Currency menu: trigger is a pill button; popover is the shared overlay. */
 .home-currency-menu { position: relative; display: inline-flex; flex: none; }
@@ -464,17 +461,7 @@ svg { display: block; }
 .region-filter-buttons > button { flex: none; gap: 7px; padding: 0 12px; white-space: nowrap; }
 .region-filter-buttons .server-flag { width: 21px; height: 15px; flex: none; font-size: 16px; }
 .region-count { font-size: var(--z-fs-xs); font-variant-numeric: tabular-nums; line-height: 1; color: var(--muted); }
-.home-view-slot { position: relative; flex: none; }
-.home-view-slot::before {
-  content: '';
-  position: absolute;
-  right: calc(100% + var(--rail-gap) / 2);
-  top: calc(50% - 9px);
-  width: 1px;
-  height: 18px;
-  background: var(--home-divider);
-  pointer-events: none;
-}
+.home-view-slot { flex: none; }
 .home-view-toggle { grid-template-columns: repeat(3, 36px); }
 .home-view-toggle > button { padding: 0; }
 .home-view-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
@@ -997,7 +984,7 @@ svg { display: block; }
   .home-top-card .home-summary {
     grid-template-columns: minmax(0, .93fr) repeat(2, minmax(0, 1fr));
     padding: 12px 1px;
-    gap: 8px;
+    column-gap: 8px;
     font-size: 11px;
   }
   .home-summary__wide { display: none; }
@@ -1007,8 +994,7 @@ svg { display: block; }
   .home-summary__metric-value { gap: 2px; }
   .home-summary__metric-value strong { font-size: var(--z-fs-num); }
   .home-summary__metric:first-child .home-summary__metric-value > span { font-size: 10.5px; }
-  .home-summary__metric + .home-summary__metric .home-summary__metric-value { white-space: normal; overflow-wrap: anywhere; }
-  .home-summary__matrix { display: none; }
+  .home-summary__metric ~ .home-summary__metric .home-summary__metric-value { white-space: normal; overflow-wrap: anywhere; }
   .server-list-row.is-header { display: none; }
   .server-list-row.is-header + .server-list-row { box-shadow: none; }
   .server-list-row {
@@ -1132,6 +1118,9 @@ svg { display: block; }
 .node-health-row__readings { display: flex; align-items: baseline; gap: 10px; }
 .node-health-row__value { flex: none; color: var(--foreground); font-weight: var(--z-fw-strong); white-space: nowrap; }
 .node-health-row__loss { flex: none; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+/* The same mark as the ticks under the line, so the ticks read as packet loss. */
+.node-health-row__loss:is(.is-warning, .is-danger)::before { content: ''; display: inline-block; width: 3px; height: 8px; margin-inline-end: 5px; border-radius: 1.5px; background: var(--z-warn); }
+.node-health-row__loss.is-danger::before { background: var(--z-bad); }
 /* No monitoring: the title stays on the left like every other block; only
    "暂无数据" sits centred across the card. */
 .node-health-row.is-empty .node-col { flex: 1 1 auto; }

@@ -88,6 +88,25 @@ describe('ServerCard', () => {
     }
   })
 
+  it.each([[262800, '3 天'], [86400, '1 天'], [86399, '23 小时'], [3600, '1 小时'], [3599, '59 分钟'], [5, '1 分钟']] as const)('shows an uptime of %i seconds as %s', (uptimeSeconds, text) => {
+    expect(renderToStaticMarkup(<ServerCard node={{ ...baseNode, status: 'online', uptimeSeconds }} />)).toContain(`>在线 ${text}</span>`)
+  })
+
+  it('marks packet loss below the line and on the loss reading, never as a latency dot', () => {
+    const render = (latencyMs: number, lossPercent: number) => renderToStaticMarkup(<ServerCard node={{ ...baseNode, latencySummary: {
+      ...baseNode.latencySummary!,
+      hourlyHistory: Array.from({ length: 12 }, (_, index) => ({ startedAt: `2026-07-29T${String(index).padStart(2, '0')}:00:00Z`, latencyMs: index === 11 ? latencyMs : 34, lossPercent: index === 11 ? lossPercent : 0 })),
+    } }} />)
+    const loss = render(34, 2)
+    expect(loss.match(/spark-tick is-warning/g)).toHaveLength(1)
+    expect(loss).not.toContain('spark-dot')
+    expect(loss).toContain('node-health-row__loss is-warning')
+    const slow = render(150, 0)
+    expect(slow.match(/spark-dot is-warning/g)).toHaveLength(1)
+    expect(slow).not.toContain('spark-tick')
+    expect(slow).toContain('node-health-row__loss is-good')
+  })
+
   it('keeps online cards clean without offline overlay markup', () => {
     const html = renderToStaticMarkup(<ServerCard node={{ ...baseNode, uptimeSeconds: null }} onOpen={vi.fn()} />)
 
@@ -137,7 +156,8 @@ describe('ServerCard', () => {
     const html = renderToStaticMarkup(<ServerCard node={baseNode} />)
     expect(html.match(/<title>/g)).toHaveLength(12)
     expect(html.match(/class="spark-line"/g)).toHaveLength(2)
-    expect(html.match(/class="spark-tick is-danger"/g)).toHaveLength(2)
+    // One tick per lossy hour, including the hour that is also slow.
+    expect(html.match(/class="spark-tick is-danger"/g)).toHaveLength(3)
     expect(html).toContain('spark-dot is-warning')
     expect(html).toContain('spark-dot is-danger')
     expect(html).toContain('>72.0 ms</strong>')

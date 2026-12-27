@@ -111,7 +111,8 @@
 .monitor-panel { overflow: hidden; }
 .monitor-heading {
   display: flex;
-  align-items: center;
+  /* The range selector lines up with the title row, not with title plus caption. */
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   padding: 16px 18px 14px;

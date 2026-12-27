@@ -97,7 +97,9 @@ export function formatCardPercent(value: number | null | undefined): string {
 
 export function formatOnlineDays(uptimeSeconds: number | null | undefined): string {
   if (uptimeSeconds === null || uptimeSeconds === undefined || !Number.isFinite(uptimeSeconds) || uptimeSeconds < 0) return '在线 -- 天'
-  return `在线 ${Math.floor(uptimeSeconds / 86400)} 天`
+  if (uptimeSeconds >= 86400) return `在线 ${Math.floor(uptimeSeconds / 86400)} 天`
+  if (uptimeSeconds >= 3600) return `在线 ${Math.floor(uptimeSeconds / 3600)} 小时`
+  return `在线 ${Math.max(1, Math.floor(uptimeSeconds / 60))} 分钟`
 }
 
 /** "0%" when there is no loss; otherwise two decimals so small losses still show. */
@@ -253,6 +255,7 @@ export const ServerCard = memo(function ServerCard({ node, variant = 'rings', di
     billingText, offline: isOfflineCard, status, statusText, expiry, expiryDue, hasHistory,
   } = nodeCardReadings(node, displayCurrency, inputExchangeRates)
   const openHandlers = useNodeOpenHandlers(node.id, onOpen, onIntent)
+  const lossMark = worstLossTone(hourlyHistory)
   const hasHealth = hasHistory || latency?.avgMs != null || latency?.lossPercent != null
   const bars = variant === 'bars'
   const Meter = bars ? BarMeter : RingMeter
@@ -283,12 +286,12 @@ export const ServerCard = memo(function ServerCard({ node, variant = 'rings', di
         </div>
       </div>
       <div className={`node-health node-health-row${hasHealth ? '' : ' is-empty'}`}>
-        <div className="node-col">
-          <span className="node-col__head node-col__head--latency" title="近 12 小时">延迟</span>
+        <div className="node-col" title="延迟：最近一次探测；丢包：近 24 小时平均；折线：近 12 小时，下方短线为丢包">
+          <span className="node-col__head node-col__head--latency">延迟</span>
           {hasHealth ? (
             <div className="node-health-row__readings">
               <strong className="node-health-row__value">{formatLatency(latency?.avgMs)}</strong>
-              <span className="node-health-row__loss">丢包 {lossText}</span>
+              <span className={`node-health-row__loss is-${lossMark}`}>丢包 {lossText}</span>
             </div>
           ) : <span className="node-health-row__empty">暂无数据</span>}
         </div>
@@ -447,14 +450,23 @@ function BarMeter({ tone, label, percent, detail }: MeterProps) {
 
 const toneRank: Record<HistoryTone, number> = { empty: 0, good: 1, warning: 2, danger: 3 }
 
-/** The tone most measured hours share; ties go to the calmer tone. */
-function sparkBaseTone(points: HourlyLatencyPoint[], samples: (number | null)[]): HistoryTone {
+/** Worst hourly loss: the loss reading carries the same mark as the ticks under the line. */
+function worstLossTone(points: HourlyLatencyPoint[]): HistoryTone {
+  return points.reduce<HistoryTone>((worst, point) => {
+    const tone = historyTone('loss', point.lossPercent)
+    return toneRank[tone] > toneRank[worst] ? tone : worst
+  }, 'empty')
+}
+
+/** The latency tone most measured hours share; ties go to the calmer tone. */
+function sparkBaseTone(samples: (number | null)[]): HistoryTone {
   const counts: Record<HistoryTone, number> = { empty: 0, good: 0, warning: 0, danger: 0 }
-  points.forEach((point, index) => { if (samples[index] !== null) counts[hourlyTone(point)] += 1 })
+  samples.forEach(value => { if (value !== null) counts[historyTone('latency', value)] += 1 })
   return (['good', 'warning', 'danger'] as const).reduce<HistoryTone>((best, tone) => (counts[tone] > counts[best] ? tone : best), 'good')
 }
 
-/** Preserve hourly gaps. A loss-only sample is a tick, never a zero-ms reading. */
+/** Preserve hourly gaps. The line and its dots speak for latency only; packet loss
+    is a separate tick below the line, never a dot and never a zero-ms reading. */
 function LatencySparkline({ points }: { points: HourlyLatencyPoint[] }) {
   const samples = points.map(point => point.latencyMs ?? null)
   const values = samples.filter(value => value !== null)
@@ -467,17 +479,18 @@ function LatencySparkline({ points }: { points: HourlyLatencyPoint[] }) {
   const low = (min + max) / 2 - span / 2
   // The line takes the usual tone, so a steadily far node is one orange line;
   // dots only mark hours worse than that.
-  const baseTone = sparkBaseTone(points, samples)
+  const baseTone = sparkBaseTone(samples)
+  const lossTones = points.map(point => historyTone('loss', point.lossPercent))
+  const hasLoss = lossTones.some(tone => toneRank[tone] > toneRank.good)
+  // Loss ticks get their own lane, so the line moves up only when there are any.
+  const base = hasLoss ? 20 : 27
+  const height = base - 3
   const segments: string[][] = []
-  const markers = points.map((point, index) => {
+  const markers = samples.map((value, index) => {
     const x = index * 10
-    const value = samples[index]
-    const tone = hourlyTone(point)
-    if (value === null) {
-      return tone === 'warning' || tone === 'danger'
-        ? <path key={index} className={`spark-tick is-${tone}`} d={`M${x} 24v4`} /> : null
-    }
-    const y = 27 - (value - low) / span * 24
+    if (value === null) return null
+    const tone = historyTone('latency', value)
+    const y = base - (value - low) / span * height
     const start = samples[index - 1] == null
     if (start) segments.push([])
     segments[segments.length - 1].push(`${x},${y.toFixed(2)}`)
@@ -499,6 +512,8 @@ function LatencySparkline({ points }: { points: HourlyLatencyPoint[] }) {
         )
       })}
       {markers}
+      {lossTones.map((tone, index) => toneRank[tone] > toneRank.good
+        ? <path key={index} className={`spark-tick is-${tone}`} d={`M${index * 10} 25v3`} /> : null)}
       {points.map((point, index) => (
         <rect key={index} x={index * 10 - 5} y="0" width="10" height="30" fill="transparent">
           <title>{historyTitle(point)}</title>
